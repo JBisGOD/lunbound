@@ -1,0 +1,618 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUNEBOUND · Prototype 0.5</title><style>
+:root{--bg:#101319;--panel:#191e27;--line:#363b4b;--gold:#edc479;--ink:#e5dfd1;--muted:#9da4b6;--green:#83c7a0;--red:#df8987}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#222330 0,#101319 60%);color:var(--ink);font:13px/1.5 'Malgun Gothic',system-ui,sans-serif}button,select{font:inherit;color:inherit;background:#2a303d;border:1px solid #484e61;border-radius:4px;padding:7px 10px;cursor:pointer}button:hover:not(:disabled){border-color:var(--gold);background:#3b3c40}button:disabled{opacity:.35;cursor:not-allowed}button.primary{background:#8b6638;border-color:#d9a65b;color:#fff4da;font-weight:800}button.good{background:#315646;border-color:#6da383;font-weight:700}button.danger{color:#e8a0a0}select{max-width:100%}small,.muted{color:var(--muted)}strong{color:#f4e6c9}header{max-width:1500px;margin:auto;padding:14px 18px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand{font:bold 25px Georgia,serif;letter-spacing:4px;color:var(--gold);text-shadow:2px 2px #55351f}.version{font:10px monospace;color:#a5a1a4;letter-spacing:1px}.spacer{flex:1}.stat{padding:5px 10px;border:1px solid #3e424e;background:#1b2029;white-space:nowrap;border-radius:3px}.stat b{color:var(--gold)}main{max-width:1500px;margin:auto;padding:8px 14px 20px;display:grid;grid-template-columns:255px minmax(390px,1fr) 320px;gap:10px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 0 0 2px #141820;border-radius:5px;padding:10px;min-width:0}.panel+.panel{margin-top:10px}h2{font-size:13px;letter-spacing:1px;margin:0 0 8px;color:var(--gold);display:flex;justify-content:space-between;align-items:center}h3{font-size:12px;margin:9px 0 5px;color:#cbc1ac}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:5px}.hero{display:flex;align-items:center;gap:6px;text-align:left;width:100%;padding:5px;background:#242a35;border-color:#414656;min-height:49px}.hero.selected{border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}.hero .info{flex:1;min-width:0}.hero .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero .stars{font-size:11px;color:var(--gold)}.sprite{image-rendering:pixelated;flex:none;width:36px;height:36px;background:#171b24;border:1px solid #393e4b}.tag{font-size:10px;padding:2px 5px;background:#252d38;border:1px solid #454e61;border-radius:3px;color:#b8c4d8}.tag.active{background:#263d34;border-color:#52775e;color:#9bdbb4}.tag.rare{color:#cba5f4;border-color:#795b95}.stagepath{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}.node{padding:6px 3px;text-align:center;border:1px solid #404554;color:#a4a8b3;background:#242936;font-size:11px}.node.done{background:#2b4437;color:#94d3ae}.node.now{border-color:var(--gold);color:var(--gold);background:#3a3229}.battlewrap{position:relative;background:#15151e;border:1px solid #4b4858;overflow:hidden}#battle{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio: 2.5}.battlelabel{position:absolute;top:8px;left:10px;font:11px monospace;color:#e6d3ad;text-shadow:1px 1px #000;pointer-events:none}.battlelabel.right{left:auto;right:10px}.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.controls .primary{flex:1;min-width:115px}.route{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.route button{text-align:left;font-size:11px;padding:6px}.route button.chosen{border-color:var(--gold);background:#3b342b}.route b{display:block}.centerbottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.centerbottom .panel{margin:0}.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#11151c;padding:6px;border:1px solid #514630;border-radius:4px}.reel{background:linear-gradient(#343240,#242633);border:1px solid #535060;text-align:center;padding:3px 0;color:#e4d9c5;min-height:40px}.reel.win{border-color:#f8cb77;background:#665033;box-shadow:0 0 6px #ae803f}.reel canvas{display:block;margin:auto;width:24px;height:24px;image-rendering:pixelated}.reel span{font-size:10px}.log{height:156px;overflow:auto;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#afb6c7}.log div{border-bottom:1px solid #2d333f;padding-bottom:4px}.log div:first-child{color:#e6d1a4}.item{width:100%;display:flex;align-items:center;gap:6px;text-align:left;padding:6px;background:#232936;min-height:38px}.item b{display:block;font-size:12px}.item.selected{border-color:var(--gold)}.item .icon{font:18px Georgia;color:#c5a5ed;width:20px;text-align:center}.item .info{flex:1;min-width:0}.item small{font-size:10px;display:block}.inventory{max-height:295px;overflow:auto;display:grid;gap:4px}.gear{border:1px solid #414759;padding:5px 6px;margin-bottom:4px;background:#242936;font-size:11px;cursor:pointer}.gear:hover,.gear.target{border-color:var(--gold)}.gear b{display:block}.gear .rune{color:#a8d1e8}.detailtop{display:flex;align-items:center;gap:8px}.detailtop canvas{width:55px;height:55px}.detailtop h3{margin:0;font-size:15px;color:var(--ink)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:7px 0}.metrics div{background:#222832;padding:4px;text-align:center;font-size:10px;color:#a7afbe}.metrics b{display:block;font-size:13px;color:#e9d5a8}.skill{background:#252b37;border:1px solid #40485a;font-size:11px;padding:5px;margin:4px 0;display:flex;justify-content:space-between;gap:4px}.skill button{padding:1px 5px;font-size:10px}.modalback{position:fixed;inset:0;background:#0b0d13db;display:flex;align-items:center;justify-content:center;z-index:20;padding:14px;backdrop-filter:blur(3px)}.modalback[hidden]{display:none}.modal{background:#202531;border:1px solid #9b8053;box-shadow:0 0 0 4px #171a22,0 20px 80px #0009;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:20px;border-radius:5px}.modal h1{font: bold 24px Georgia,serif;color:var(--gold);margin:0 0 7px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.choice{text-align:left;min-height:100px;padding:12px;display:flex;flex-direction:column;gap:6px}.choice b{color:var(--gold);font-size:14px}.choice small{font-size:12px}.sep{height:1px;background:#343a48;margin:8px 0}.hint{font-size:11px;color:#aeb4c3;line-height:1.6}.footer{max-width:1500px;margin:auto;padding:0 16px 16px;font-size:11px;color:#777f90}.loothead{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}.loothead button{font-size:11px;padding:4px 7px}.loothead .on{border-color:var(--gold);color:var(--gold)}@media(max-width:1120px){main{grid-template-columns:210px minmax(350px,1fr) 275px}.centerbottom{grid-template-columns:1fr}.log{height:100px}}@media(max-width:850px){main{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:1}.centerbottom{grid-template-columns:1fr 1fr}}@media(max-width:520px){main{display:block;padding:6px}.centerbottom{grid-template-columns:1fr}.center,.left,.right{margin-bottom:10px}.choices{grid-template-columns:1fr}.choice{min-height:0}.brand{font-size:20px}.stat{font-size:11px}.route button{font-size:10px}}
+
+[hidden]{display:none!important}body{background:radial-gradient(ellipse at 50% 0,#292631,#101219 65%);font-size:14px}header{max-width:1240px;padding:20px 22px 12px}.brand{font-size:30px;letter-spacing:6px;color:#efd5a0;text-shadow:0 2px #6e4a35}.version{font-size:10px;color:#a99e92}.stat{border:0;background:transparent;color:#b3a69a;font-size:11px;letter-spacing:1px}.stat b{font-size:17px;margin-left:5px}#guidebar{max-width:1196px;margin:0 auto 10px;border-left:2px solid #c7a268;background:#231f25;padding:10px 15px;display:flex;gap:14px;align-items:center;color:#d8cabb;font-size:13px}#guideStep{font:700 11px Georgia;color:#e3bb7c;letter-spacing:2px;white-space:nowrap}main{max-width:1240px;padding:0 22px 18px;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}.panel{background:linear-gradient(145deg,#25232b,#1b1d25);border:1px solid #4c4143;box-shadow:inset 0 0 0 2px #191a22;border-radius:3px;padding:13px}.center{grid-column:1;grid-row:1}.left{grid-column:1;grid-row:2}.right{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .panel+.panel{margin-top:0}#slotPanel{grid-column:2;grid-row:1/3;align-self:start}#logPanel{grid-column:2;grid-row:4;margin-top:0;align-self:end}h2{font:700 13px Georgia,'Malgun Gothic',sans-serif;letter-spacing:1.5px;color:#e9cf9a}h2 small{font:11px system-ui;letter-spacing:0}.stagepath{gap:5px}.node{background:#1c1d25;border-color:#4b4145;color:#928c8c;padding:7px;font:11px Georgia,'Malgun Gothic',sans-serif}.node.now{background:#4b3829;color:#ffdda0}.battlewrap{border:1px solid #79634f;background:#171821;box-shadow:0 8px 28px #0005}#battle{aspect-ratio:600/280}.battlelabel{font:10px Georgia;letter-spacing:2px;top:10px;color:#e5cda6}#turnBanner{position:absolute;top:30px;left:50%;transform:translateX(-50%);padding:5px 18px;background:linear-gradient(90deg,#18182100,#181821dd 20%,#181821dd 80%,#18182100);font-weight:bold;letter-spacing:1px;white-space:nowrap;color:#f6dcab;pointer-events:none}#turnBanner:empty,#turnOrder:empty{display:none}#turnBanner.foe{color:#efa29a}#turnOrder{position:absolute;bottom:5px;left:10px;right:10px;font:10px Georgia,'Malgun Gothic',sans-serif;color:#e0c8ad;text-shadow:0 1px 2px black}button{border-radius:3px;background:#2b2931;border-color:#55494b;padding:8px 12px}button.primary{background:linear-gradient(#a47b44,#79532e);border:1px solid #e0b16b;box-shadow:inset 0 0 0 2px #8b643d;color:#fff2d3;letter-spacing:.5px}#fight{min-height:46px;font-size:15px}#speed,#pause{min-height:40px;font-size:12px}.reels{gap:6px;padding:10px;background:#100f17;border:1px solid #92714e;box-shadow:inset 0 0 15px #000}.reel{height:78px;background:linear-gradient(#3b333a,#211f2a 65%,#342a32);border:1px solid #62504c;padding:3px;position:relative;overflow:hidden}.reel.middle{border:1px solid #d5a862}.reel canvas{width:52px;height:52px}.reel span{font-size:11px;color:#e4cfa8}.reel.rolling canvas{filter:blur(1px);animation:roll .12s linear infinite}.reel.rolling span{opacity:.35}.reel.win{background:#705134;border-color:#ffe0a2;box-shadow:0 0 12px #eeb869;animation:win .65s alternate 3}@keyframes roll{from{transform:translateY(-15px)}to{transform:translateY(16px)}}@keyframes win{to{filter:brightness(1.6)}}#spin{width:100%;min-height:46px;font-size:15px;flex-basis:100%!important}#focus{width:100%;margin-bottom:4px}#gacharesult{min-height:45px!important;text-align:center;padding:8px 0;color:#ebd3a8;font-size:12px}.reveal{animation:reveal .5s ease-out}@keyframes reveal{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}#party,#bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}.hero{min-height:77px;padding:6px;gap:4px;background:linear-gradient(#332e39,#25232d);border-color:#52454c}.hero .info b{font-size:12px;white-space:normal}.hero .info .stars{font-size:11px}.sprite{width:54px;height:54px;background:transparent;border:0}.detailtop canvas{width:76px;height:76px}.hero.selected{box-shadow:inset 0 -2px #cfa569}.hero:hover{border-color:#dcba80}.mergeReady{color:#e9c278!important;font-weight:700;white-space:nowrap}#partyPanel h2{gap:8px}#partycount{margin-right:auto}#manageParty,#closeDetail{font:11px system-ui;padding:4px 8px}#bench{max-height:160px!important}.rewardgold{font:bold 28px Georgia;color:#f0c77d;margin:10px 0}.unlock{border:1px solid #9b7950;background:#3c3029;padding:12px;margin:10px 0;color:#f0d9b2}.rewarditems{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.rewarditems>div{border:1px solid #65544b;background:#2b2730;padding:12px}.rewardbuttons{justify-content:flex-end;margin-top:15px}.modal{background:linear-gradient(145deg,#302a33,#1e2029);border-color:#c7a36f;padding:24px}.modal h1{letter-spacing:1px}.choice{background:#322e38;border-color:#6e5b50;min-height:130px}.footer{max-width:1240px;padding:0 22px 15px}#synergyPanel,#augPanel{padding:9px 13px}#synergytext{display:none}#auglist{display:flex;flex-wrap:wrap;gap:15px}.route button{font-size:11px}#detailPanel:only-child{grid-column:1/-1}@media(max-width:850px){main{grid-template-columns:1fr 250px;padding:0 10px 12px}.right{grid-column:1/-1}.hero{min-width:0}.reel{height:70px}.reel canvas{width:45px;height:45px}#guidebar{margin:0 10px 10px}header{padding:12px}.brand{font-size:24px}}@media(max-width:620px){main{display:flex;flex-direction:column}.center,.left,.right,#slotPanel{width:100%;margin:0}.center{order:0}#slotPanel{order:1}.left{order:2}.right{order:3;display:block}.right .panel+.panel{margin-top:10px}#party,#bench{grid-template-columns:repeat(2,1fr)}.reel{height:62px}.reel canvas{width:40px;height:40px}#guidebar{font-size:11px}.stat{padding:0 4px}.brand{font-size:22px}.controls .primary{flex:1}.battlelabel{font-size:8px}#turnBanner{font-size:11px}}
+
+:root{--bg:#191b1b;--panel:#242927;--line:#4c5144;--gold:#f1cf81;--ink:#e5e5d1;--muted:#a9af9b;--green:#a8d694}body{background:#171b1b;font-family:'Malgun Gothic',system-ui,sans-serif;font-size:13px}header{max-width:1130px;padding:13px 16px 10px;border-bottom:2px solid #4a5145}.brand{font:bold 29px Georgia,serif;letter-spacing:3px;color:#f1d99d;text-shadow:3px 3px #675139}.version{font-size:9px;letter-spacing:2px;color:#9aa18d}.stat{background:#101514;border:1px solid #465244;padding:5px 9px;border-radius:0}.stat b{color:#f4d584}.stat:nth-of-type(5) b{color:#b2d3a3}#guidebar{max-width:1098px;background:#222a25;border-color:#829b68;margin:9px auto;color:#cdd7c0;padding:7px 12px;font-size:12px}#guideStep{color:#b6d296}main{max-width:1130px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr) 294px;gap:9px}.panel{border:2px solid #535a4b;border-radius:0;background:#262d29;box-shadow:inset 0 0 0 2px #1b211e,3px 3px #0e1211;padding:10px}.panel h2{color:#dce3c8;font-family:inherit;font-size:13px;letter-spacing:.5px}h3{color:#c5cfb5}.stagepath{gap:4px}.node{background:#18231e;border:1px solid #4a5b49;border-radius:0;padding:5px;color:#96a78f}.node.now{background:#586947;color:#ffefb4;border-color:#d8c987}.node.done{background:#344b36;color:#b6d6a1}.battlewrap{border:2px solid #131c18;box-shadow:none}#battle{aspect-ratio:600/280}button,select{border-radius:0;background:#39433a;border:1px solid #6c795e;box-shadow:inset 0 -3px #202921;padding:7px 10px}button:hover:not(:disabled){background:#4d5a43;border-color:#dbd08e}button.primary{border:2px solid #e1b86a;background:#9a703c;box-shadow:inset 0 2px #d0a85d,inset 0 -4px #614827;color:#fff3cf}button.good{background:#426244;border-color:#87a77a}.controls{margin-top:7px}#fight{min-height:41px}#slotPanel{background:#292d25;border-color:#7e7553;position:relative}#slotPanel h2{color:#f0d18a}.reels{background:#111915;border:3px solid #ad8d54;border-radius:0;box-shadow:0 0 0 2px #332b1b,inset 0 0 0 2px #141c16;gap:3px;padding:6px}.reel{height:72px;background:#d1c8a0;border:2px solid #726b4f;color:#262e26;box-shadow:inset 0 3px #e4d9ae,inset 0 -4px #a39c78;overflow:hidden}.reel canvas{width:46px;height:46px;image-rendering:pixelated}.reel span{font-size:11px;font-weight:bold;color:#384334}.reel.middle{border:2px solid #f4d77c;background:#e1d4a4}.reel.win{background:#ffe1a0;border-color:#fff3ae;box-shadow:inset 0 0 0 2px #d7a245,0 0 12px #f9c762}.reel.rolling canvas{animation:reelTravel .115s linear infinite}.reel.rolling span{opacity:.4}@keyframes reelTravel{from{transform:translateY(-13px)}to{transform:translateY(13px)}}#gacharesult{color:#d4d7bc;min-height:45px!important;padding:5px 3px}#spin{min-height:45px;font-size:15px}#party{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hero{background:#313b31;border-color:#657059;box-shadow:inset 0 -3px #242e26;min-height:86px;display:flex;flex-direction:column;gap:2px;padding:5px 4px;align-items:center;text-align:center}.hero .sprite{width:49px;height:49px;background:transparent;border:0}.hero .info{width:100%}.hero .info b{font-size:13px}.hero .identity{font-size:10px;color:#bcc9af}.hero .stars{font-size:10px}.hero small{font-size:10px}.hero.selected{border-color:#e6ca81;box-shadow:inset 0 -3px #ac8850}.founder{font-size:9px;color:#f3cf72}.veteran{color:#bcda98;font-size:11px;margin:5px 0}.modal{background:#29332a;border:2px solid #d4b672;border-radius:0;box-shadow:0 0 0 4px #17211a,0 14px 60px #000a}.modal h1{font-family:inherit;font-size:21px}.choice{background:#354337;border:2px solid #718363}.choice canvas{width:64px;height:64px;image-rendering:pixelated;align-self:center}.choice b{color:#f2d18b}.modalback{backdrop-filter:none}.gear,.item,.skill,.metrics div{background:#303c32;border-color:#63735b}.tag.active{background:#354e38}.footer{max-width:1130px;color:#86947f}.route button{background:#313c32}.route button.chosen{background:#526144;color:#f0e7bd}.battlelabel{color:#e1e8ca;text-shadow:1px 1px #172218}.right{gap:9px}#logPanel{align-self:start}.panel+.panel{margin-top:9px}.hero .info b{overflow:visible} @media(max-width:850px){main{grid-template-columns:1fr 265px}#party{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}}@media(max-width:650px){main{display:block}#slotPanel{margin-top:9px}.right{display:block}#guidebar{margin:8px}#party{grid-template-columns:repeat(auto-fit,minmax(95px,1fr))}.hero{min-height:80px}.hero .sprite{width:43px;height:43px}}
+
+:root{--bg:#e9e5d9;--panel:#fffaf0;--line:#524c45;--gold:#a06335;--ink:#352e2c;--muted:#73695f;--green:#39734b;--red:#c94846}body{background:#e9e5d9;color:var(--ink);font-family:system-ui,'Malgun Gothic',sans-serif}header{border-bottom:2px solid #574f45}.brand{color:#3c3430;text-shadow:2px 2px #e7bb8c;font-family:system-ui;letter-spacing:1px;font-weight:950}.version{color:#706b61}.stat,.panel,.modal{background:#fffaf0;color:#352e2c;border:2px solid #524c45;border-radius:14px;box-shadow:3px 4px #c4b9a4}.stat b{color:#9a592b}.panel h2,h3,.modal h1,strong{color:#403730}#guidebar{background:#f9efda;border-color:#aa8156;color:#554338;border-radius:8px}#guideStep{color:#91633e}.panel button,header button,select,.modal button{border:1.5px solid #5e5147;border-radius:9px;background:#f2e8d5;color:#42382f;box-shadow:0 2px #b9a58c}.panel button:hover:not(:disabled),.modal button:hover:not(:disabled){background:#ffedb3;border-color:#8a5a37}button.primary,.panel button.primary,.modal button.primary{background:#e8ae64;color:#38291d;border:2px solid #62452e;box-shadow:0 4px #9d7148;font-weight:900}button.good,.panel button.good{background:#c9dfb4;color:#354e30;border-color:#61754e}.node{background:#ece6d8;border:1px solid #b4a896;color:#6b6256;border-radius:7px}.node.now,.node.done{background:#d9e4b6;color:#465331;border-color:#7d8a63}.battlewrap{border:2px solid #534d43;border-radius:10px;background:#ded7bc}.battlelabel{color:#463e38;text-shadow:none;background:#fff8e0b8;border-radius:6px;padding:3px 7px}#slotPanel{background:#e9d2b7;padding:14px;border:3px solid #544236;border-radius:20px;box-shadow:0 5px #ae8d6d, inset 0 0 0 4px #f9e8c9}#slotPanel h2{font-weight:900;font-size:16px}#reels{position:relative;gap:5px;background:#625449;border:3px solid #4d3e35;padding:5px;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3, minmax(66px,1fr))}#reels::after{content:'';position:absolute;left:3px;right:3px;top:calc(33.333% + 1px);height:calc(33.333% - 2px);border:3px solid #e84943;border-radius:8px;box-shadow:0 0 0 1px #ffdfca,inset 0 0 5px #e84943;pointer-events:none;box-sizing:border-box;z-index:3}#reels .reel{background:#f9f0dc;border:1px solid #87725d;border-radius:6px;min-height:66px;color:#41372f;box-shadow:none}#reels .offcell{opacity:.51}#reels .paycell{background:#fffbec}#reels .win{background:#ffe3a0;box-shadow:inset 0 0 7px #efad42}#reels .reel span{color:#514034;font-weight:800}#reels .reel canvas{width:52px;height:54px}#spin{min-height:46px;font-size:15px}.slotnote{font-weight:800;font-size:12px;text-align:center;margin:4px 0 9px;color:#a83732}.slotlegend{font-size:11px;color:#5f4b3d;text-align:center;margin-top:10px}.hero,.panel button.hero{background:#f7ebd5;color:#41372e;border:1.5px solid #98836e;border-radius:12px;box-shadow:0 3px #d0baa0;min-height:112px}.hero .sprite{width:60px;height:62px}.hero .identity,.hero small,.hint,.muted,small{color:#736457}.hero.selected,.panel button.hero.selected{background:#fff4c8;border-color:#9f7238;box-shadow:0 3px #c69b62}.hero .stars{color:#b57825}.tag,.gear,.metrics>div,.skill,.item,.rewarditems>div,.unlock,.veteran{background:#f0e8d8!important;color:#4f4439!important;border-color:#c7b99f!important}.modalback{background:#332b29aa}.modal .choice{background:#f7ebd7;text-align:center}.modal .choice b,.modal .choice small{color:#53443a}.modal .choice canvas{width:82px;height:85px}.penaltychoices{grid-template-columns:1fr!important}.penaltychoices button{min-height:66px}.jackpotPrize{padding:24px 14px;border:2px solid #b88838;border-radius:14px;background:#fff1bd;text-align:center}.jackpotPrize b{font-size:22px;color:#8e5b25}.footer{color:#756b61}.rewardgold{color:#a36a2e}.route button.chosen{background:#dbebc5;color:#435c33}.detailtop .sprite{background:#f2e8d8;border-radius:9px}.panel .danger,button.danger{color:#a43d3c}#turnBanner,#turnOrder{color:#fff6dc}canvas{image-rendering:auto!important}#battle{image-rendering:auto!important}
+#slotPanel h2,#gacharesult{color:#514034!important}#gacharesult{background:#fff4de;border:1px solid #c4ac8e;border-radius:8px;padding:7px;min-height:46px!important}#slotPanel .reel span{line-height:1.1}#slotPanel .reel canvas{width:52px;height:54px}#slotPanel .reel{padding:1px}#slotPanel .reel.offcell{opacity:.58}#slotPanel .slotlegend{margin-top:10px;line-height:1.65}.stat:nth-of-type(5) b{color:#496b38}.modal h1{color:#42362e!important}.modal .muted{color:#746454!important}#reels .reel.win{border-color:#bd823c}#reels::after{border-color:#e23c37} </style><style>
+.formation{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
+.position{display:block;width:100%;min-height:35px;margin:3px 0;text-align:left}.position.picked{border-color:#ffb65d}
+.turn-controls{padding:8px;background:#232637;margin-top:6px}.turn-controls button[aria-pressed=true]{border-color:#ffb65d;background:#584129}
+.recruit-card canvas{width:70px;height:72px;image-rendering:pixelated}.jackpot-reveal{animation:jackpot-glow .85s ease-out;border-color:#ffca65;background:#533923}
+@keyframes jackpot-glow{0%{transform:scale(.84);filter:brightness(3);box-shadow:0 0 80px #ff9237}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+.unequip{margin:4px 4px 0 0}.run-status{font-size:11px;color:#aab7c6}
+</style></head><body><header><div><div class="brand">RUNEBOUND</div><div class="version">룬바운드 / PLAYABLE ALPHA 0.4</div></div><div class="spacer"></div><div class="stat">GOLD <b id="gold">0</b></div><div class="stat">CHAPTER <b id="chapter">I</b></div><div class="stat">STAGE <b id="stage">1/15</b></div><button id="sound">♪ 소리 켬</button><button id="help">가이드</button><button id="book">도감</button><button id="reset" class="danger">새 게임</button></header>
+<div id="guidebar"><span id="guideStep"></span><span id="guideText"></span></div><main><aside class="left"><section class="panel"><h2>원정대 <small id="partycount"></small></h2><div id="party" class="stack"></div><h3 id="benchTitle">대기 영웅 <small id="benchcount"></small></h3><div id="bench" class="stack" style="max-height:370px;overflow:auto"></div></section><section class="panel" id="synergyPanel"><h2>파티 시너지</h2><div id="synergies" class="row"></div><div id="synergytext" class="hint" style="margin-top:7px"></div></section><section class="panel" id="augPanel"><h2>선택한 증강</h2><div id="auglist" class="stack hint"></div></section></aside>
+<div class="center"><section class="panel"><h2><span id="chaptername">몰락한 왕국</span><small id="battleStatus">전투 준비</small></h2><div id="path" class="stagepath"></div><div class="battlewrap"><canvas id="battle" width="600" height="280"></canvas><div class="battlelabel" id="battlelabel">THE FALLEN KINGDOM</div><div class="battlelabel right" id="timer"></div><div id="turnBanner"></div><div id="turnOrder"></div></div><div class="controls"><button id="fight" class="primary">전투 시작 ▶</button><button id="speed">속도 ×1</button><button id="pause">일시정지</button></div><h3 id="routeTitle">진행 경로 <small>· 매 스테이지 선택</small></h3><div id="route" class="route"></div></section>
+<div class="centerbottom"><section class="panel" id="slotPanel"><h2>운명의 슬롯 <small>영웅 / 스킬</small></h2><div class="slotnote">▼ 가운데 가로줄만 유효 ▼</div><div id="reels" class="reels"></div><div id="gacharesult" class="hint" style="min-height:34px;margin:5px 0">가운데 가로줄만 유효</div><div class="row"><select id="focus" title="영웅 직업 집중 소환"></select><button id="spin" class="primary" style="flex:1">영웅 소환</button></div><div class="row" style="margin-top:5px"><button id="skilldraw" style="flex:1">스킬 소환 · 12 G</button><button id="reroll" title="골드를 써서 경로 재선택" style="display:none">재설정</button></div><div class="slotlegend">똥 3개 = 벌칙 선택 · 금괴 3개 = 특별 보상<br>같은 직업 3개 = 추가 동료 1명</div></section><section class="panel" id="logPanel"><h2>원정 기록 <small>최신순</small></h2><div id="log" class="log"></div><div class="sep"></div><div class="hint">동일 직업·동일 별 등급 2명 → 다음 등급<br>3성 전직 → 상위 직업 2명 히든 합성<br>룬 / 스킬은 보관함에서 장착</div></section></div></div>
+<aside class="right"><section class="panel" id="detailPanel"><h2>영웅 상세 <small>선택 후 강화</small></h2><div id="detail"></div></section><section class="panel" id="inventoryPanel"><h2>전리품 보관함 <small id="invcount"></small></h2><div class="loothead" id="filters"></div><div id="inventory" class="inventory"></div><div id="itemaction" class="hint" style="margin-top:7px"></div></section></aside></main><div class="footer">오리지널 프로토타입 · 모든 픽셀 스프라이트와 효과는 코드로 제작 · 인터넷 연결 불필요 · 실제 현금 결제 없음 · 귀여운 낙서풍 오리지널 캐릭터</div><div id="modalback" class="modalback" hidden><div id="modal" class="modal"></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), rnd=a=>a[Math.floor(Math.random()*a.length)], rand=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), clone=x=>JSON.parse(JSON.stringify(x));
+const RACES={인간:{c:'#e7b28c',accent:'#d6b477',stat:'균형: 피해 +10%, 최대 체력 +8%',dmg:1.10,hp:1.08,bonus:'적응'},엘프:{c:'#e9cdb4',accent:'#6ec4a2',stat:'민첩: 공격 속도 +20%',speed:1.20,bonus:'숲의 축복'},오크:{c:'#88ad68',accent:'#ad794e',stat:'괴력: 피해 +22%, 체력 +10%',dmg:1.22,hp:1.10,bonus:'전투 격노'},드워프:{c:'#d6a278',accent:'#dba555',stat:'강철: 최대 체력 +30%, 피해 감소 10%',hp:1.30,dr:.10,bonus:'강철 기술'},언데드:{c:'#b4c8c3',accent:'#a799cc',stat:'불사: 피해의 8% 흡혈',leech:.08,bonus:'망자의 힘'},악마:{c:'#cf777d',accent:'#e17856',stat:'계약: 피해 +30%, 최대 체력 -10%',dmg:1.30,hp:.90,bonus:'지옥불'},수인:{c:'#c9a17c',accent:'#d6b581',stat:'야성: 치명타 +18%p',crit:.18,bonus:'야수 본능'},정령:{c:'#a1d5ea',accent:'#9ac6fa',stat:'마력: 스킬 재사용 18% 감소',cd:.82,bonus:'원소 공명'}};
+const JOBS={전사:{c:'#98a8bf',hp:165,dmg:21,range:25,cd:1.05,skill:'검격',branches:['성기사','용기사','광전사']},궁수:{c:'#6f9d65',hp:105,dmg:19,range:165,cd:.92,skill:'연사',branches:['저격수','레인저','마궁사']},도적:{c:'#8e76a7',hp:105,dmg:25,range:25,cd:.75,skill:'기습',branches:['암살자','섀도우댄서','트릭스터']},마법사:{c:'#796dcc',hp:95,dmg:22,range:150,cd:1.20,skill:'화염구',branches:['비전마법사','원소술사','강령술사']},사제:{c:'#d2ba7c',hp:120,dmg:15,range:120,cd:1.15,skill:'치유',branches:['대사제','심판관','예언자']},격투가:{c:'#b96b57',hp:145,dmg:23,range:25,cd:.85,skill:'충격파',branches:['헬스트레이너','권성','기공사']},소환사:{c:'#629e91',hp:110,dmg:17,range:130,cd:1.10,skill:'정령 소환',branches:['야수조련사','정령술사','악마계약자']},기술자:{c:'#bc9256',hp:125,dmg:20,range:125,cd:1.05,skill:'폭탄',branches:['연금술사','기계공학자','폭탄광']}};
+const BRANCH={성기사:['신성 방패','체력 +35%, 피해 감소 15%',{hp:1.35,dr:.15},'신성 방패'],용기사:['용의 숨결','범위 +55%, 피해 +20%',{area:.55,dmg:1.2},'용의 숨결'],광전사:['광란','공격 속도 +45%, 흡혈 8%',{speed:1.45,leech:.08},'충격파'],저격수:['정밀 사격','치명타 +35%p, 피해 +25%',{crit:.35,dmg:1.25},'관통 사격'],레인저:['다중 화살','투사체 +2',{proj:2},'연사'],마궁사:['마력 화살','투사체 +1, 연쇄 +2',{proj:1,chain:2},'비전탄'],암살자:['급소 공격','치명타 +45%p, 피해 +15%',{crit:.45,dmg:1.15},'기습'],섀도우댄서:['그림자','공격 속도 +55%, 회피 15%',{speed:1.55,dr:.15},'그림자 칼날'],트릭스터:['행운','치명타 +20%p, 스킬 반복 30%',{crit:.20,repeat:.30},'그림자 칼날'],비전마법사:['비전 연쇄','연쇄 +2, 피해 +20%',{chain:2,dmg:1.2},'비전탄'],원소술사:['원소 폭발','범위 +65%, 스킬 쿨타임 -15%',{area:.65,cd:.85},'빙결 폭풍'],강령술사:['죽음의 계약','흡혈 15%, 투사체 +1',{leech:.15,proj:1},'망령'],대사제:['축복','체력 +25%, 치유량 +50%',{hp:1.25,heal:1.5},'치유'],심판관:['심판','피해 +35%, 범위 +25%',{dmg:1.35,area:.25},'신성 방패'],예언자:['시간의 눈','스킬 쿨타임 -30%',{cd:.70},'비전탄'],헬스트레이너:['근육 강화','피해 +45%, 체력 +30%',{dmg:1.45,hp:1.30},'충격파'],권성:['무한 연타','공격 속도 +60%',{speed:1.60},'기습'],기공사:['기공탄','투사체 +2, 사거리 증가',{proj:2,range:130},'비전탄'],야수조련사:['야수 군단','투사체 +1, 피해 +25%',{proj:1,dmg:1.25},'정령 소환'],정령술사:['원소 공명','연쇄 +2, 범위 +30%',{chain:2,area:.30},'빙결 폭풍'],악마계약자:['지옥의 계약','피해 +40%, 흡혈 12%',{dmg:1.40,leech:.12},'망령'],연금술사:['독성 폭발','범위 +50%, 스킬 쿨타임 -15%',{area:.50,cd:.85},'독병'],기계공학자:['포탑 제어','투사체 +2, 공격 속도 +15%',{proj:2,speed:1.15},'연사'],폭탄광:['연쇄 폭발','범위 +75%, 피해 +15%',{area:.75,dmg:1.15},'폭탄']};
+const HIDDEN=[['헬스트레이너','비전마법사','힘법사','근육 메테오: 피해 +70%, 범위 +80%',{dmg:1.7,area:.8,hp:1.25},'메테오'],['성기사','강령술사','죽음의 기사','흡혈 +30%, 체력 +50%',{leech:.30,hp:1.5,dr:.15},'망령'],['저격수','비전마법사','마탄의 사수','투사체 +3, 관통 +2',{proj:3,pierce:2,crit:.20},'비전탄'],['용기사','야수조련사','드래곤 라이더','범위 +100%, 피해 +50%',{area:1,dmg:1.5,range:145},'용의 숨결'],['암살자','예언자','시간 암살자','스킬 쿨타임 -55%, 치명타 +40%p',{cd:.45,crit:.4,speed:1.3},'그림자 칼날'],['권성','기계공학자','사이보그 무투가','공격 속도 +100%, 투사체 +2',{speed:2,proj:2,range:110},'충격파'],['트릭스터','예언자','도박왕','스킬 반복 +65%, 치명타 +30%p',{repeat:.65,crit:.3},'비전탄'],['폭탄광','원소술사','핵마법사','범위 +160%, 피해 +50%',{area:1.6,dmg:1.5},'메테오'],['연금술사','강령술사','역병의사','범위 +80%, 흡혈 +20%',{area:.8,leech:.2},'독병'],['대사제','악마계약자','타락천사','치유 +100%, 피해 +50%',{heal:2,dmg:1.5},'신성 방패'],['헬스트레이너','대사제','근육천사','체력 +70%, 치유 +100%',{hp:1.7,heal:2},'치유'],['광전사','강령술사','혈귀','흡혈 +40%, 공격 속도 +50%',{leech:.4,speed:1.5},'기습']];
+const SKILLS={'검격':{type:'melee',c:'#e4d8b5',power:1.5,cd:3,desc:'근접 범위 타격'},'연사':{type:'shot',c:'#c4e29c',power:.85,cd:3,proj:3,desc:'화살 3발'},'기습':{type:'melee',c:'#c49ae5',power:2.1,cd:3.5,desc:'강력한 근접 공격'},'화염구':{type:'shot',c:'#ff9a55',power:1.7,cd:3.5,area:21,desc:'폭발하는 화염 투사체'},'치유':{type:'heal',c:'#86e3ad',power:1.8,cd:4,desc:'체력이 낮은 아군 회복'},'충격파':{type:'aoe',c:'#e7c58a',power:1.65,cd:3.6,area:45,desc:'적 주변 광역 타격'},'정령 소환':{type:'shot',c:'#9ad9cb',power:1.25,cd:3.3,proj:2,desc:'정령탄 2발 발사'},'폭탄':{type:'shot',c:'#e9ad62',power:2,cd:4.2,area:32,desc:'광역 폭발'},'비전탄':{type:'shot',c:'#b3a1ff',power:1.65,cd:3.3,desc:'연쇄 가능한 마력탄'},'신성 방패':{type:'heal',c:'#ffe1a0',power:2.4,cd:3.7,desc:'아군 회복 및 보호'},'용의 숨결':{type:'aoe',c:'#f3754b',power:2.25,cd:4.2,area:62,desc:'넓은 화염 공격'},'관통 사격':{type:'shot',c:'#f5df91',power:2.3,cd:4,pierce:2,desc:'적 2명 추가 관통'},'그림자 칼날':{type:'shot',c:'#b38bd9',power:1.45,cd:3,proj:2,desc:'그림자 단검 2발'},'빙결 폭풍':{type:'aoe',c:'#a8e3ff',power:1.9,cd:4,area:65,desc:'광역 냉기 피해'},'망령':{type:'shot',c:'#a5e3bc',power:1.8,cd:3.7,area:20,desc:'영혼 투사체'},'독병':{type:'shot',c:'#acd45e',power:1.8,cd:3.5,area:40,desc:'광역 독성 폭발'},'메테오':{type:'aoe',c:'#ff825e',power:3.2,cd:5,area:75,desc:'거대 운석 광역 공격'},'번개':{type:'shot',c:'#d4e6ff',power:1.7,cd:3.4,chain:2,desc:'연쇄 번개 2회'}};
+const RUNES=[['분열의 룬','투사체 +1',{proj:1}],['거대화 룬','스킬 범위 +40%',{area:.4}],['관통의 룬','관통 +2',{pierce:2}],['연쇄의 룬','연쇄 +2',{chain:2}],['반복의 룬','30% 확률 재시전',{repeat:.3}],['신속의 룬','스킬 쿨타임 -20%',{cd:.8}],['흡혈의 룬','흡혈 +10%',{leech:.1}],['광기의 룬','투사체 +3, 피해 -20%',{proj:3,dmg:.8}],['축소의 룬','범위 -40%, 피해 +65%',{area:-.4,dmg:1.65}],['강철의 룬','체력 +30%, 피해 감소 8%',{hp:1.3,dr:.08}],['정밀의 룬','치명타 +25%p',{crit:.25}],['회복의 룬','치유량 +45%',{heal:1.45}]];
+const AFFIX=[['투사체 +1',{proj:1}],['범위 +35%',{area:.35}],['스킬 쿨타임 -15%',{cd:.85}],['피해 +20%',{dmg:1.2}],['체력 +25%',{hp:1.25}],['치명타 +18%p',{crit:.18}],['연쇄 +1',{chain:1}],['관통 +1',{pierce:1}],['흡혈 +7%',{leech:.07}],['공격 속도 +20%',{speed:1.2}]];
+const AUGS=[['탄막 지옥','투사체 +2, 피해 -10%',{proj:2,dmg:.9}],['거인족','체력 +35%, 범위 +40%',{hp:1.35,area:.4}],['시간 왜곡','스킬 쿨타임 -25%',{cd:.75}],['유리 대포','피해 +70%, 체력 -25%',{dmg:1.7,hp:.75}],['룬 수집가','전투마다 추가 룬 1개',{},'rune'],['금수저','전투 보상 골드 +4',{},'gold'],['쌍둥이 영혼','소환 시 15% 확률 추가 영웅',{},'twin'],['물량이 답이다','최대 파티 인원 +1',{},'party'],['진화론','3성 및 히든 영웅 피해 +35%',{},'star'],['불멸의 계약','모든 영웅 흡혈 +12%, 체력 +15%',{leech:.12,hp:1.15}],['근육이 곧 마법이다','전사·격투가·마법사 피해 +40%',{},'muscle'],['행운의 톱니','가챠 비용 -3 G',{},'cheap']];
+const CHAPTERS=[['몰락한 왕국','THE FALLEN KINGDOM','고블린 왕'],['심연의 지하세계','THE ABYSS','심연의 군주'],['뒤틀린 용의 성채','DRAGON CITADEL','종말의 흑룡']];
+const ROUTES=[['일반 전투','균형 잡힌 전리품',1],['정예 사냥','적 강화 · 골드/장비 추가',1.27],['룬의 길','적 소폭 강화 · 룬 추가',1.10]];
+JOBS['모험가']={c:'#d0bb91',hp:145,dmg:24,range:45,cd:1,skill:'여행자의 일격',branches:[]};
+JOBS['화염술사']={c:'#e5693e',hp:112,dmg:24,range:155,cd:.98,skill:'불꽃 폭발',branches:['잿불 현자','용암술사']};
+BRANCH['잿불 현자']=['불꽃 증폭','범위 +45%',{area:.45},'불꽃 폭발'];
+BRANCH['용암술사']=['용암 분출','피해 +25%',{dmg:1.25},'용암 분출'];
+SKILLS['여행자의 일격']={type:'melee',c:'#ffe2ac',power:1.7,cd:2.6,desc:'가장 앞의 적을 강하게 공격'};
+SKILLS['불꽃 폭발']={type:'shot',c:'#ff6937',power:2.1,cd:3,area:42,fire:true,desc:'불덩이가 폭발해 주변 적에게 피해'};
+SKILLS['용암 분출']={type:'shot',c:'#ff4927',power:2.45,cd:3.5,area:67,fire:true,desc:'넓은 범위를 불기둥으로 강타'};
+SKILLS['숲의 맹세']={type:'heal',c:'#aef0a3',power:1.5,cd:3,desc:'대상 동료를 치유'};
+SKILLS['태고의 방벽']={type:'melee',c:'#ffeab0',power:2,cd:3.2,area:35,desc:'방벽을 내리쳐 주변 적을 공격'};
+const raceNames=Object.keys(RACES),jobNames=Object.keys(JOBS),skillNames=Object.keys(SKILLS).filter(sk=>sk!=='여행자의 일격');let uid=1,S,selected=null,selItem=null,gearTarget='무기',filter='전체',combat=null,paused=false,speed=1,modalType='',lastFrame=performance.now(),discovered=[];try{discovered=JSON.parse(localStorage.getItem('runebound_discovered')||'[]')}catch(e){}
+function hero(job=rnd(jobNames),race=rnd(raceNames)){return {id:uid++,job,race,star:1,nick:rnd(HERO_NAMES[race].filter(n=>!S?.heroes?.some(h=>h.nick===n)).length?HERO_NAMES[race].filter(n=>!S?.heroes?.some(h=>h.nick===n)):HERO_NAMES[race]),battles:0,kills:0,founder:false,branch:null,hidden:null,gear:{무기:null,방어구:null,장신구:null},skills:[JOBS[job].skill],active:false}}
+function rune(){let a=rnd(RUNES);return{id:uid++,type:'룬',name:a[0],desc:a[1],mods:a[2]}}
+function item(stage=1){let slot=rnd(['무기','방어구','장신구']),a=rnd(AFFIX),b=rnd(AFFIX),rare=Math.random()<.25+stage*.02, names={무기:['별빛 검','균열의 활','고대 지팡이','핏빛 도끼'],방어구:['황혼 갑옷','은빛 외투','뼈 방패'],장신구:['공허 반지','태양 목걸이','시간의 인장']};return{id:uid++,type:'장비',slot,name:rnd(names[slot]),desc:a[0]+(rare?' · '+b[0]:''),mods:combine([a[1],...(rare?[b[1]]:[])]),rune:null,rare}}
+function skillItem(n=rnd(skillNames)){return{id:uid++,type:'스킬',name:n,desc:SKILLS[n].desc}}
+function combine(list){let out={};for(let m of list){if(!m)continue;for(let [k,v] of Object.entries(m)){if(typeof v!=='number')continue;if(['hp','dmg','speed','cd','heal'].includes(k))out[k]=(out[k]??1)*v;else if(k==='range')out[k]=Math.max(out[k]||0,v);else out[k]=(out[k]||0)+v}}return out}
+function augFlag(f){return S.aug.some(a=>a[3]===f)}
+function party(){return S.heroes.filter(h=>h.active)}function maxParty(){return (S.stage<=3?3:S.stage<=9?4:5)+S.aug.filter(a=>a[3]==='party').length}function busy(){return !!combat||S.over||!!modalType||spinning}function chosen(){return S.heroes.find(h=>h.id===selected)}function name(h){return h.hidden||h.branch||h.job}function hiddenDef(h){return HIDDEN.find(a=>a[2]===h.hidden)}
+function synergy(){
+  const members=party();
+  const rules=[
+    ['강철 전열',h=>licenses(h).some(j=>['전사','격투가'].includes(j)),{hp:1.15}],
+    ['원거리 지원',h=>licenses(h).some(j=>['궁수','화염술사','마법사'].includes(j)),{dmg:1.12}],
+    ['같은 종족',h=>members.filter(x=>x.race===h.race).length>=2,{hp:1.1}]
+  ];
+  const list=rules.filter(([,matches])=>members.filter(matches).length>=2)
+    .map(([label,,mods])=>[label,2,'파티 전체',mods]);
+  return {list,mods:list.map(x=>x[3])};
+}
+function stat(h,sy=synergy().mods){let j=JOBS[h.job],combo=racePassive(h),race=traits[h.race][1],branch=BRANCH[h.branch],hid=hiddenDef(h),m=combine([race,combo[1],branch?.[2],hid?.[4],...Object.values(h.gear).flatMap(g=>g?[g.mods,g.rune?.mods]:[]),...S.aug.map(a=>a[2]),...sy,{hp:1+meta.hp*.05,dmg:1+meta.dmg*.05},h.star>=3&&augFlag('star')?{dmg:1.35}:null,augFlag('muscle')&&['전사','격투가','마법사'].includes(h.job)?{dmg:1.4}:null]);let rank=[0,1,1.55,2.4,3.5][h.hidden?4:h.star]*(1+Math.min(.12,Math.floor((h.battles||0)/2)*.02));return {hp:Math.round(j.hp*rank*(m.hp||1)),dmg:Math.round(j.dmg*rank*(m.dmg||1)),range:Math.max(...licenses(h).map(job=>JOBS[job].range),m.range||0),attackCd:j.cd/(m.speed||1),cd:clamp(m.cd||1,.28,2),proj:clamp(m.proj||0,0,8),area:clamp(m.area||0,-.65,3),pierce:clamp(m.pierce||0,0,5),chain:clamp(m.chain||0,0,5),crit:clamp(.08+(m.crit||0),0,.9),leech:clamp(m.leech||0,0,.55),dr:clamp(m.dr||0,0,.55),repeat:clamp(m.repeat||0,0,.8),heal:m.heal||1}}
+function note(t){S.log.unshift(t);S.log=S.log.slice(0,45)}
+function fresh(){spinToken++;spinning=false;detailOpen=false;picked=null;uid=1;combat=null;paused=false;speed=1;modalType='';$('modalback').hidden=true;pending=null;checkpoint=null;battleStart=null;S={gold:30,stage:1,heroes:[],inv:[],aug:[],route:0,log:[],reels:Array.from({length:9},()=>rnd(raceNames)),win:[],over:false,gacha:'가운데 가로줄만 유효 · 같은 직업 3개 = 추가 소환',completed:0,halfNext:false,chapterAugChosen:false,mode:'manual',events:[],eventBuff:null};for(let [j,r] of [['전사','인간']]){let h=hero(j,r);h.active=true;S.heroes.push(h)}selected=S.heroes[0].id;selItem=null;filter='전체';S.draws=0;note('원정의 첫 동료를 선택하세요.');chooseFounder()}
+function saveBook(n){if(!discovered.includes(n)){discovered.push(n);try{localStorage.setItem('runebound_discovered',JSON.stringify(discovered))}catch(e){}}}
+function modal(title,body,type='info'){modalType=type;$('modal').innerHTML='<h1>'+title+'</h1>'+body;$('modalback').hidden=false;render()}
+function closeModal(){modalType='';$('modalback').hidden=true;render()}
+function augment(){let choices=[...AUGS].filter(a=>!S.aug.some(b=>b[0]===a[0])).sort(()=>Math.random()-.5).slice(0,3);modal('CHAPTER '+Math.ceil(S.stage/5)+' · 운명의 증강','<p class="muted">이번 원정 전체에 적용될 증강을 하나 선택하세요.</p><div class="choices">'+choices.map((a,i)=>`<button class="choice" data-aug="${i}"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')+'</div>','augment');$('modal').querySelectorAll('[data-aug]').forEach(b=>b.onclick=()=>{let a=choices[+b.dataset.aug];S.aug.push(a);S.chapterAugChosen=true;note('증강 획득: '+a[0]);closeModal()})}
+function hire(j,r){let h=hero(j,r);if(party().length<maxParty())h.active=true;S.heroes.push(h);return h}
+const POOP='똥',GOLD='금괴';
+function spin(){if(busy())return;audioReady();let f=$('focus').value,cost=spinCost();if(S.gold<cost)return;S.gold-=cost;if(f==='직업')S.jobSpins=(S.jobSpins||0)+1;S.draws++;let result=Array.from({length:9},()=>symbol(f));let q=Math.random();if(q<.04)result.splice(3,3,POOP,POOP,POOP);else if(q<.06)result.splice(3,3,GOLD,GOLD,GOLD);else for(let i=3;i<6;i++)if(!ordinarySymbols().includes(result[i]))result[i]=rnd(ordinarySymbols());const token=++spinToken;spinning=true;checkpoint={spin:result,mode:f};S.win=[];S.gacha='운명의 릴이 돌아갑니다…';render();let start=performance.now(),last=-1,stopped=0;function roll(t){if(token!==spinToken)return;let elapsed=t-start,stop=[720,1220,1900],step=Math.floor(elapsed/70);if(step!==last){last=step;for(let i=0;i<9;i++)if(elapsed<stop[i%3])S.reels[i]=symbol();paintReels(stop.map(x=>elapsed<x));if(elapsed<650)tone(220+step%5*40,.035,'triangle',.035)}for(let col=stopped;col<3&&elapsed>=stop[col];col++){for(let r=0;r<3;r++)S.reels[r*3+col]=result[r*3+col];stopped++;tone(330+col*165,.14,'triangle',.08);paintReels(stop.map(x=>elapsed<x));$('reels').animate([{transform:'translateY(-2px)'},{transform:'translateY(2px)'},{transform:'none'}],{duration:150})}if(stopped<3){requestAnimationFrame(roll);return}spinning=false;checkpoint=null;resolveSpin(result);$('gacharesult').classList.add('reveal');$('slotPanel').animate([{boxShadow:'0 0 32px #e8bc6788'},{boxShadow:'none'}],{duration:850});}requestAnimationFrame(roll)}
+function penalty(){modal('💩 대참사! 똥 3개','<p class="muted">아래 벌칙 중 하나를 선택해야 합니다.</p><div class="choices penaltychoices"><button class="choice" id="loseGold" '+(S.gold<50?'disabled':'')+'><b>골드 −50</b><small>현재 '+S.gold+' G · 50 G 이상 필요</small></button><button class="choice" id="loseHero" '+(S.heroes.length<=1?'disabled':'')+'><b>보유 유닛 1명 삭제</b><small>마지막 동료는 보호됩니다</small></button><button class="choice" id="loseHP"><b>다음 전투 HP 50%</b><small>출전하는 모든 동료가 최대 체력의 절반으로 시작</small></button></div>','penalty');$('loseGold').onclick=()=>{if(S.gold<50)return;S.gold-=50;note('벌칙 · 골드 −50');S.gacha='벌칙: 골드 −50';closeModal()};$('loseHP').onclick=()=>{S.halfNext=true;note('벌칙 · 다음 전투 체력 50%');S.gacha='벌칙: 다음 전투 HP 50%';closeModal()};$('loseHero').onclick=()=>{if(S.heroes.length<=1)return;modal('누구를 떠나보낼까요?','<p class="muted">선택한 영웅은 영구 삭제됩니다. 장착 장비와 추가 스킬은 반환됩니다.</p><div class="choices">'+S.heroes.map(h=>`<button class="choice" data-sac="${h.id}"><b>${h.nick} · ${h.race} ${name(h)} ${'★'.repeat(h.star)}</b><small>${h.founder?'첫 동료 · ':''}전투 ${h.battles}회</small></button>`).join('')+'</div><button id="backPenalty">다른 벌칙 선택</button>','penalty');$('backPenalty').onclick=penalty;$('modal').querySelectorAll('[data-sac]').forEach(b=>b.onclick=()=>{let h=S.heroes.find(x=>x.id===+b.dataset.sac);if(!h||S.heroes.length<=1)return;returnGear(h);S.heroes=S.heroes.filter(x=>x!==h);if(!party().length)S.heroes[0].active=true;selected=S.heroes[0].id;S.gacha='벌칙: '+h.nick+' 떠남';note(S.gacha);closeModal()})}}
+const secretGear=[['별똥별 국자','무기','투사체 +2 · 범위 +50%',{proj:2,area:.5}],['쫄보의 이불','방어구','체력 +45% · 피해 감소 15%',{hp:1.45,dr:.15}],['수상한 금니','장신구','치명타 +25%p · 흡혈 12%',{crit:.25,leech:.12}]];
+const secretAugs=[['우주적 하찮음','모든 영웅 피해 +30%, 범위 +40%',{dmg:1.3,area:.4}],['복제 사고','투사체 +2, 스킬 반복 25%',{proj:2,repeat:.25}],['절대 안 죽을래','체력 +30%, 피해 감소 15%',{hp:1.3,dr:.15}]];
+function goldJackpot(force){let roll=force??Math.floor(Math.random()*4),label,desc;if(roll===0){S.gold+=100;label='100 골드';desc='주머니가 묵직해졌다!'}else if(roll===1){let a=rnd(HIDDEN),j=jobNames.find(k=>JOBS[k].branches.includes(a[0])),h=hire(j);h.star=3;h.hidden=a[2];h.branch=null;h.skills=[a[5]];saveBook(h.hidden);selected=h.id;label='히든 영웅 · '+h.hidden;desc=h.nick+' / '+h.race+' · '+a[3]}else if(roll===2){let a=rnd(secretGear);S.inv.push({id:uid++,type:'장비',slot:a[1],name:'✦ '+a[0],desc:a[2],mods:a[3],rune:null,rare:true});label='히든 장비 · '+a[0];desc=a[2]+' · 장비 해금 후 장착'}else{let a=rnd(secretAugs.filter(x=>!S.aug.some(y=>y[0]===x[0])).length?secretAugs.filter(x=>!S.aug.some(y=>y[0]===x[0])):secretAugs);S.aug.push(a);label='히든 증강 · '+a[0];desc=a[1]}S.gacha='금괴 잭팟! '+label;note(S.gacha);tone(660,.25,'triangle',.1);setTimeout(()=>tone(990,.4,'sine',.1),140);modal('✦ 금괴 JACKPOT! ✦','<div class="jackpotPrize"><b>'+label+'</b><p>'+desc+'</p></div><p class="muted">4종 보상 중 무작위 1개 획득</p><button id="takePrize" class="primary">받기!</button>','jackpot');$('takePrize').onclick=closeModal}
+function paintReels(rolling=[]){$('reels').innerHTML=S.reels.map((j,i)=>`<div class="reel ${rolling[i%3]?'rolling':''} ${S.win.includes(i)?'win':''} ${i>=3&&i<=5?'paycell':'offcell'}"><canvas width="48" height="50" data-job="${j}"></canvas><span>${j}</span></div>`).join('');document.querySelectorAll('canvas[data-job]').forEach(c=>drawHero(c.getContext('2d'),24,49,{job:c.dataset.job,race:'인간',star:1},1.5,0))}
+function merge(h){if(busy()||h.star>=3||h.hidden||h.job==='모험가')return;let candidates=S.heroes.filter(o=>o.id!==h.id&&o.job===h.job&&o.star===h.star&&!o.branch&&!o.hidden);if(!candidates.length)return;let o=candidates.sort((a,b)=>Number(a.founder)-Number(b.founder)||a.battles-b.battles)[0];if(o.founder&&!confirm(o.nick+'은 첫 동료입니다. 합성 재료로 사용할까요?'))return;returnGear(o);S.heroes=S.heroes.filter(x=>x.id!==o.id);h.star++;if(o.active&&!h.active&&party().length<maxParty())h.active=true;note(h.race+' '+h.job+' '+h.star+'성 강화!');if(h.star===3){chooseBranch(h)}else render()}
+function chooseBranch(h){let bs=JOBS[h.job].branches;modal('★★★ 전직 선택','<p class="muted">'+h.race+' '+h.job+'의 상위 클래스를 선택하세요.</p><div class="choices">'+bs.map((b,i)=>`<button class="choice" data-b="${i}"><b>${b}</b><small>${BRANCH[b][1]}</small><small>고유 스킬: ${BRANCH[b][3]}</small></button>`).join('')+'</div>','branch');$('modal').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{h.branch=bs[+b.dataset.b];let sk=BRANCH[h.branch][3];changeSkill(h,sk);saveBook(h.branch);note('전직 완료: '+h.race+' '+h.branch);closeModal()})}
+function returnGear(h){for(let g of Object.values(h.gear))if(g)S.inv.push(g);for(let sk of h.skills.slice(1))S.inv.push(skillItem(sk))}
+function recipes(h){return HIDDEN.filter(a=>!h.hidden&&h.branch&&(a[0]===h.branch||a[1]===h.branch)).map(a=>[a,S.heroes.find(o=>o.id!==h.id&&!o.hidden&&o.branch===(a[0]===h.branch?a[1]:a[0]))]).filter(a=>a[1])}
+function fuse(h){let rec=recipes(h);if(busy()||!rec.length)return;modal('금단의 히든 합성','<p class="muted">선택한 영웅의 종족을 유지합니다. 다른 영웅 1명이 소모되며 장비와 추가 스킬은 반환됩니다.</p><div class="choices">'+rec.map(([a,o],i)=>`<button class="choice" data-f="${i}"><b>${a[2]}</b><small>${h.branch} + ${o.race} ${o.branch}</small><small>${a[3]}</small></button>`).join('')+'</div><button id="cancelmodal" style="margin-top:10px">취소</button>','fuse');$('cancelmodal').onclick=closeModal;$('modal').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{let [a,o]=rec[+b.dataset.f];returnGear(o);S.heroes=S.heroes.filter(x=>x.id!==o.id);h.hidden=a[2];h.star=3;changeSkill(h,a[5]);validateLoadout(h);if(o.active&&!h.active&&party().length<maxParty())h.active=true;saveBook(a[2]);note('✦ 히든 클래스 발견: '+h.hidden);closeModal()})}
+function equip(){
+  const h=chosen(), it=S.inv.find(x=>x.id===selItem);
+  if(busy()||!h||!it||equipReason(h,it))return;
+  if(it.type==='장비'){
+    const old=h.gear[it.slot];
+    if(old)S.inv.push(old);
+    h.gear[it.slot]=it;
+  }else if(it.type==='룬'){
+    const gear=h.gear[gearTarget];
+    if(gear.rune)S.inv.push(gear.rune);
+    gear.rune=it;
+  }else h.skills.push(it.name);
+  S.inv=S.inv.filter(x=>x.id!==it.id);
+  selItem=null;
+  note(name(h)+' 장착: '+it.name);
+  render();
+}
+function modText(m){let t=[];for(let [k,v] of Object.entries(m)){if(['hp','dmg','speed','heal','cd'].includes(k)){let n=Math.round((v-1)*100);t.push(({hp:'체력',dmg:'피해',speed:'공속',heal:'치유',cd:'쿨타임'}[k])+' '+(n>0?'+':'')+n+'%')}else if(['proj','chain','pierce'].includes(k))t.push(({proj:'투사체',chain:'연쇄',pierce:'관통'}[k])+' +'+v);else if(['area','crit','leech','dr','repeat'].includes(k))t.push(({area:'범위',crit:'치명타',leech:'흡혈',dr:'피해 감소',repeat:'재시전'}[k])+' '+(v>=0?'+':'')+Math.round(v*100)+'%')}return t.join(' · ')}
+function spriteHTML(h){return `<canvas class="sprite" width="48" height="50" data-hero="${h.id}"></canvas>`}
+function heroHTML(h){let ready=h.job!=='모험가'&&h.star<3&&S.heroes.some(o=>o.id!==h.id&&o.job===h.job&&o.star===h.star&&!o.branch&&!o.hidden);return `<button class="hero ${selected===h.id?'selected':''}" data-id="${h.id}">${spriteHTML(h)}<span class="info"><b>${h.nick}${h.founder?' <span class="founder">◆</span>':''}</b><span class="identity">${h.race} ${name(h)} </span><span class="stars">${h.hidden?'✦ HIDDEN':'★'.repeat(h.star)}</span></span><small class="${ready?'mergeReady':''}">${ready?'합성 가능':h.active?'출전':'대기'}</small></button>`}
+function render(){let locked=busy(),h=chosen(),p=party(),ch=Math.min(2,Math.floor((S.stage-1)/5));$('gold').textContent=S.gold;$('chapter').textContent=['I','II','III'][ch];$('stage').textContent=Math.min(S.stage,15)+'/15';$('chaptername').textContent=CHAPTERS[ch][0];$('battlelabel').textContent=CHAPTERS[ch][1];$('partycount').textContent=p.length+'/'+maxParty();$('benchcount').textContent=S.heroes.length-p.length;$('party').innerHTML=p.map(heroHTML).join('')||'<small>출전 영웅 없음</small>';$('bench').innerHTML=S.heroes.filter(h=>!h.active).map(heroHTML).join('')||'<small>대기 영웅 없음</small>';document.querySelectorAll('.hero').forEach(b=>b.onclick=()=>{selected=+b.dataset.id;detailOpen=true;render()});let sy=synergy().list;$('synergies').innerHTML=sy.map(a=>`<span class="tag active" title="${modText(a[3])}">${a[0]} ${a[1]}</span>`).join('')||'<span class="tag">활성 시너지 없음</span>';$('synergytext').innerHTML=sy.map(a=>`<div><strong>${a[0]}</strong> · ${modText(a[3])}<br><small>${a[2]}</small></div>`).join('')||'같은 종족 또는 직업 2명, 특정 직업 조합으로 활성화됩니다. 모든 출전 영웅에 적용.';$('auglist').innerHTML=S.aug.map(a=>`<div><strong>${a[0]}</strong><br>${a[1]}</div>`).join('')||'아직 없음';$('path').innerHTML=Array.from({length:5},(_,i)=>{let n=ch*5+i+1;return `<div class="node ${n<=S.completed?'done':n===S.stage?'now':''}">${n<=S.completed?'✓ ':''}${n%5===0?'♛ BOSS':String(n).padStart(2,'0')+' · 전투'}</div>`}).join('');$('route').innerHTML=ROUTES.map((r,i)=>`<button ${locked||S.stage%5===0?'disabled':''} class="${S.route===i?'chosen':''}" data-route="${i}"><b>${r[0]}</b>${r[1]}</button>`).join('');$('route').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.route=+b.dataset.route;render()});$('fight').disabled=locked||!p.length;$('fight').textContent=S.over?'원정 종료':combat?'전투 중…':S.stage%5===0?'보스 도전 ▶':'전투 시작 ▶';$('battleStatus').textContent=S.over?(S.completed===15?'원정 성공':'원정 실패'):combat?'자동 전투 진행 중':S.stage%5===0?'보스: '+CHAPTERS[ch][2]:'전투 준비';$('speed').textContent='속도 ×'+speed;$('pause').disabled=!combat;$('pause').textContent=paused?'재개':'일시정지';paintReels();$('gacharesult').textContent=S.gacha+(S.halfNext?' · 다음 전투 HP 50% 예약됨':'');let focus=$('focus');if(!focus.options.length)focus.innerHTML=['전체',...jobNames].map(j=>`<option>${j}</option>`).join('');focus.disabled=locked;let cost=spinCost();$('spin').textContent='소환 · '+cost+' G';$('spin').disabled=locked||S.gold<cost;$('skilldraw').disabled=locked||S.gold<12;$('log').innerHTML=S.log.map(s=>'<div>'+s+'</div>').join('');
+if(h){let st=stat(h),combo=racePassive(h),canMerge=h.job!=='모험가'&&h.star<3&&S.heroes.some(o=>o.id!==h.id&&o.job===h.job&&o.star===h.star&&!o.branch&&!o.hidden),rec=recipes(h);$('detail').innerHTML=`<div class="detailtop">${spriteHTML(h)}<div><h3>${h.nick} <small>${h.founder?'◆ 첫 동료':''}</small></h3><small>${h.race} ${name(h)} · 전투 ${h.battles}회 · 처치 ${h.kills}회</small><span class="tag ${h.hidden?'rare':''}">${h.hidden?'✦ 히든':'★'.repeat(h.star)} · ${h.job}</span></div></div><div class="veteran">숙련 보너스 +${Math.min(12,Math.floor(h.battles/2)*2)}% · 2승마다 체력/피해 +2%</div><div class="metrics"><div>최대 체력<b>${st.hp}</b></div><div>피해<b>${st.dmg}</b></div><div>치명타<b>${Math.round(st.crit*100)}%</b></div></div><div class="hint"><strong>종족</strong> · ${raceTrait(h.race)}<br><strong>${combo[0]}</strong> · ${modText(combo[1])}${h.branch?'<br><strong>'+h.branch+'</strong> · '+BRANCH[h.branch][1]:''}${h.hidden?'<br><strong>'+h.hidden+'</strong> · '+hiddenDef(h)[3]:''}<br>추가 투사체 +${st.proj} · 범위 ${Math.round(st.area*100)}% · 연쇄 +${st.chain} · 관통 +${st.pierce}</div><div class="row" style="margin-top:6px"><button id="deploy" ${locked||!h.active&&p.length>=maxParty()?'disabled':''}>${h.active?'대기 보내기':'출전'}</button><button id="merge" class="good" ${locked||!canMerge?'disabled':''}>동일 직업 합성</button><button id="fuse" ${locked||!rec.length?'disabled':''}>✦ 히든 합성</button><button id="sell" ${locked?'disabled':''}>판매</button></div><h3>장비 · 룬 소켓 <small>룬을 장착할 장비 선택</small></h3>${Object.entries(h.gear).map(([k,g])=>`<div class="gear ${gearTarget===k?'target':''}" data-slot="${k}"><b>${k} · ${g?g.name:'비어 있음'}</b>${g?'<span>'+g.desc+'</span><br><span class="rune">◇ '+(g.rune?g.rune.name+' · '+g.rune.desc:'빈 룬 소켓')+'</span>':''}</div>`).join('')}<h3>장착 스킬 ${h.skills.length}/${skillCapacity(h)}</h3>${h.skills.map((sk,i)=>`<div class="skill"><span style="color:${SKILLS[sk].c}">${sk} <small>${SKILLS[sk].desc}</small></span>${i?`<button data-remove="${i}" ${locked?'disabled':''}>해제</button>`:'<small>고유</small>'}</div>`).join('')}`;
+$('deploy').onclick=()=>{if(!busy()){h.active=!h.active;render()}};$('merge').onclick=()=>merge(h);$('fuse').onclick=()=>fuse(h);$('sell').onclick=()=>{if(busy()||S.heroes.length<=1||!confirm(h.nick+'을(를) 원정대에서 떠나보낼까요?'))return;returnGear(h);S.gold+=3*Math.pow(2,h.star-1);S.heroes=S.heroes.filter(o=>o.id!==h.id);selected=S.heroes[0]?.id;note(name(h)+' 판매');render()};document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{gearTarget=b.dataset.slot;render()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(!busy()){S.inv.push(skillItem(h.skills.splice(+b.dataset.remove,1)[0]));render()}})
+}else $('detail').innerHTML='<small>영웅을 선택하세요.</small>';
+$('invcount').textContent=S.inv.length+'개';$('filters').innerHTML=['전체','장비','룬','스킬'].map(f=>`<button data-filter="${f}" class="${f===filter?'on':''}">${f}</button>`).join('');$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});let items=S.inv.filter(i=>(filter==='전체'||i.type===filter)&&(i.type==='장비'||i.type==='스킬'&&S.completed>=2||i.type==='룬'&&S.completed>=3));$('inventory').innerHTML=items.map(i=>`<button class="item ${selItem===i.id?'selected':''}" data-item="${i.id}"><span class="icon" style="color:${i.type==='룬'?'#a5d6ef':i.type==='스킬'?'#e5bd7c':i.rare?'#c59bee':'#a6cbb0'}">${i.type==='룬'?'◆':i.type==='스킬'?'✦':'♜'}</span><span class="info"><b>${i.name}${i.slot?' · '+i.slot:''}</b><small>${i.desc}</small></span></button>`).join('')||'<small>보관함이 비어 있습니다.</small>';$('inventory').querySelectorAll('button').forEach(b=>b.onclick=()=>{selItem=+b.dataset.item;render()});let it=S.inv.find(i=>i.id===selItem);if(it){let reason=h?equipReason(h,it):'영웅을 선택하세요.',valid=!reason;$('itemaction').innerHTML=`<div>${it.name} → ${h?name(h):'영웅 선택'}${it.type==='룬'?' / '+gearTarget:''}</div><div class="row"><button id="equip" class="good" ${locked||!valid?'disabled':''}>장착</button><button id="sellitem" ${locked?'disabled':''}>판매 · 2 G</button></div>${reason}`;$('equip').onclick=equip;$('sellitem').onclick=()=>{if(!busy()){S.inv=S.inv.filter(x=>x.id!==it.id);S.gold+=2;selItem=null;render()}}}else $('itemaction').textContent='전리품을 선택한 뒤 영웅에게 장착하세요.';
+document.querySelectorAll('canvas[data-hero]').forEach(c=>{let h=S.heroes.find(h=>h.id===+c.dataset.hero);if(h)drawHero(c.getContext('2d'),24,49,h,1.5,0)});document.querySelectorAll('canvas[data-job]').forEach(c=>drawHero(c.getContext('2d'),24,49,{job:c.dataset.job,race:'인간',star:1},1.5,0));simplify();refreshControls();if(!combat)drawBattle();saveRun();}
+// Handmade pixel sprites: each limb, weapon, armor and race trait rendered at native pixel resolution.
+function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function shade(hex,f){let a=parseInt(hex.slice(1),16);return '#'+[a>>16,(a>>8)&255,a&255].map(v=>Math.min(255,Math.max(0,Math.round(v*f))).toString(16).padStart(2,'0')).join('')}
+// Original doodle-style miniatures. Round silhouettes, tiny feet, uneven expressions.
+function path(c,d,fill,stroke='#403431',w=1.05){let p=new Path2D(d);c.lineWidth=w;c.lineCap='round';c.lineJoin='round';if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.strokeStyle=stroke;c.stroke(p)}}
+function blob(c,x,y,rx,ry,fill,stroke=true){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle='#403431';c.lineWidth=1.05;c.stroke()}}
+function drawHero(c,x,y,h,s=1,anim=0,flip=false){c.save();let portrait=c.canvas.width===48;c.translate(x,portrait?45:y-4);let sc=portrait?1.30:s>=1.3?2.05:1.45;c.scale(flip?-sc:sc,sc);let j=h.job,skin={인간:'#fff3df',엘프:'#fff4da',오크:'#b8ce8e',드워프:'#f4d9b5',언데드:'#e4e6d6',악마:'#e1aab0',수인:'#eac8a4',정령:'#cae5dc'}[h.race]||'#fff3df';let color={전사:'#a5b4bc',궁수:'#a4bb82',도적:'#b3a0c7',마법사:'#9dadda',사제:'#eddb9f',격투가:'#d8a383',소환사:'#a9c6b4',기술자:'#c7a886',모험가:'#d0bb91',화염술사:'#e5693e'}[j];if(j==='똥'){path(c,'M-11 -4 Q-16 -7 -11 -11 Q-12 -15 -6 -16 Q-7 -20 -1 -20 Q3 -22 1 -25 Q8 -22 7 -17 Q13 -16 12 -12 Q18 -8 13 -4 Q3 0 -11 -4 Z','#b88a65');blob(c,-4,-10,1,1.2,'#403431',false);blob(c,5,-10,1,1.2,'#403431',false);path(c,'M-1 -7 Q1 -5 3 -7',null);c.restore();return}if(j==='금괴'){path(c,'M-12 -6 L-8 -19 L7 -21 L14 -8 L9 -3 Z','#e8b84f');path(c,'M-8 -19 L7 -21 L11 -14 L-5 -12 Z','#ffdf84');path(c,'M-5 -12 L11 -14 L14 -8 L9 -3 L-12 -6 Z','#e6a53c');path(c,'M-6 -17 L2 -18',null,'#fff6cc',1.2);c.restore();return}if(h.hidden)color='#c3a6d8';
+// stubby body and little boots
+blob(c,-4,-1,3.2,2.1,'#756355');blob(c,4,-1,3.2,2.1,'#756355');path(c,'M-7 -11 Q-9 -8 -8 -4 Q-5 0 0 -2 Q5 1 8 -4 Q9 -8 6 -11 Z',color);path(c,'M-7 -8 Q-12 -7 -11 -4 Q-10 -2 -7 -4',skin);path(c,'M6 -8 Q11 -8 11 -5 Q10 -3 7 -4',skin);
+// giant squishy face, ears and little race details
+if(h.race==='엘프'){path(c,'M-8 -17 Q-15 -20 -13 -15 L-8 -12 M8 -17 Q15 -20 13 -15 L8 -12',skin)}else if(h.race==='수인'){path(c,'M-8 -20 L-10 -26 Q-6 -25 -3 -21 M7 -20 L10 -26 Q11 -22 10 -18',skin)}else if(h.race==='악마'){path(c,'M-8 -19 Q-13 -23 -10 -26 L-5 -20 M7 -19 Q12 -23 10 -26 L5 -20','#ba8278')}else{blob(c,-9,-15,2.7,3,skin);blob(c,9,-15,2.5,2.8,skin)}
+path(c,'M-10 -16 Q-11 -23 -3 -23 Q5 -25 10 -19 Q13 -14 8 -10 Q5 -7 -1 -8 Q-9 -7 -10 -16 Z',skin);
+// outfit silhouettes; simple friendly expressions
+if(j==='화염술사'){path(c,'M-12 -17 Q-10 -26 -5 -25 Q-5 -32 -1 -34 Q-2 -28 4 -26 Q8 -26 9 -31 Q14 -23 12 -17 Z','#ea6b46');path(c,'M-9 -18 Q0 -13 10 -18',null,'#ffcc75',2);path(c,'M10 -1 L14 -15',null,'#92634e',2);blob(c,14,-18,3,4,'#ff9838');blob(c,14,-17,1.5,2,'#ffe8a2',false)}
+else if(j==='전사'){path(c,'M-11 -16 Q-14 -24 -6 -26 Q4 -30 10 -24 Q13 -21 12 -15 L7 -13 L6 -19 Q0 -21 -7 -18 L-7 -13 Z',color);path(c,'M-9 -23 Q-5 -26 0 -25',null,'#f4f0df',1.3);path(c,'M-14 -10 Q-9 -12 -6 -9 L-6 -3 Q-10 1 -14 -3 Z','#c6aa71');path(c,'M-12 -8 L-8 -8 M-10 -10 L-10 -5',null,'#f8edc5',1.2);path(c,'M9 -5 L16 -15 L18 -14 L12 -3 Z','#dae0dc');path(c,'M9 -7 L15 -3',null,'#ad855a',1.6)}
+else if(j==='마법사'){path(c,'M-12 -19 Q-3 -23 0 -28 Q3 -30 8 -26 L5 -21 Q13 -21 13 -18 Q0 -16 -12 -19 Z',color);blob(c,1,-23,1.3,1.4,'#f8d68a',false);path(c,'M12 -2 L13 -15',null,'#85634c',1.9);blob(c,13,-17,3,3,'#bce1e7');blob(c,12,-18,1,1,'#fff',false)}
+else if(j==='궁수'){path(c,'M-10 -17 Q-13 -24 -4 -25 Q4 -27 10 -19 L6 -20 Q0 -23 -7 -19 Z',color);path(c,'M0 -25 Q4 -30 9 -27 Q6 -24 2 -24 Z','#7e9c67');path(c,'M12 -16 Q21 -10 12 -2',null,'#8e694b',1.6);path(c,'M12 -16 L12 -2 M8 -9 L19 -9',null,'#675748',.7)}
+else if(j==='도적'){path(c,'M-11 -14 Q-14 -23 -5 -26 Q4 -29 11 -21 L12 -14 L8 -16 Q5 -22 -2 -22 Q-9 -20 -9 -14 Z',color);path(c,'M-10 -11 Q0 -6 10 -11 L8 -7 Q0 -5 -9 -8 Z','#9983b1');path(c,'M10 -5 L16 -12 L17 -10 L13 -3 Z','#dadbd1')}
+else if(j==='사제'){path(c,'M-11 -15 Q-12 -24 -4 -26 L4 -26 Q11 -24 11 -15 L7 -17 Q1 -22 -7 -17 Z','#fff8df');path(c,'M0 -25 L0 -20 M-2 -23 L2 -23',null,'#ba9255',1.4);path(c,'M12 -2 L13 -15',null,'#9e7e55',1.6);blob(c,13,-17,3,3,'#f2d788')}
+else if(j==='격투가'){path(c,'M-10 -20 Q0 -23 10 -20 L10 -17 Q0 -20 -10 -17 Z','#b97673');path(c,'M-10 -19 L-15 -22 L-13 -17 Z','#b97673');blob(c,-10,-5,4,3,'#cf8d77');blob(c,10,-5,4,3,'#cf8d77')}
+else if(j==='소환사'){path(c,'M-10 -20 Q-5 -27 2 -25 Q10 -26 11 -19 Q0 -22 -10 -20 Z',color);path(c,'M-5 -25 Q-8 -30 -11 -27 Q-9 -24 -5 -23 M6 -25 Q10 -30 12 -27 Q10 -24 6 -23',color);blob(c,13,-3,3.5,3,'#d1e5b9');blob(c,12,-4,.5,.6,'#403431',false)}
+else{path(c,'M-11 -20 Q-6 -26 2 -25 Q10 -25 11 -20 L10 -17 L-10 -17 Z',color);blob(c,-4,-21,3,2.5,'#c4dfdb');blob(c,4,-21,3,2.5,'#c4dfdb');path(c,'M10 -6 L15 -12 L18 -12 L18 -9 L12 -3 Z','#b5b7ad')}
+// blank dot eyes, tiny mouth, blush; intentionally a little asymmetrical
+blob(c,-3.7,-14.8,.85,1.05,'#403431',false);blob(c,4.7,-14.5,.85,1.05,'#403431',false);path(c,'M-.9 -12 Q.6 -11 2 -12',null,'#403431',.7);blob(c,-6.2,-12.1,1.65,.8,'#e9aca0',false);blob(c,7,-12,1.5,.8,'#e9aca0',false);if(h.race==='오크'){path(c,'M-5 -10 L-4 -13 L-3 -10 M4 -10 L5 -13 L6 -10','#fff7dc','#655548',.6)}if(h.race==='드워프'){path(c,'M-6 -11 Q-4 -7 0 -7 Q5 -7 7 -11 Q2 -9 0 -12 Q-3 -9 -6 -11 Z','#b88d69')}if(h.race==='정령'){blob(c,-12,-16,1.2,1.3,'#d9fff1',false)}if(h.star>=2){blob(c,-1,-5,1.5,1.4,'#edc372')}if(h.branch||h.hidden){path(c,'M-5 -24 L-7 -29 L-1 -26 L2 -30 L6 -25 L4 -23 Z','#e9c06d');if(h.hidden){path(c,'M-15 -17 L-13 -20 L-11 -17 L-13 -14 Z','#e9b9ef')}}c.restore()}
+const C=$('battle'),ctx=C.getContext('2d');ctx.imageSmoothingEnabled=false;const landscapes={};
+function background(ch){if(!landscapes[ch]){let cv=document.createElement('canvas');cv.width=600;cv.height=280;let g=cv.getContext('2d');let p=[['#e8e6cd','#b4c4a3','#9cad85','#78927e','#677f68','#e4d5b5','#c3b08f'],['#e0dbeb','#b6b5cd','#9299b1','#7c849f','#626d8a','#d4cbd9','#b4a7bf'],['#f2ddca','#d2ad9e','#b68d83','#9b7875','#806665','#dec0ab','#c5a28f']][ch];let seed=179+ch*22;function rr(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}g.fillStyle=p[0];g.fillRect(0,0,600,280);blob(g,490,43,27,27,'#fff4d8',false);path(g,'M0 104 Q45 50 94 88 Q145 25 207 83 Q272 36 332 85 Q402 29 467 82 Q535 45 600 88 L600 180 L0 180 Z',p[1],null);path(g,'M0 133 Q63 88 121 121 Q172 79 231 116 Q310 70 375 119 Q446 83 500 116 Q565 86 600 122 L600 180 L0 180 Z',p[2],null);for(let i=0;i<15;i++){let x=i*44-14,y=144+rr()*10,h=35+rr()*40;g.save();g.translate(x,y);path(g,`M-3 0 L-2 ${-h*.7} L4 ${-h*.7} L5 0 Z`,'#927f69','#6d7360',1);path(g,`M-16 ${-h*.37} Q-24 ${-h*.65} -7 ${-h*.72} Q-13 ${-h} 1 ${-h} Q14 ${-h} 13 ${-h*.76} Q30 ${-h*.61} 20 ${-h*.37} Q0 ${-h*.15} -16 ${-h*.37} Z`,i%2?p[3]:p[4],null);g.restore()}path(g,'M0 157 Q151 146 300 158 Q455 143 600 158 L600 280 L0 280 Z',p[5],null);path(g,'M0 158 Q150 146 300 158 Q450 144 600 158',null,p[6],1.5);for(let i=0;i<72;i++){let x=rr()*600,y=168+rr()*105;blob(g,x,y,1+rr()*2,.7,p[6],false)}for(let i=0;i<9;i++){let x=rr()*600,y=158+rr()*13;path(g,`M${x-6} ${y} Q${x-8} ${y-6} ${x-3} ${y-4} Q${x} ${y-11} ${x+3} ${y-4} Q${x+9} ${y-6} ${x+7} ${y} Z`,p[3],null)}for(let i=0;i<2;i++){let x=i?505:35;g.save();g.translate(x,148);path(g,'M0 0 L0 -34 Q0 -49 21 -49 Q44 -49 44 -29 L44 0 L34 0 L34 -29 Q33 -39 21 -39 Q10 -39 10 -29 L10 0 Z','#b8b7a4','#898d7c',1.4);path(g,'M0 -18 L10 -18 M34 -18 L44 -18 M8 -42 L15 -34 M29 -47 L26 -38',null,'#8c8d7e',1);g.restore()}landscapes[ch]=cv}ctx.drawImage(landscapes[ch],0,0)}
+function drawEnemy(e,t){ctx.save();ctx.translate(e.x,e.y);let sc=e.boss?3.25:e.elite?2.65:2.25;ctx.scale(sc,sc);let c=e.color;blob(ctx,-8,-4,3,2,'#faf0da');blob(ctx,7,-4,3,2,'#faf0da');path(ctx,'M-13 -5 Q-16 -14 -9 -19 Q-6 -23 0 -19 Q7 -22 12 -15 Q17 -9 12 -3 Q5 1 -2 -2 Q-10 1 -13 -5 Z',c);blob(ctx,-6,-12,1,1.3,'#392d2d',false);blob(ctx,5,-12,1,1.3,'#392d2d',false);path(ctx,'M-2 -9 Q0 -7 2 -9',null);blob(ctx,-8,-9,2,1,'#e6ac9b',false);blob(ctx,8,-9,2,1,'#e6ac9b',false);if(e.boss){path(ctx,'M-8 -20 L-10 -28 L-4 -24 L0 -30 L4 -24 L9 -28 L8 -20 Z','#e9bc66');blob(ctx,0,-24,1.3,1.4,'#bd7968',false)}else{path(ctx,'M-12 -8 Q-18 -7 -18 -12 L-19 -20 Q-18 -23 -15 -21 L-14 -12 Z','#bb936a')}ctx.restore()}
+function positions(i,enemy=false){return {x:enemy?390+(i%3)*64:78+(i%3)*65,y:185+Math.floor(i/3)*58+(i%3)*13}}
+function drawBattle(){if(!S)return;let ch=Math.min(2,Math.floor((S.stage-1)/5)),b=combat;ctx.save();if(b?.shake>0)ctx.translate(Math.round(Math.random()*6-3),Math.round(Math.random()*4-2));background(ch);let hs=b?b.heroes:party().map((h,i)=>({h,...formationPosition(h,i),hp:1,max:1})),es=b?b.enemies:Array.from({length:S.stage%5===0?3:Math.min(6,2+Math.floor(S.stage/3))},(_,i)=>({...positions(i,true),hp:1,max:1,boss:S.stage%5===0&&i===0,elite:S.route===1&&i===0,color:['#93ac70','#b4a1c8','#c68470'][ch]}));let all=[...hs,...es].sort((a,b)=>a.y-b.y);for(let e of all){if(e.hp<=0)continue;let a=b?.action,k=a?clamp(a.age/a.duration,0,1):0,acting=a?.actor===e,dx=acting?Math.sin(k*Math.PI)*(e.h?14:-14):0;if(e.flash>0)dx+=(e.h?-1:1)*Math.sin(e.flash*45)*4;let x=e.x+dx,y=e.y;ctx.globalAlpha=.55;ctx.fillStyle='#080a11';ctx.beginPath();ctx.ellipse(x,y+2,e.boss?28:23,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;if(acting){ctx.strokeStyle='#edc479';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+3,25,7,0,0,Math.PI*2);ctx.stroke()}if(e.flash>0)ctx.filter='brightness(1.9)';if(e.h)drawHero(ctx,x,y,e.h,1.42,0);else drawEnemy({...e,x,y},0);ctx.filter='none';if(b){let w=e.boss?57:35,yy=y-(e.boss?81:55);rect(ctx,x-w/2,yy,w,5,'#17151b');rect(ctx,x-w/2+1,yy+1,(w-2)*clamp(e.hp/e.max,0,1),3,e.h?'#7ebd9c':'#d77872');if(e.h){ctx.font='9px sans-serif';ctx.fillStyle='#26372b';ctx.textAlign='center';ctx.fillText(e.h.nick,x,yy-4)}}}
+if(b)for(let p of b.fx){let k=p.age/p.life;ctx.globalAlpha=1-k;if(p.kind==='ember'){rect(ctx,p.x+p.dx*k,p.y+p.dy*k+18*k*k,p.size*(1-k)+1,p.size*(1-k)+1,p.c)}else if(p.kind==='shot'){let x=p.x+(p.tx-p.x)*Math.min(1,k*2),y=p.y+(p.ty-p.y)*Math.min(1,k*2);for(let i=0;i<6;i++)rect(ctx,x-i*5,y-2+(i%2),8,4,p.c);rect(ctx,x,y-4,8,8,'#fff2cc')}else if(p.kind==='ring'){ctx.strokeStyle=p.c;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,p.rad*(.35+k*.65),p.rad*(.25+k*.35),-.4,0,Math.PI*2);ctx.stroke();for(let i=0;i<14;i++){let a=i*Math.PI/7+k;rect(ctx,p.x+Math.cos(a)*p.rad*k,p.y+Math.sin(a)*p.rad*k*.7,3,3,p.c)}}else if(p.kind==='slash'){ctx.strokeStyle=p.c;ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.moveTo(p.x-24,p.y+14);ctx.quadraticCurveTo(p.x+5,p.y-40,p.x+28,p.y-27);ctx.stroke();for(let i=0;i<10;i++)rect(ctx,p.x+Math.cos(i*2.4)*k*35,p.y+Math.sin(i*2.4)*k*24,3,2,'#ffe8ac')}else if(p.kind==='chain'){ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo((p.x+p.tx)/2+8,(p.y+p.ty)/2-9);ctx.lineTo(p.tx,p.ty);ctx.stroke()}else{ctx.font=p.big?'bold 21px Georgia':'bold 15px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#211620';ctx.strokeText(p.txt,p.x,p.y-k*30);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y-k*30)}ctx.globalAlpha=1}ctx.restore();if(S.over&&!b){rect(ctx,0,99,600,64,'#12151de8');ctx.font='bold 26px Georgia';ctx.fillStyle='#edc479';ctx.textAlign='center';ctx.fillText(S.completed===15?'VICTORY':'DEFEAT',300,138)}ctx.textAlign='left'}
+function startBattle(){if(busy()||!party().length)return;if(!S.chapterAugChosen){augment();return}if(eventRoom())return;battleStart=clone(S);audioReady();let n=S.stage,ch=Math.floor((n-1)/5),boss=n%5===0,route=boss?0:S.route,scale=(.87+(n-1)*.27+Math.max(0,n-5)*.12)*ROUTES[route][2],count=boss?3:Math.min(6,2+Math.floor(n/3)),p=party(),sy=synergy().mods;let hs=p.map((h,i)=>{let st=stat(h,sy);st.dmg=Math.round(st.dmg*(S.eventBuff||1));return {id:h.id,h,st,hp:S.halfNext?Math.ceil(st.hp/2):st.hp,max:st.hp,...formationPosition(h,i),next:i*.12,skills:h.skills.map((sk,i)=>({sk,ready:i*.65})),flash:0}});let es=Array.from({length:count},(_,i)=>{let big=boss&&i===0,elite=route===1&&i===0,health=Math.round((big?550:elite?150:78)*scale);return {id:10000+i,hp:health,max:health,...positions(i,true),dmg:(big?35:elite?21:14)*scale,range:i%3===2&&!big?135:24,next:.6+i*.21,boss:big,elite,color:['#93ac70','#b4a1c8','#c68470'][ch],flash:0}});S.halfNext=false;S.eventBuff=null;combat={t:0,heroes:hs,enemies:es,fx:[],route,queued:[],clock:0,action:null,turn:0,shake:0,hold:0,ending:null};paused=false;note('STAGE '+n+' · '+(boss?CHAPTERS[ch][2]:ROUTES[route][0])+' 전투 시작');render()}
+function dist(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*.7)}function nearest(a,list){return list.filter(x=>x.hp>0).sort((x,y)=>dist(a,x)-dist(a,y))[0]}
+function fx(p){if(combat.fx.length<350)combat.fx.push({age:0,life:.45,...p})}
+function damage(a,b,amount,crit=false){if(b.hp<=0)return;if(!a.h&&b.h){b=defend(b);if(!b)return}let n=Math.max(1,Math.round(amount*(1-(b.st?.dr||0))));b.hp=Math.max(0,b.hp-n);if(b.hp===0&&a.h&&!b.h)a.h.kills++;b.flash=.16;combat.shake=Math.max(combat.shake,.10);combat.hold=Math.max(combat.hold,.045);if(a.st?.leech){a.hp=Math.min(a.max,a.hp+n*a.st.leech)}fx({kind:'text',x:b.x,y:b.y-29,txt:String(n)+(crit?'!':''),c:crit?'#ffe297':b.h?'#e99895':'#f2e1d2',big:crit,life:.6})}
+function cast(a,target,sk,repeat=false){let b=combat,d=SKILLS[sk],st=a.st;if(!target&&d.type!=='heal')return;let crit=Math.random()<st.crit,amount=st.dmg*d.power*(crit?1.65:1),es=b.enemies.filter(e=>e.hp>0);if(d.type==='heal'){let ally=target?.h?target:b.heroes.filter(x=>x.hp>0).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(ally){let heal=Math.round(amount*st.heal);ally.hp=Math.min(ally.max,ally.hp+heal);fx({kind:'text',x:ally.x,y:ally.y-35,txt:'+'+heal,c:d.c,life:.7});fx({kind:'ring',x:ally.x,y:ally.y-6,rad:24,c:d.c})}}else if(d.type==='shot'){let count=Math.min(12,(d.proj||1)+st.proj),pierce=(d.pierce||0)+st.pierce,chain=(d.chain||0)+st.chain;let sorted=[target,...es.filter(x=>x!==target).sort((x,y)=>dist(target,x)-dist(target,y))];for(let i=0;i<count;i++){let dest=sorted[i%sorted.length];fx({kind:'shot',x:a.x+8,y:a.y-18+i%3*3,tx:dest.x,ty:dest.y-16,c:d.c,life:.22+i*.025});if(d.fire)fireBurst(dest,d);let hit=amount*(count>1?.82:1);damage(a,dest,hit,crit);if(d.area){let rad=d.area*(1+st.area);fx({kind:'ring',x:dest.x,y:dest.y-5,rad,c:d.c});es.filter(e=>e!==dest&&dist(dest,e)<rad).forEach(e=>damage(a,e,hit*.45,crit))}for(let k=1;k<=Math.min(pierce,sorted.length-1);k++){let e=sorted[(i+k)%sorted.length];damage(a,e,hit*.55,crit)}let prev=dest;for(let k=1;k<=Math.min(chain,sorted.length-1);k++){let e=sorted[(i+k)%sorted.length];fx({kind:'chain',x:prev.x,y:prev.y-16,tx:e.x,ty:e.y-16,c:d.c});damage(a,e,hit*.48,crit);prev=e}}}else{let rad=(d.area||25)*(1+st.area);fx({kind:'ring',x:target.x,y:target.y-5,rad,c:d.c});for(let e of es.filter(e=>e===target||dist(target,e)<rad))damage(a,e,amount,crit)}if(!repeat&&Math.random()<st.repeat)b.queued.push({a,sk,at:b.t+.25})}
+function turnQueue(b){return [...b.heroes,...b.enemies].filter(a=>a.hp>0).sort((a,z)=>a.next-z.next||a.id-z.id)}
+function update(dt){let b=combat;if(!b)return;if(b.hold>0){b.hold-=dt;return}b.t+=dt;b.shake=Math.max(0,b.shake-dt);for(let a of [...b.heroes,...b.enemies])a.flash=Math.max(0,a.flash-dt);for(let f of b.fx)f.age+=dt;b.fx=b.fx.filter(f=>f.age<f.life);if(b.ending!==null){b.ending.age+=dt;if(b.ending.age>.65)finish(b.ending.win);return}if(!b.action){
+  const actor=turnQueue(b)[0];
+  if(!actor)return;
+  const opponents=actor.h?b.enemies:b.heroes;
+  if(!opponents.some(x=>x.hp>0)){b.ending={win:!!actor.h,age:0};return}
+  b.clock=Math.max(b.clock,actor.next);
+  const choices=turnOptions(actor,b);
+  if(actor.h&&S.mode==='manual'){
+    if(!b.prompt){b.prompt=true;showTurn(actor,choices)}
+    return;
+  }
+  const option=choices.find(o=>o.sk&&o.targets.length&&(SKILLS[o.sk].type!=='heal'||o.targets.some(t=>t.hp<t.max*.8)))||choices[0];
+  const targets=option.targets;
+  const target=SKILLS[option.sk]?.type==='heal'?targets.reduce((low,t)=>!low||t.hp/t.max<low.hp/low.max?t:low,null):nearest(actor,targets);
+  beginAction(actor,option.sk,target);
+  return;
+}let q=b.action;q.age+=dt;if(!q.hit&&q.age>=q.duration*.48){q.hit=true;let a=q.actor,target=q.target;if(a.hp>0&&target?.hp>0){if(q.sk){cast(a,target,q.sk);if(SKILLS[q.sk].type==='melee')fx({kind:'slash',x:target.x,y:target.y-23,c:SKILLS[q.sk].c,life:.34});tone(SKILLS[q.sk].type==='heal'?650:160,.15,'triangle',.07)}else{let crit=a.h&&Math.random()<a.st.crit;damage(a,target,(a.h?a.st.dmg:a.dmg)*(crit?1.65:1),crit);fx({kind:'slash',x:target.x,y:target.y-24,c:a.h?'#f3d3a4':'#ef9d91',life:.3});tone(95,.10,'triangle',.07)}}}for(let t of b.queued.filter(z=>z.at<=b.t)){if(t.a.hp>0)cast(t.a,nearest(t.a,b.enemies),t.sk,true)}b.queued=b.queued.filter(z=>z.at>b.t);if(q.age>=q.duration){b.action=null;b.prompt=false;if(!b.enemies.some(e=>e.hp>0))b.ending={win:true,age:0};else if(!b.heroes.some(e=>e.hp>0)||b.turn>600)b.ending={win:false,age:0}}}
+function finish(win){let b=combat;if(!b)return;combat=null;battleStart=null;paused=false;$('timer').textContent='';$('turnBanner').textContent='';$('turnOrder').textContent='';if(!win){S.over=true;grantEnd();note('원정 실패 · STAGE '+S.stage);modal('원정 실패','<p>도달 스테이지 '+S.stage+' / 15 · 완료 '+S.completed+'개</p><p class="muted">같은 직업 집중 소환으로 3성을 빠르게 만들고, 룬과 시너지를 활용해 다시 도전하세요.</p><button id="retry" class="primary">새 원정 시작</button><button id="review">결과 보기</button><button data-camp>영구 강화</button>','end');$('retry').onclick=fresh;$('review').onclick=closeModal;document.querySelector('[data-camp]').onclick=camp;return}let n=S.stage,boss=n%5===0,gold=8+Math.floor(n*.65)+(b.route===1?4:0)+(boss?12:0)+(augFlag('gold')?4:0);S.gold+=gold;S.completed=n;for(let e of b.heroes)e.h.battles++;let drops=[];if(n===1||boss||Math.random()<.48)drops.push(item(n));if(n===2||n>=3&&Math.random()<.25)drops.push(skillItem());if(n===3||n>=4&&Math.random()<.38)drops.push(rune());if(b.route===1&&!drops.some(d=>d.type==='장비'))drops.push(item(n));if(n>=3&&(b.route===2||augFlag('rune'))&&!drops.some(d=>d.type==='룬'))drops.push(rune());S.inv.push(...drops);note('승리! +'+gold+' G · '+drops.map(x=>x.name).join(', '));if(n===15){S.over=true;grantEnd();modal('원정 성공 · VICTORY','<p>3챕터 15스테이지를 모두 클리어했습니다!</p><p>남은 골드 '+S.gold+' G · 발견한 직업 '+discovered.length+'개</p><button id="retry" class="primary">새 원정 시작</button><button id="review">최종 파티 보기</button><button data-camp>영구 강화</button>','end');$('retry').onclick=fresh;$('review').onclick=closeModal;document.querySelector('[data-camp]').onclick=camp;return}S.stage++;S.route=0;render();rewardModal(n,gold,drops,boss)}
+function loop(t){let dt=Math.min(.04,(t-lastFrame)/1000);lastFrame=t;if(combat&&!paused){for(let i=0;i<speed&&combat;i++)update(dt);if(combat){$('timer').textContent='TURN '+combat.turn;drawBattle()}}requestAnimationFrame(loop)}
+$('focus').onchange=render;$('spin').onclick=spin;$('skilldraw').onclick=()=>{if(busy()||S.gold<12)return;S.gold-=12;let i=skillItem();S.inv.push(i);S.gacha='스킬 획득: '+i.name;note(S.gacha);render()};$('fight').onclick=startBattle;$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;render()};$('pause').onclick=()=>{if(combat){paused=!paused;render()}};$('reset').onclick=()=>{if(confirm('현재 원정을 초기화할까요? 직업 도감은 유지됩니다.'))fresh()};$('help').onclick=()=>{if(modalType||combat||spinning)return;modal('원정 가이드','<p>① 슬롯으로 영웅을 소환하고 첫 전투 직전 증강을 선택합니다. 전체 소환은 15 G, 직업 집중 소환은 22 G입니다. 가운데 가로줄만 유효합니다. 일반 소환은 가운데 칸의 직업 1명(특수 심벌이면 같은 줄의 직업 1명), 같은 직업 3개는 추가 1명. 똥 3개는 벌칙, 금괴 3개는 4종 보상 중 하나입니다.</p><p>② 왼쪽 영웅을 선택한 후 오른쪽의 동일 직업 합성을 누릅니다. 같은 직업·같은 성급이면 종족이 달라도 합성됩니다. 선택한 영웅의 종족과 장비가 유지됩니다. 3성은 전직, 두 상위 직업은 히든 합성이 가능합니다.</p><p>③ 장비는 1승, 스킬은 2승, 룬은 3승 뒤 해금됩니다. 보관함에서 장비를 먼저 장착하고 해당 장비 부위를 선택해 룬을 끼웁니다. 스킬은 최대 3개로 자유롭게 장착합니다.</p><p>④ 처음 3명, 4스테이지부터 4명, 10스테이지부터 5명의 영웅을 출전시켜 자동 턴제 전투를 시작합니다. 매 전투 후 체력이 회복되며, 5·10·15 스테이지는 보스입니다. 챕터마다 증강 1개를 선택합니다.</p><p>⑤ 같은 종족/직업 및 특정 직업 조합은 전원에게 시너지를 부여합니다. 전투 속도는 최대 4배입니다.</p><button id="closeinfo">닫기</button>');$('closeinfo').onclick=closeModal};$('book').onclick=()=>{if(modalType||combat||spinning)return;modal('직업 및 종족 도감','<h3>종족 특성</h3>'+raceNames.map(r=>`<div><strong>${r}</strong> · ${raceTrait(r)}</div>`).join('')+'<h3>상위 직업</h3>'+jobNames.map(j=>`<div><strong>${j}</strong> · ${JOBS[j].branches.map(b=>b+(discovered.includes(b)?' ✓':'')).join(' / ')}</div>`).join('')+'<h3>종족 × 직업 파티 시너지</h3><div>숲과 강철: 엘프 궁수 + 드워프 전사</div><div>야만의 계약: 오크 격투가 + 악마 마법사</div><div>황혼의 성역: 인간 사제 + 언데드 전사</div><div>원소 사냥단: 정령 마법사 + 수인 궁수</div><div>그림자 공방: 엘프 도적 + 드워프 기술자</div><h3>히든 클래스 '+HIDDEN.filter(a=>discovered.includes(a[2])).length+'/'+HIDDEN.length+'</h3>'+HIDDEN.map(a=>`<div>${discovered.includes(a[2])?'<strong>'+a[2]+'</strong>':'???'} · ${a[0]} + ${a[1]}</div>`).join('')+'<button id="closeinfo" style="margin-top:10px">닫기</button>');$('closeinfo').onclick=closeModal};let spinning=false,spinToken=0,detailOpen=false,muted=false,audio=null;
+function audioReady(){if(muted)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function tone(freq,seconds,kind='triangle',volume=.06){if(!audio||muted)return;try{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=kind;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*.75),t+seconds);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+seconds);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+seconds)}catch(e){}}
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ 소리 끔':'♪ 소리 켬';if(!muted){audioReady();tone(520,.12)}};
+const unlocks={1:['직업 슬롯 · 장비 해금','모험가를 선택해 직업 슬롯을 굴리세요. 전리품에서 장비를 장착할 수 있습니다.'],2:['스킬 해금','3성은 스킬 2칸, 히든 직업은 3칸을 사용합니다.'],3:['룬 해금','장비의 소켓에 룬을 넣어 스킬을 변화시키세요.']};
+function rewardModal(n,gold,drops,boss){let u=unlocks[n];modal('STAGE '+String(n).padStart(2,'0')+' · 승리','<div class="rewardgold">+'+gold+' G</div>'+(u?'<div class="unlock"><b>✦ '+u[0]+'</b><br>'+u[1]+'</div>':'')+'<div class="rewarditems">'+(drops.map(d=>'<div><strong>'+d.name+'</strong><br><small>'+d.desc+'</small></div>').join('')||'<div>이번 전투에서는 골드만 획득했습니다.</div>')+'</div><div class="row rewardbuttons">'+(u?'<button id="rewardEquip" class="good">'+u[0].split(' ')[0]+' 확인</button>':'')+'<button id="rewardNext" class="primary">계속 ▶</button></div>','reward');function next(open){closeModal();if(open){detailOpen=true;filter=n===1?'장비':n===2?'스킬':'룬';selItem=drops.find(d=>d.type===filter)?.id||null;render();$('detailPanel').scrollIntoView({block:'nearest',behavior:'smooth'})}if(boss){S.chapterAugChosen=false;augment()}}$('rewardNext').onclick=()=>next(false);if(u)$('rewardEquip').onclick=()=>next(true);tone(523,.18,'sine',.10);setTimeout(()=>tone(784,.32,'sine',.07),160)}
+function simplify(){let n=S.stage,gear=n>=2,skills=n>=3,runes=n>=4;$('guideStep').textContent='STAGE '+String(n).padStart(2,'0');$('guideText').textContent=S.over?'원정 종료':combat?'자동 턴 전투 · 행동 순서에 따라 스킬을 사용합니다.':spinning?'소환 중 · 릴이 차례로 멈춥니다.':!S.draws?'동료를 소환하세요. 1회 15 G · 초기 자금은 30 G입니다.':n===1?'영웅을 모아 첫 전투에 도전하세요.':n===2?'장비를 장착하거나 바로 다음 전투로 진행하세요.':n===3?'새 스킬을 장착해 전투 방식을 바꿔 보세요.':n===4?'룬으로 장비와 스킬을 강화하세요.':'영웅을 강화하고 다음 전투를 준비하세요.';
+$('slotPanel').querySelector('h2 small').textContent=skills?'영웅 / 스킬':'영웅 소환';$('focus').hidden=n===1;$('skilldraw').hidden=!skills;$('routeTitle').hidden=n===1;$('route').hidden=n===1;$('synergyPanel').hidden=n===1;$('augPanel').hidden=n===1||!S.aug.length;$('benchTitle').hidden=!S.heroes.some(h=>!h.active);$('bench').hidden=$('benchTitle').hidden;$('inventoryPanel').hidden=!gear||!detailOpen;$('detailPanel').hidden=!detailOpen;document.querySelector('.right').hidden=!detailOpen;$('detailPanel').querySelector('h2').innerHTML='영웅 관리 <button id="closeDetail">닫기 ×</button>';$('closeDetail').onclick=()=>{detailOpen=false;render()};$('logPanel').hidden=n===1||!detailOpen;$('logPanel').querySelector('.hint').hidden=true;$('logPanel').querySelector('.sep').hidden=true;$('fight').textContent=S.over?'원정 종료':combat?'전투 진행 중…':!S.chapterAugChosen?'첫 전투 준비 ▶':n%5===0?'보스 도전 ▶':'전투 시작 ▶';$('fight').disabled=busy()||!party().length;
+if(!gear)$('detail').querySelectorAll('.gear,[data-slot]').forEach(x=>x.hidden=true);if(!skills)$('detail').querySelectorAll('.skill').forEach(x=>x.hidden=true);$('detail').querySelectorAll('h3').forEach(x=>{if(x.textContent.startsWith('장비')){x.hidden=!gear;x.textContent=runes?'장비 · 룬 소켓':'장비'}if(x.textContent.startsWith('장착 스킬'))x.hidden=!skills});if(!runes)$('detail').querySelectorAll('.rune').forEach(x=>x.hidden=true);$('filters').querySelectorAll('button').forEach(b=>{if(b.dataset.filter==='룬'&&!runes||b.dataset.filter==='스킬'&&!skills)b.hidden=true});if(!gear)$('inventoryPanel').hidden=true;let h=chosen();if(h){$('fuse').hidden=!recipes(h).length;$('merge').hidden=h.star>=3||h.job==='모험가';$('sell').hidden=n===1||S.heroes.length<=1;let hint=$('detail').querySelector('.hint');if(n===1&&hint)hint.innerHTML='<strong>'+racePassive(h)[0]+'</strong> · '+modText(racePassive(h)[1])+'<br><small>같은 직업·같은 별 등급 영웅을 합성할 수 있습니다.</small>';}if(!runes&&S.inv.find(i=>i.id===selItem)?.type==='룬')$('itemaction').hidden=true;else $('itemaction').hidden=false;}
+// Position the slot beside the arena and keep character management off the default screen.
+const center=document.querySelector('.center'),left=document.querySelector('.left'),right=document.querySelector('.right');const slot=$('slotPanel'),log=$('logPanel');center.querySelector('.centerbottom').remove();document.querySelector('main').append(slot,log);left.querySelector('section').id='partyPanel';let partyHeader=$('partyPanel').querySelector('h2');partyHeader.innerHTML='원정대 <small id="partycount"></small><button id="manageParty">영웅 관리 ›</button>'; $('manageParty').onclick=()=>{detailOpen=!detailOpen;render()};
+const HERO_NAMES={인간:['레온','루카','이안','엘린','로웬','아델'],엘프:['실바','엘라','리엘','아린','네아','루엔'],오크:['그롬','브록','카르','우르','토르','드락'],드워프:['보른','도린','브람','루그','토린','바르'],언데드:['모르','녹스','벨','네크','아쉬','그레이'],악마:['아자','벨로','카인','라즈','릴리','제르'],수인:['루프','키라','모카','레오','토비','루나'],정령:['위스','미라','오라','에코','루미','네브']};
+const SAVE='runebound_v05_run', META='runebound_v05_meta';
+function readStorage(key){
+  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+function writeStorage(key,data){
+  try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}
+}
+const meta=readStorage(META)||{points:0,hp:0,dmg:0,paid:[]};
+let pending=null,checkpoint=null,battleStart=null,picked=null;
+const opener=document.createElement('button');
+opener.id='camp';opener.textContent='영구 강화';$('help').after(opener);opener.onclick=camp;
+const modeButton=document.createElement('button');
+modeButton.id='mode';$('speed').before(modeButton);
+modeButton.onclick=()=>{
+  S.mode=S.mode==='manual'?'auto':'manual';
+  if(combat){combat.prompt=false;paused=false}
+  clearTurn();render();
+};
+const turnPanel=document.createElement('section');
+turnPanel.className='turn-controls';turnPanel.hidden=true;turnPanel.setAttribute('aria-live','polite');
+$('turnOrder').parentElement.after(turnPanel);
+const status=document.createElement('span');
+status.className='run-status';opener.after(status);
+
+const traits={
+  인간:['피해 +10%',{dmg:1.10}],엘프:['공격 속도 +20%',{speed:1.20}],오크:['피해 +22%',{dmg:1.22}],
+  드워프:['체력 +20%',{hp:1.20}],언데드:['흡혈 10%',{leech:.10}],악마:['치명타 +15%p',{crit:.15}],
+  수인:['공격 속도 +15%',{speed:1.15}],정령:['스킬 범위 +25%',{area:.25}]
+};
+function raceTrait(race){return traits[race][0]}
+function racePassive(h){
+  if(h.race==='엘프'&&licenses(h).includes('궁수'))return ['천궁',{dmg:1.32,proj:2}];
+  if(h.race==='오크'&&licenses(h).includes('격투가'))return ['선봉의 괴력',{dmg:1.2}];
+  if(h.race==='드워프'&&licenses(h).includes('전사'))return ['철벽',{dr:.15}];
+  if(h.race==='정령'&&licenses(h).includes('화염술사'))return ['살아 있는 불꽃',{area:.45}];
+  return ['직업 패시브 없음',{}];
+}
+function branchJob(branch){return jobNames.find(j=>JOBS[j].branches.includes(branch))}
+function licenses(h){
+  const hidden=hiddenDef(h);
+  return hidden?[...new Set(hidden.slice(0,2).map(branchJob).filter(Boolean))]:[h.job];
+}
+function skillCapacity(h){return h.hidden?3:h.star===3?2:1}
+function changeSkill(h,skill){
+  const extras=h.skills.slice(1);
+  if(extras.includes(skill))S.inv.push(skillItem(skill));
+  h.skills=[skill,...extras.filter(s=>s!==skill)];
+}
+function skillJobs(skill){
+  return jobNames.filter(j=>JOBS[j].skill===skill||JOBS[j].branches.some(b=>BRANCH[b][3]===skill));
+}
+const armorRules=[
+  {name:'중갑',jobs:['전사','격투가'],races:['드워프','오크']},
+  {name:'경갑',jobs:['궁수','도적','소환사','기술자'],races:['엘프','수인']},
+  {name:'로브',jobs:['마법사','사제','화염술사','소환사'],races:['정령','악마','언데드']}
+];
+function armorRule(item){
+  return armorRules[item.armorClass??(item.id%armorRules.length)];
+}
+const raceSkills={'숲의 맹세':['엘프','수인'],'태고의 방벽':['드워프','오크']};
+function restriction(item){
+  if(item.type==='장비'&&item.slot==='방어구'){
+    const rule=armorRule(item);
+    return rule.name+' · '+rule.jobs.join('/')+' 또는 '+rule.races.join('/');
+  }
+  if(item.type==='스킬'){
+    if(raceSkills[item.name])return raceSkills[item.name].join('/')+' 전용';
+    const jobs=skillJobs(item.name);
+    if(jobs.length)return jobs.join('/')+' 전용';
+    return '공용 스킬';
+  }
+  return '';
+}
+function compatible(h,item){
+  if(item.type==='장비'&&item.slot==='방어구'){
+    const rule=armorRule(item);
+    return rule.races.includes(h.race)||licenses(h).some(job=>rule.jobs.includes(job));
+  }
+  if(item.type==='스킬'){
+    if(raceSkills[item.name])return raceSkills[item.name].includes(h.race);
+    const jobs=skillJobs(item.name);
+    return !jobs.length||licenses(h).some(job=>jobs.includes(job));
+  }
+  return true;
+}
+function validateLoadout(h){
+  for(const slot of Object.keys(h.gear)){
+    const item=h.gear[slot];
+    if(item&&!compatible(h,item)){S.inv.push(item);h.gear[slot]=null}
+  }
+  h.skills=h.skills.filter((skill,i)=>{
+    if(!i||(i<skillCapacity(h)&&compatible(h,{type:'스킬',name:skill})))return true;
+    S.inv.push(skillItem(skill));return false;
+  });
+}
+function equipReason(h,item){
+  if(item.type==='장비'&&S.completed<1)return '전투 1승 후 장비 해금';
+  if(item.type==='룬'&&(S.completed<3||!h.gear[gearTarget]))return '룬 해금 후 장비 부위를 선택하세요.';
+  if(item.type==='스킬'){
+    if(S.completed<2)return '전투 2승 후 스킬 해금';
+    if(h.skills.includes(item.name))return '이미 장착한 스킬입니다.';
+    if(h.skills.length>=skillCapacity(h))return '빈 스킬 슬롯이 없습니다.';
+  }
+  return compatible(h,item)?'':restriction(item);
+}
+
+function saveRun(){
+  if(!S)return;
+  if(!S.runId)S.runId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+uid;
+  const state=battleStart?{...battleStart,mode:S.mode,runId:S.runId}:S;
+  const ok=writeStorage(SAVE,{state,uid,selected,pending,modalType:combat?'':modalType,checkpoint});
+  status.textContent=ok?(combat?'전투 시작 지점 저장됨':'자동 저장됨'):'이 브라우저에서 저장할 수 없음';
+}
+function loadRun(){
+  const save=readStorage(SAVE);
+  if(!save?.state?.heroes?.length){fresh();return}
+  ({state:S,uid,selected,pending,checkpoint}=save);
+  S.events??=[];
+  if(save.modalType==='founder')chooseFounder();
+  else if(checkpoint?.spin){
+    const {spin:result,mode}=checkpoint;
+    checkpoint=null;$('focus').value=mode;resolveSpin(result);
+  }else if(save.modalType==='recruit'&&pending)showRecruit();
+  else if(save.modalType==='branch'&&chosen()?.star===3&&!chosen().branch)chooseBranch(chosen());
+  else if(save.modalType==='augment')augment();
+  else if(save.modalType==='penalty')penalty();
+  else if(save.modalType==='event'&&checkpoint)showEvent(checkpoint);
+  else if(save.modalType==='reward'&&checkpoint){
+    const {stage,gold,drops,boss}=checkpoint;
+    rewardModal(stage,gold,drops,boss);
+  }else render();
+}
+function grantEnd(){
+  if(meta.paid.includes(S.runId))return;
+  const points=1+Math.floor(S.completed/3)+(S.completed===15?3:0);
+  meta.points+=points;meta.paid.push(S.runId);writeStorage(META,meta);
+  note('영구 강화 재화 +'+points);
+}
+function camp(){
+  if(combat||spinning)return;
+  modal('원정대 훈련소','<p>보유한 원정 증표 '+meta.points+'개 · 원정을 끝낼 때 획득합니다.</p><div class="choices">'+
+    [['hp','체력'],['dmg','피해']].map(([k,label])=>`<button class="choice" data-upgrade="${k}" ${meta.points<meta[k]+2||meta[k]>=10?'disabled':''}><b>${label} +${meta[k]*5}%</b><small>${meta[k]>=10?'최대 레벨':'다음 강화 비용 '+(meta[k]+2)+'개'}</small></button>`).join('')+'</div><button id="camp-close">닫기</button>','camp');
+  $('camp-close').onclick=closeModal;
+  document.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.upgrade, cost=meta[k]+2;
+    if(meta.points<cost||meta[k]>=10)return;
+    meta.points-=cost;meta[k]++;
+    writeStorage(META,meta);camp();
+  });
+}
+
+function spinCost(){
+  if($('focus').value==='직업'&&!S.jobSpins)return 0;
+  return 15-(augFlag('cheap')?3:0);
+}
+function ordinarySymbols(){
+  return $('focus').value==='직업'?jobNames.filter(j=>j!=='모험가'):raceNames;
+}
+function symbol(){
+  const chance=Math.random();
+  return chance<.07?POOP:chance<.14?GOLD:rnd(ordinarySymbols());
+};
+const originalSpin=spin;
+spin=function(){
+  if($('focus').value==='직업'&&chosen()?.job!=='모험가')return;
+  originalSpin();
+};
+function resolveSpin(result){
+  S.reels=result.slice();
+  const row=result.slice(3,6),triple=row.every(x=>x===row[0]);
+  S.win=triple?[3,4,5]:[];
+  if(triple&&row[0]===POOP){penalty();return}
+  if(triple&&row[0]===GOLD){goldJackpot();return}
+  const jobSpin=$('focus').value==='직업', target=jobSpin?chosen():null;
+  const symbols=row.filter(x=>ordinarySymbols().includes(x));
+  if(!symbols.length){S.gacha='꽝! 가운데 줄에 모집 후보가 없어요.';render();return}
+  const options=(triple?symbols.slice(0,1):symbols).map(symbol=>{
+    if(jobSpin)return {id:target.id,job:symbol,race:target.race,nick:target.nick,star:triple?2:target.star};
+    const candidate=hero('모험가',symbol);candidate.star=triple?2:1;return candidate;
+  });
+  pending={options,triple,jobSpin};
+  showRecruit();
+};
+function showRecruit(){
+  const {options,triple,jobSpin}=pending;
+  if(triple){tone(440,.18,'triangle',.1);tone(880,.48,'sine',.13)}
+  modal(triple?'★★★ 잭팟 · 2성 등장!':jobSpin?'직업을 선택하세요':'동료를 선택하세요',
+    '<p>가운데 줄 후보 중 하나를 선택하세요.</p><div class="choices">'+options.map((h,i)=>
+      `<button class="choice recruit-card ${triple?'jackpot-reveal':''}" data-recruit="${i}"><canvas width="48" height="50"></canvas><b>${'★'.repeat(h.star)} ${h.nick}</b><span>${h.race} ${h.job}</span><small>${raceTrait(h.race)}</small><small>${racePassive(h)[0]} · ${modText(racePassive(h)[1])}</small></button>`).join('')+'</div>','recruit');
+  document.querySelectorAll('[data-recruit]').forEach(b=>{
+    const h=options[+b.dataset.recruit];
+    drawHero(b.querySelector('canvas').getContext('2d'),24,49,h,1.5);
+    b.onclick=()=>{
+      if(jobSpin){
+        const target=S.heroes.find(x=>x.id===h.id);
+        if(!target||target.job!=='모험가')return;
+        target.job=h.job;target.star=h.star;changeSkill(target,JOBS[h.job].skill);validateLoadout(target);
+        $('focus').value='종족';
+      }else{
+        h.active=party().length<maxParty();S.heroes.push(h);
+      }
+      selected=h.id;S.gacha=h.nick+' · '+h.race+' '+h.job+' '+h.star+'성';
+      pending=null;note(S.gacha);closeModal();
+    };
+  });
+}
+$('focus').innerHTML='<option value="종족">종족 슬롯</option><option value="직업">직업 슬롯</option>';
+$('spin').onclick=()=>spin();
+
+function formationPosition(h,i){
+  const n=h.position??i;
+  return {x:n%2===0?225:115,y:135+Math.floor(n/2)*54};
+}
+function formation(){
+  const members=party(), count=maxParty();
+  const used=new Set();
+  for(const h of members){
+    if(h.position>=0&&h.position<count&&!used.has(h.position))used.add(h.position);
+    else h.position=null;
+  }
+  for(const h of members){
+    if(h.position!==null)continue;
+    h.position=Array.from({length:count},(_,i)=>i).find(i=>!used.has(i));
+    used.add(h.position);
+  }
+  const grid=document.createElement('div');
+  grid.className='formation';
+  for(const front of [true,false]){
+    const column=document.createElement('div');
+    column.textContent=front?'전열':'후열';
+    for(let i=front?0:1;i<count;i+=2){
+      const h=members.find(x=>x.position===i), button=document.createElement('button');
+      button.className='position'+(h&&picked===h.id?' picked':'');
+      button.textContent=h?h.nick+' · '+name(h):'빈 자리';
+      button.disabled=busy();button.draggable=!!h&&!busy();
+      button.onclick=()=>{
+        if(picked!==null){moveHero(picked,i);return}
+        if(h){picked=h.id;render()}
+      };
+      button.ondragstart=e=>e.dataTransfer.setData('text/plain',String(h.id));
+      button.ondragover=e=>{if(!busy())e.preventDefault()};
+      button.ondrop=e=>{e.preventDefault();moveHero(Number(e.dataTransfer.getData('text/plain')),i)};
+      column.append(button);
+    }
+    grid.append(column);
+  }
+  $('party').prepend(grid);
+}
+function moveHero(id,position){
+  if(busy())return;
+  const moving=party().find(h=>h.id===id);
+  if(!moving){picked=null;render();return}
+  const other=party().find(h=>h.position===position&&h!==moving);
+  if(other)other.position=moving.position;
+  moving.position=position;picked=null;render();
+}
+function frontGuard(unit){
+  return unit.h.position%2===0&&licenses(unit.h).some(j=>['전사','격투가'].includes(j));
+}
+function defend(target){
+  const guard=combat.heroes.find(x=>x!==target&&x.hp>0&&frontGuard(x)&&Math.floor(x.h.position/2)===Math.floor(target.h.position/2));
+  if(target.h.position%2&&guard&&Math.random()<.35){
+    target=guard;fx({kind:'text',x:guard.x,y:guard.y-35,txt:'엄호',c:'#d7e7ff'});
+  }
+  if(frontGuard(target)&&Math.random()<.20){
+    fx({kind:'text',x:target.x,y:target.y-35,txt:'패링!',c:'#fff0a4',big:true});
+    tone(820,.12,'triangle',.1);return null;
+  }
+  return target;
+}
+function turnOptions(actor,b){
+  if(!actor.h){
+    const living=b.heroes.filter(t=>t.hp>0);
+    const rear=living.filter(t=>t.h.position%2!==0);
+    return [{sk:null,targets:actor.range>=100&&rear.length?rear:living}];
+  }
+  const enemies=b.enemies.filter(t=>t.hp>0), front=enemies.filter(t=>(t.id-10000)%3===0);
+  const screen=front.length?front:enemies;
+  const targetsFor=range=>range>=145?enemies:range>=75?enemies.filter(t=>t.x<=Math.min(...enemies.map(e=>e.x))+64):screen;
+  return [{sk:null,targets:targetsFor(actor.st.range)},...actor.skills.filter(s=>s.ready<=b.clock).map(({sk})=>{
+    const type=SKILLS[sk].type;
+    const range=type==='melee'?Math.min(70,actor.st.range):type==='shot'?Math.max(85,actor.st.range):actor.st.range;
+    return {sk,targets:type==='heal'?b.heroes.filter(t=>t.hp>0):targetsFor(range)};
+  })];
+}
+function clearTurn(){turnPanel.hidden=true;turnPanel.replaceChildren()}
+function showTurn(actor,choices,selection=0){
+  turnPanel.hidden=false;
+  $('turnBanner').textContent=actor.h.nick+' · 행동 선택';
+  $('turnBanner').className='ally';
+  const title=document.createElement('strong');title.textContent=actor.h.nick+'의 차례';
+  const actions=document.createElement('div');actions.className='row';
+  choices.forEach((choice,i)=>{
+    const button=document.createElement('button');
+    button.textContent=choice.sk||'기본 공격';
+    button.disabled=!choice.targets.length;
+    button.setAttribute('aria-pressed',String(i===selection));
+    button.onclick=()=>showTurn(actor,choices,i);
+    actions.append(button);
+  });
+  const targets=document.createElement('div');targets.className='row';
+  for(const target of choices[selection].targets){
+    const button=document.createElement('button');
+    button.textContent=(target.h?.nick||(target.boss?'보스':'몬스터 '+(target.id-9999)))+' · HP '+target.hp;
+    button.onclick=()=>{if(combat?.prompt&&!paused&&!combat.action)beginAction(actor,choices[selection].sk,target)};
+    targets.append(button);
+  }
+  turnPanel.replaceChildren(title,actions,targets);
+}
+function beginAction(actor,sk,target){
+  const b=combat;
+  if(sk)actor.skills.find(s=>s.sk===sk).ready=b.clock+SKILLS[sk].cd*actor.st.cd;
+  actor.next=b.clock+(actor.h?actor.st.attackCd:1.35);
+  b.turn++;b.prompt=false;
+  b.action={actor,target,sk,age:0,duration:SKILLS[sk]?.fire?.95:actor.h?.55:.37,hit:false};
+  clearTurn();
+  $('turnBanner').textContent=(actor.h?actor.h.nick:actor.boss?'BOSS':'몬스터')+' · '+(sk||'기본 공격');
+  $('turnBanner').className=actor.h?'ally':'foe';
+  $('turnOrder').textContent='행동 순서  /  '+turnQueue(b).slice(0,4).map(x=>x.h?x.h.nick:'적').join(' › ');
+}
+function fireBurst(target,skill){
+  combat.shake=.32;
+  combat.hold=Math.max(combat.hold,.09);
+  const rad=skill.area;
+  for(let i=0;i<48;i++){
+    const angle=i*2.39996;
+    fx({kind:'ember',x:target.x,y:target.y-12,dx:Math.cos(angle)*rand(.2,1.5)*rad,
+      dy:Math.sin(angle)*rand(.6,1.5)*rad-rand(10,40),size:rand(3,8),
+      c:['#ff4534','#ff9739','#ffe381','#fff6cd'][i%4],life:rand(.32,.76)});
+  }
+  fx({kind:'ring',x:target.x,y:target.y-8,rad:rad*1.35,c:'#ffb449',life:.63});
+  tone(67,.24,'sawtooth',.08);
+}
+
+const rooms={
+  3:['잿불 대장간','대장장이가 떠돌이 원정대를 맞이합니다.','10 G로 장비 제작','장비를 제작했습니다.'],
+  7:['속삭이는 분수','희미하게 빛나는 물이 은화를 부릅니다.','10 G를 바쳐 다음 전투 피해 +30%','분수의 축복을 받았습니다.'],
+  12:['잊힌 문양','벽면에 새겨진 문양 사이로 보랏빛 보석이 보입니다.','10 G로 룬 회수','룬을 회수했습니다.']
+};
+function eventRoom(){
+  if(!rooms[S.stage]||S.events.includes(S.stage))return false;
+  showEvent(S.stage);return true;
+}
+function showEvent(n){
+  checkpoint=n;
+  const [title,intro,offer,result]=rooms[n];
+  modal(title,'<p>'+intro+'</p><div class="choices"><button class="choice" id="event-risk" '+(S.gold<10?'disabled':'')+'>'+offer+'</button><button class="choice" id="event-gold">주변을 살펴 5 G 획득</button><button class="choice" id="event-skip">지나가기</button></div>','event');
+  function resolve(choice){
+    if(S.events.includes(n))return;
+    if(choice==='offer'){
+      if(S.gold<10)return;
+      S.gold-=10;
+      if(n===7)S.eventBuff=1.3;
+      else S.inv.push(n===3?item(n):rune());
+      note(result);
+    }else if(choice==='gold')S.gold+=5;
+    S.events.push(n);checkpoint=null;closeModal();
+  }
+  $('event-risk').onclick=()=>resolve('offer');$('event-gold').onclick=()=>resolve('gold');$('event-skip').onclick=()=>resolve('skip');
+}
+const originalReward=rewardModal;
+rewardModal=function(n,gold,drops,boss){
+  checkpoint={stage:n,gold,drops,boss};
+  originalReward(n,gold,drops,boss);
+};
+const originalReels=paintReels;
+paintReels=function(rolling=[]){
+  originalReels(rolling);
+  $('reels').querySelectorAll('canvas').forEach((canvas,i)=>{
+    const r=S.reels[i];
+    if(raceNames.includes(r)){
+      const c=canvas.getContext('2d');
+      c.clearRect(0,0,48,50);
+      drawHero(c,24,49,{job:'모험가',race:r,star:1},1.5);
+    }
+  });
+};
+function refreshControls(){
+  $('focus').hidden=S.completed<1;
+  $('focus').options[1].disabled=S.completed<1||chosen()?.job!=='모험가';
+  if($('focus').value==='직업'&&$('focus').options[1].disabled)$('focus').value='종족';
+  const cost=spinCost();
+  $('spin').textContent=($('focus').value==='직업'?'직업':'종족')+' 소환 · '+(cost?cost+' G':'첫 직업 무료');
+  $('spin').disabled=busy()||S.gold<cost;
+  modeButton.textContent=S.mode==='manual'?'수동 전투':'자동 전투';
+  if(combat)$('battleStatus').textContent=modeButton.textContent+' 진행 중';
+  else clearTurn();
+  opener.disabled=!!combat||spinning;
+  $('guideText').textContent=combat?(S.mode==='manual'?'아군 차례에 기술과 대상을 선택하세요.':'자동으로 기술을 사용합니다.'):
+    S.completed===0?'종족 소환 → 후보 선택 → 첫 전투. 1승 후 직업과 장비가 열립니다.':
+    S.completed===1?'모험가를 선택하고 직업 슬롯을 굴리세요. 장비는 영웅 관리에서 장착합니다.':
+    S.completed===2?'스킬이 열렸습니다. 3성부터 추가 스킬을 장착할 수 있습니다.':
+    '룬을 장비에 장착하고 전열과 후열을 배치하세요.';
+  formation();
+  const h=chosen();
+  if(h&&S.completed>=1){
+    const reach=document.createElement('p');
+    const range=stat(h).range;
+    reach.className='hint';reach.textContent='사거리 '+range+' · '+(range>=145?'적 후열까지':range>=75?'적 중열까지':'적 전열');
+    $('detail').prepend(reach);
+    $('detail').querySelectorAll('[data-slot]').forEach(row=>{
+      const slot=row.dataset.slot,g=h.gear[slot];
+      if(!g)return;
+      const label=document.createElement('small');label.textContent=restriction(g);row.append(label);
+      function removal(text,callback){
+        const button=document.createElement('button');button.className='unequip';button.textContent=text;button.disabled=busy();
+        button.onclick=e=>{e.stopPropagation();if(!busy()){callback();render()}};
+        row.append(button);
+      }
+      removal('장비 해제',()=>{S.inv.push(g);h.gear[slot]=null});
+      if(g.rune&&S.completed>=3)removal('룬 해제',()=>{S.inv.push(g.rune);g.rune=null});
+    });
+    if(h.job==='모험가'){
+      const button=document.createElement('button');button.textContent='이 동료의 직업 소환';button.disabled=busy();
+      button.onclick=()=>{$('focus').value='직업';render();$('slotPanel').scrollIntoView({block:'nearest'})};
+      $('detail').prepend(button);
+    }
+  }
+  $('inventory').querySelectorAll('[data-item]').forEach(row=>{
+    const item=S.inv.find(i=>i.id===+row.dataset.item), rule=restriction(item);
+    if(rule){const label=document.createElement('small');label.textContent=rule;row.querySelector('.info').append(label)}
+  });
+}
+function chooseFounder(){
+  const races=['인간','엘프','오크'];
+  modal('첫 번째 동료','<p>종족을 선택하세요. 첫 승리 후 직업을 부여할 수 있습니다.</p><div class="choices">'+races.map((r,i)=>
+    `<button class="choice recruit-card" data-founder="${i}"><canvas width="48" height="50"></canvas><b>${r} 모험가</b><small>${raceTrait(r)}</small></button>`).join('')+'</div>','founder');
+  document.querySelectorAll('[data-founder]').forEach(b=>{
+    const race=races[+b.dataset.founder];
+    drawHero(b.querySelector('canvas').getContext('2d'),24,49,{job:'모험가',race,star:1},1.5);
+    b.onclick=()=>{
+      const h=hero('모험가',race);h.founder=true;h.active=true;h.position=0;
+      S.heroes=[h];selected=h.id;closeModal();
+    };
+  });
+};
+$('help').onclick=()=>{
+  if(combat||modalType||spinning)return;
+  modal('원정 가이드','<p>① 종족 슬롯에서 가운데 줄 후보를 선택합니다. 세 칸이 같으면 바로 2성입니다.</p><p>② 1승 후 직업과 장비, 2승 후 추가 스킬, 3승 후 룬이 열립니다. 모험가를 선택하면 그 영웅의 직업을 뽑을 수 있습니다.</p><p>③ 배치 칸을 차례로 클릭하거나 드래그하세요. 전열 전사·격투가는 같은 줄의 후열을 35% 확률로 엄호하고 20% 확률로 패링합니다. 장거리 직업은 적 후열을 직접 공격할 수 있습니다.</p><p>④ 전투 중 수동·자동을 바꿀 수 있습니다. 3성부터 추가 스킬을 끼울 수 있으며, 히든 직업은 두 계열의 장비와 스킬을 사용할 수 있습니다.</p><button id="closeinfo">닫기</button>','guide');
+  $('closeinfo').onclick=closeModal;
+};
+
+loadRun();requestAnimationFrame(loop);
+</script></body></html>
