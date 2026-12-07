@@ -4,8 +4,9 @@
 
 ## HTML 프로토타입 실행
 
-[룬바운드 v0.5 다운로드](https://raw.githubusercontent.com/JBisGOD/lunbound/main/reference/RUNEBOUND_v05.html)를 저장하고 Chrome이나 Edge에서 엽니다. 설치나 빌드가 필요 없습니다.
+[룬바운드 v0.5.1 다운로드](https://raw.githubusercontent.com/JBisGOD/lunbound/main/reference/RUNEBOUND_v05.html)를 저장하고 Chrome이나 Edge에서 엽니다. 설치나 빌드가 필요 없습니다.
 
+- 모바일에서는 하단의 **전투 · 소환 · 원정대** 탭으로 이동합니다. 전투 중 하단 바에서 자동 전투, 속도, 일시정지를 조절합니다.
 - 종족 슬롯 가운데 줄에서 동료를 선택합니다. 세 칸이 일치하면 2성입니다. 첫 승리 후 모험가에게 직업을 부여할 수 있고 첫 직업 소환은 무료입니다.
 - 원정대의 전열·후열 칸을 클릭하거나 드래그해서 이동합니다. 수동 전투에서는 기술과 대상을 고릅니다. 전투 중에도 수동과 자동을 전환할 수 있습니다.
 - 장비, 추가 스킬, 룬은 각각 1승, 2승, 3승 후 해금됩니다. 영웅 관리에서 장비와 룬을 해제하면 보관함으로 돌아갑니다.

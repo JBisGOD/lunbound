@@ -1,23 +1,437 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUNEBOUND · Prototype 0.5</title><style>
-:root{--bg:#101319;--panel:#191e27;--line:#363b4b;--gold:#edc479;--ink:#e5dfd1;--muted:#9da4b6;--green:#83c7a0;--red:#df8987}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#222330 0,#101319 60%);color:var(--ink);font:13px/1.5 'Malgun Gothic',system-ui,sans-serif}button,select{font:inherit;color:inherit;background:#2a303d;border:1px solid #484e61;border-radius:4px;padding:7px 10px;cursor:pointer}button:hover:not(:disabled){border-color:var(--gold);background:#3b3c40}button:disabled{opacity:.35;cursor:not-allowed}button.primary{background:#8b6638;border-color:#d9a65b;color:#fff4da;font-weight:800}button.good{background:#315646;border-color:#6da383;font-weight:700}button.danger{color:#e8a0a0}select{max-width:100%}small,.muted{color:var(--muted)}strong{color:#f4e6c9}header{max-width:1500px;margin:auto;padding:14px 18px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand{font:bold 25px Georgia,serif;letter-spacing:4px;color:var(--gold);text-shadow:2px 2px #55351f}.version{font:10px monospace;color:#a5a1a4;letter-spacing:1px}.spacer{flex:1}.stat{padding:5px 10px;border:1px solid #3e424e;background:#1b2029;white-space:nowrap;border-radius:3px}.stat b{color:var(--gold)}main{max-width:1500px;margin:auto;padding:8px 14px 20px;display:grid;grid-template-columns:255px minmax(390px,1fr) 320px;gap:10px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 0 0 2px #141820;border-radius:5px;padding:10px;min-width:0}.panel+.panel{margin-top:10px}h2{font-size:13px;letter-spacing:1px;margin:0 0 8px;color:var(--gold);display:flex;justify-content:space-between;align-items:center}h3{font-size:12px;margin:9px 0 5px;color:#cbc1ac}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:5px}.hero{display:flex;align-items:center;gap:6px;text-align:left;width:100%;padding:5px;background:#242a35;border-color:#414656;min-height:49px}.hero.selected{border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}.hero .info{flex:1;min-width:0}.hero .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero .stars{font-size:11px;color:var(--gold)}.sprite{image-rendering:pixelated;flex:none;width:36px;height:36px;background:#171b24;border:1px solid #393e4b}.tag{font-size:10px;padding:2px 5px;background:#252d38;border:1px solid #454e61;border-radius:3px;color:#b8c4d8}.tag.active{background:#263d34;border-color:#52775e;color:#9bdbb4}.tag.rare{color:#cba5f4;border-color:#795b95}.stagepath{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}.node{padding:6px 3px;text-align:center;border:1px solid #404554;color:#a4a8b3;background:#242936;font-size:11px}.node.done{background:#2b4437;color:#94d3ae}.node.now{border-color:var(--gold);color:var(--gold);background:#3a3229}.battlewrap{position:relative;background:#15151e;border:1px solid #4b4858;overflow:hidden}#battle{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio: 2.5}.battlelabel{position:absolute;top:8px;left:10px;font:11px monospace;color:#e6d3ad;text-shadow:1px 1px #000;pointer-events:none}.battlelabel.right{left:auto;right:10px}.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.controls .primary{flex:1;min-width:115px}.route{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.route button{text-align:left;font-size:11px;padding:6px}.route button.chosen{border-color:var(--gold);background:#3b342b}.route b{display:block}.centerbottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.centerbottom .panel{margin:0}.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#11151c;padding:6px;border:1px solid #514630;border-radius:4px}.reel{background:linear-gradient(#343240,#242633);border:1px solid #535060;text-align:center;padding:3px 0;color:#e4d9c5;min-height:40px}.reel.win{border-color:#f8cb77;background:#665033;box-shadow:0 0 6px #ae803f}.reel canvas{display:block;margin:auto;width:24px;height:24px;image-rendering:pixelated}.reel span{font-size:10px}.log{height:156px;overflow:auto;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#afb6c7}.log div{border-bottom:1px solid #2d333f;padding-bottom:4px}.log div:first-child{color:#e6d1a4}.item{width:100%;display:flex;align-items:center;gap:6px;text-align:left;padding:6px;background:#232936;min-height:38px}.item b{display:block;font-size:12px}.item.selected{border-color:var(--gold)}.item .icon{font:18px Georgia;color:#c5a5ed;width:20px;text-align:center}.item .info{flex:1;min-width:0}.item small{font-size:10px;display:block}.inventory{max-height:295px;overflow:auto;display:grid;gap:4px}.gear{border:1px solid #414759;padding:5px 6px;margin-bottom:4px;background:#242936;font-size:11px;cursor:pointer}.gear:hover,.gear.target{border-color:var(--gold)}.gear b{display:block}.gear .rune{color:#a8d1e8}.detailtop{display:flex;align-items:center;gap:8px}.detailtop canvas{width:55px;height:55px}.detailtop h3{margin:0;font-size:15px;color:var(--ink)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:7px 0}.metrics div{background:#222832;padding:4px;text-align:center;font-size:10px;color:#a7afbe}.metrics b{display:block;font-size:13px;color:#e9d5a8}.skill{background:#252b37;border:1px solid #40485a;font-size:11px;padding:5px;margin:4px 0;display:flex;justify-content:space-between;gap:4px}.skill button{padding:1px 5px;font-size:10px}.modalback{position:fixed;inset:0;background:#0b0d13db;display:flex;align-items:center;justify-content:center;z-index:20;padding:14px;backdrop-filter:blur(3px)}.modalback[hidden]{display:none}.modal{background:#202531;border:1px solid #9b8053;box-shadow:0 0 0 4px #171a22,0 20px 80px #0009;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:20px;border-radius:5px}.modal h1{font: bold 24px Georgia,serif;color:var(--gold);margin:0 0 7px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.choice{text-align:left;min-height:100px;padding:12px;display:flex;flex-direction:column;gap:6px}.choice b{color:var(--gold);font-size:14px}.choice small{font-size:12px}.sep{height:1px;background:#343a48;margin:8px 0}.hint{font-size:11px;color:#aeb4c3;line-height:1.6}.footer{max-width:1500px;margin:auto;padding:0 16px 16px;font-size:11px;color:#777f90}.loothead{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}.loothead button{font-size:11px;padding:4px 7px}.loothead .on{border-color:var(--gold);color:var(--gold)}@media(max-width:1120px){main{grid-template-columns:210px minmax(350px,1fr) 275px}.centerbottom{grid-template-columns:1fr}.log{height:100px}}@media(max-width:850px){main{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:1}.centerbottom{grid-template-columns:1fr 1fr}}@media(max-width:520px){main{display:block;padding:6px}.centerbottom{grid-template-columns:1fr}.center,.left,.right{margin-bottom:10px}.choices{grid-template-columns:1fr}.choice{min-height:0}.brand{font-size:20px}.stat{font-size:11px}.route button{font-size:10px}}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>RUNEBOUND · Prototype 0.5.1</title><style>
+:root {
+  color-scheme: dark;
+  --bg: #171d1a;
+  --panel: #222b25;
+  --raised: #2b362d;
+  --line: #465346;
+  --ink: #f5edda;
+  --muted: #c3c6b7;
+  --gold: #ebbd77;
+  --green: #b6d3ac;
+  --red: #f2a695;
+  --nav-height: 62px;
+  font: 15px/1.45 system-ui, -apple-system, "Malgun Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { min-height: 100vh; min-height: 100dvh; margin: 0; background: radial-gradient(ellipse at 50% 0, #2a352b, var(--bg) 650px); color: var(--ink); }
+button, select { font: inherit; color: inherit; }
+button, select {
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--raised); touch-action: manipulation;
+}
+button, summary, select { cursor: pointer; }
+button:disabled { opacity: .48; cursor: default; }
+@media (hover: hover) { button:hover:not(:disabled) { border-color: var(--gold); background-color: #3a4739; } }
+:focus-visible { outline: 2px solid #ffe0a2; outline-offset: 2px; }
+button.primary { background: var(--gold); color: #2e2419; border-color: #f1cd93; font-weight: 800; }
+@media (hover: hover) { button.primary:hover:not(:disabled) { background: #f6ca87; } }
+button.good { background: #435a41; border-color: #657f62; }
+button.danger { color: var(--red); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(21px, 4.6vw, 29px); line-height: 1.18; letter-spacing: -.04em; }
+h2 { font-size: 17px; line-height: 1.25; }
+h3 { font-size: 14px; }
+small, .hint, .muted { color: var(--muted); font-size: 13px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.stack { display: grid; gap: 8px; }
 
-[hidden]{display:none!important}body{background:radial-gradient(ellipse at 50% 0,#292631,#101219 65%);font-size:14px}header{max-width:1240px;padding:20px 22px 12px}.brand{font-size:30px;letter-spacing:6px;color:#efd5a0;text-shadow:0 2px #6e4a35}.version{font-size:10px;color:#a99e92}.stat{border:0;background:transparent;color:#b3a69a;font-size:11px;letter-spacing:1px}.stat b{font-size:17px;margin-left:5px}#guidebar{max-width:1196px;margin:0 auto 10px;border-left:2px solid #c7a268;background:#231f25;padding:10px 15px;display:flex;gap:14px;align-items:center;color:#d8cabb;font-size:13px}#guideStep{font:700 11px Georgia;color:#e3bb7c;letter-spacing:2px;white-space:nowrap}main{max-width:1240px;padding:0 22px 18px;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}.panel{background:linear-gradient(145deg,#25232b,#1b1d25);border:1px solid #4c4143;box-shadow:inset 0 0 0 2px #191a22;border-radius:3px;padding:13px}.center{grid-column:1;grid-row:1}.left{grid-column:1;grid-row:2}.right{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .panel+.panel{margin-top:0}#slotPanel{grid-column:2;grid-row:1/3;align-self:start}#logPanel{grid-column:2;grid-row:4;margin-top:0;align-self:end}h2{font:700 13px Georgia,'Malgun Gothic',sans-serif;letter-spacing:1.5px;color:#e9cf9a}h2 small{font:11px system-ui;letter-spacing:0}.stagepath{gap:5px}.node{background:#1c1d25;border-color:#4b4145;color:#928c8c;padding:7px;font:11px Georgia,'Malgun Gothic',sans-serif}.node.now{background:#4b3829;color:#ffdda0}.battlewrap{border:1px solid #79634f;background:#171821;box-shadow:0 8px 28px #0005}#battle{aspect-ratio:600/280}.battlelabel{font:10px Georgia;letter-spacing:2px;top:10px;color:#e5cda6}#turnBanner{position:absolute;top:30px;left:50%;transform:translateX(-50%);padding:5px 18px;background:linear-gradient(90deg,#18182100,#181821dd 20%,#181821dd 80%,#18182100);font-weight:bold;letter-spacing:1px;white-space:nowrap;color:#f6dcab;pointer-events:none}#turnBanner:empty,#turnOrder:empty{display:none}#turnBanner.foe{color:#efa29a}#turnOrder{position:absolute;bottom:5px;left:10px;right:10px;font:10px Georgia,'Malgun Gothic',sans-serif;color:#e0c8ad;text-shadow:0 1px 2px black}button{border-radius:3px;background:#2b2931;border-color:#55494b;padding:8px 12px}button.primary{background:linear-gradient(#a47b44,#79532e);border:1px solid #e0b16b;box-shadow:inset 0 0 0 2px #8b643d;color:#fff2d3;letter-spacing:.5px}#fight{min-height:46px;font-size:15px}#speed,#pause{min-height:40px;font-size:12px}.reels{gap:6px;padding:10px;background:#100f17;border:1px solid #92714e;box-shadow:inset 0 0 15px #000}.reel{height:78px;background:linear-gradient(#3b333a,#211f2a 65%,#342a32);border:1px solid #62504c;padding:3px;position:relative;overflow:hidden}.reel.middle{border:1px solid #d5a862}.reel canvas{width:52px;height:52px}.reel span{font-size:11px;color:#e4cfa8}.reel.rolling canvas{filter:blur(1px);animation:roll .12s linear infinite}.reel.rolling span{opacity:.35}.reel.win{background:#705134;border-color:#ffe0a2;box-shadow:0 0 12px #eeb869;animation:win .65s alternate 3}@keyframes roll{from{transform:translateY(-15px)}to{transform:translateY(16px)}}@keyframes win{to{filter:brightness(1.6)}}#spin{width:100%;min-height:46px;font-size:15px;flex-basis:100%!important}#focus{width:100%;margin-bottom:4px}#gacharesult{min-height:45px!important;text-align:center;padding:8px 0;color:#ebd3a8;font-size:12px}.reveal{animation:reveal .5s ease-out}@keyframes reveal{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}#party,#bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}.hero{min-height:77px;padding:6px;gap:4px;background:linear-gradient(#332e39,#25232d);border-color:#52454c}.hero .info b{font-size:12px;white-space:normal}.hero .info .stars{font-size:11px}.sprite{width:54px;height:54px;background:transparent;border:0}.detailtop canvas{width:76px;height:76px}.hero.selected{box-shadow:inset 0 -2px #cfa569}.hero:hover{border-color:#dcba80}.mergeReady{color:#e9c278!important;font-weight:700;white-space:nowrap}#partyPanel h2{gap:8px}#partycount{margin-right:auto}#manageParty,#closeDetail{font:11px system-ui;padding:4px 8px}#bench{max-height:160px!important}.rewardgold{font:bold 28px Georgia;color:#f0c77d;margin:10px 0}.unlock{border:1px solid #9b7950;background:#3c3029;padding:12px;margin:10px 0;color:#f0d9b2}.rewarditems{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.rewarditems>div{border:1px solid #65544b;background:#2b2730;padding:12px}.rewardbuttons{justify-content:flex-end;margin-top:15px}.modal{background:linear-gradient(145deg,#302a33,#1e2029);border-color:#c7a36f;padding:24px}.modal h1{letter-spacing:1px}.choice{background:#322e38;border-color:#6e5b50;min-height:130px}.footer{max-width:1240px;padding:0 22px 15px}#synergyPanel,#augPanel{padding:9px 13px}#synergytext{display:none}#auglist{display:flex;flex-wrap:wrap;gap:15px}.route button{font-size:11px}#detailPanel:only-child{grid-column:1/-1}@media(max-width:850px){main{grid-template-columns:1fr 250px;padding:0 10px 12px}.right{grid-column:1/-1}.hero{min-width:0}.reel{height:70px}.reel canvas{width:45px;height:45px}#guidebar{margin:0 10px 10px}header{padding:12px}.brand{font-size:24px}}@media(max-width:620px){main{display:flex;flex-direction:column}.center,.left,.right,#slotPanel{width:100%;margin:0}.center{order:0}#slotPanel{order:1}.left{order:2}.right{order:3;display:block}.right .panel+.panel{margin-top:10px}#party,#bench{grid-template-columns:repeat(2,1fr)}.reel{height:62px}.reel canvas{width:40px;height:40px}#guidebar{font-size:11px}.stat{padding:0 4px}.brand{font-size:22px}.controls .primary{flex:1}.battlelabel{font-size:8px}#turnBanner{font-size:11px}}
+.topbar {
+  position: relative; z-index: 5; display: flex; align-items: center; gap: 12px;
+  width: min(100%, 1120px); margin-inline: auto; padding: 14px 20px 10px;
+}
+.brand { color: var(--gold); font-size: 21px; font-weight: 900; white-space: nowrap; letter-spacing: -.05em; }
+.run-stats { display: flex; align-items: center; gap: 7px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.stat, .tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: #19221c;
+  color: var(--muted); font-size: 12px; white-space: nowrap;
+}
+.stat b { color: var(--ink); }
+.gold-stat { border-color: #665238; color: var(--gold); }
+.gold-stat b { color: var(--gold); }
+.coin { width: 12px; height: 12px; border: 2px solid #eebd79; background: #926139; border-radius: 50%; box-shadow: inset 0 0 0 1px #c69759; }
+.game-menu { position: relative; }
+.game-menu summary {
+  width: 44px; min-height: 44px; display: grid; place-items: center;
+  list-style: none; border: 1px solid var(--line); border-radius: 9px; background: var(--panel);
+}
+summary::-webkit-details-marker { display: none; }
+.menu-sheet {
+  position: absolute; top: calc(100% + 7px); right: 0; width: 176px; padding: 8px;
+  display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: #222c24;
+  box-shadow: 0 12px 26px #080b08aa;
+}
+.menu-sheet button { border-color: transparent; text-align: left; }
+.run-status { display: block; padding: 5px 8px; font-size: 12px; color: var(--muted); }
 
-:root{--bg:#191b1b;--panel:#242927;--line:#4c5144;--gold:#f1cf81;--ink:#e5e5d1;--muted:#a9af9b;--green:#a8d694}body{background:#171b1b;font-family:'Malgun Gothic',system-ui,sans-serif;font-size:13px}header{max-width:1130px;padding:13px 16px 10px;border-bottom:2px solid #4a5145}.brand{font:bold 29px Georgia,serif;letter-spacing:3px;color:#f1d99d;text-shadow:3px 3px #675139}.version{font-size:9px;letter-spacing:2px;color:#9aa18d}.stat{background:#101514;border:1px solid #465244;padding:5px 9px;border-radius:0}.stat b{color:#f4d584}.stat:nth-of-type(5) b{color:#b2d3a3}#guidebar{max-width:1098px;background:#222a25;border-color:#829b68;margin:9px auto;color:#cdd7c0;padding:7px 12px;font-size:12px}#guideStep{color:#b6d296}main{max-width:1130px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr) 294px;gap:9px}.panel{border:2px solid #535a4b;border-radius:0;background:#262d29;box-shadow:inset 0 0 0 2px #1b211e,3px 3px #0e1211;padding:10px}.panel h2{color:#dce3c8;font-family:inherit;font-size:13px;letter-spacing:.5px}h3{color:#c5cfb5}.stagepath{gap:4px}.node{background:#18231e;border:1px solid #4a5b49;border-radius:0;padding:5px;color:#96a78f}.node.now{background:#586947;color:#ffefb4;border-color:#d8c987}.node.done{background:#344b36;color:#b6d6a1}.battlewrap{border:2px solid #131c18;box-shadow:none}#battle{aspect-ratio:600/280}button,select{border-radius:0;background:#39433a;border:1px solid #6c795e;box-shadow:inset 0 -3px #202921;padding:7px 10px}button:hover:not(:disabled){background:#4d5a43;border-color:#dbd08e}button.primary{border:2px solid #e1b86a;background:#9a703c;box-shadow:inset 0 2px #d0a85d,inset 0 -4px #614827;color:#fff3cf}button.good{background:#426244;border-color:#87a77a}.controls{margin-top:7px}#fight{min-height:41px}#slotPanel{background:#292d25;border-color:#7e7553;position:relative}#slotPanel h2{color:#f0d18a}.reels{background:#111915;border:3px solid #ad8d54;border-radius:0;box-shadow:0 0 0 2px #332b1b,inset 0 0 0 2px #141c16;gap:3px;padding:6px}.reel{height:72px;background:#d1c8a0;border:2px solid #726b4f;color:#262e26;box-shadow:inset 0 3px #e4d9ae,inset 0 -4px #a39c78;overflow:hidden}.reel canvas{width:46px;height:46px;image-rendering:pixelated}.reel span{font-size:11px;font-weight:bold;color:#384334}.reel.middle{border:2px solid #f4d77c;background:#e1d4a4}.reel.win{background:#ffe1a0;border-color:#fff3ae;box-shadow:inset 0 0 0 2px #d7a245,0 0 12px #f9c762}.reel.rolling canvas{animation:reelTravel .115s linear infinite}.reel.rolling span{opacity:.4}@keyframes reelTravel{from{transform:translateY(-13px)}to{transform:translateY(13px)}}#gacharesult{color:#d4d7bc;min-height:45px!important;padding:5px 3px}#spin{min-height:45px;font-size:15px}#party{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hero{background:#313b31;border-color:#657059;box-shadow:inset 0 -3px #242e26;min-height:86px;display:flex;flex-direction:column;gap:2px;padding:5px 4px;align-items:center;text-align:center}.hero .sprite{width:49px;height:49px;background:transparent;border:0}.hero .info{width:100%}.hero .info b{font-size:13px}.hero .identity{font-size:10px;color:#bcc9af}.hero .stars{font-size:10px}.hero small{font-size:10px}.hero.selected{border-color:#e6ca81;box-shadow:inset 0 -3px #ac8850}.founder{font-size:9px;color:#f3cf72}.veteran{color:#bcda98;font-size:11px;margin:5px 0}.modal{background:#29332a;border:2px solid #d4b672;border-radius:0;box-shadow:0 0 0 4px #17211a,0 14px 60px #000a}.modal h1{font-family:inherit;font-size:21px}.choice{background:#354337;border:2px solid #718363}.choice canvas{width:64px;height:64px;image-rendering:pixelated;align-self:center}.choice b{color:#f2d18b}.modalback{backdrop-filter:none}.gear,.item,.skill,.metrics div{background:#303c32;border-color:#63735b}.tag.active{background:#354e38}.footer{max-width:1130px;color:#86947f}.route button{background:#313c32}.route button.chosen{background:#526144;color:#f0e7bd}.battlelabel{color:#e1e8ca;text-shadow:1px 1px #172218}.right{gap:9px}#logPanel{align-self:start}.panel+.panel{margin-top:9px}.hero .info b{overflow:visible} @media(max-width:850px){main{grid-template-columns:1fr 265px}#party{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}}@media(max-width:650px){main{display:block}#slotPanel{margin-top:9px}.right{display:block}#guidebar{margin:8px}#party{grid-template-columns:repeat(auto-fit,minmax(95px,1fr))}.hero{min-height:80px}.hero .sprite{width:43px;height:43px}}
+.game-nav {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  max-width: 1080px; margin: 0 auto 12px; padding: 4px; border: 1px solid var(--line);
+  border-radius: 12px; background: #1c2520;
+}
+.game-nav button {
+  border-color: transparent; background: transparent; display: flex; align-items: center;
+  justify-content: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 700;
+}
+.game-nav button[aria-current] { color: var(--gold); border-color: #6d5c40; background: #36382b; }
+.game-nav svg { display: block; width: 19px; height: 19px; }
 
-:root{--bg:#e9e5d9;--panel:#fffaf0;--line:#524c45;--gold:#a06335;--ink:#352e2c;--muted:#73695f;--green:#39734b;--red:#c94846}body{background:#e9e5d9;color:var(--ink);font-family:system-ui,'Malgun Gothic',sans-serif}header{border-bottom:2px solid #574f45}.brand{color:#3c3430;text-shadow:2px 2px #e7bb8c;font-family:system-ui;letter-spacing:1px;font-weight:950}.version{color:#706b61}.stat,.panel,.modal{background:#fffaf0;color:#352e2c;border:2px solid #524c45;border-radius:14px;box-shadow:3px 4px #c4b9a4}.stat b{color:#9a592b}.panel h2,h3,.modal h1,strong{color:#403730}#guidebar{background:#f9efda;border-color:#aa8156;color:#554338;border-radius:8px}#guideStep{color:#91633e}.panel button,header button,select,.modal button{border:1.5px solid #5e5147;border-radius:9px;background:#f2e8d5;color:#42382f;box-shadow:0 2px #b9a58c}.panel button:hover:not(:disabled),.modal button:hover:not(:disabled){background:#ffedb3;border-color:#8a5a37}button.primary,.panel button.primary,.modal button.primary{background:#e8ae64;color:#38291d;border:2px solid #62452e;box-shadow:0 4px #9d7148;font-weight:900}button.good,.panel button.good{background:#c9dfb4;color:#354e30;border-color:#61754e}.node{background:#ece6d8;border:1px solid #b4a896;color:#6b6256;border-radius:7px}.node.now,.node.done{background:#d9e4b6;color:#465331;border-color:#7d8a63}.battlewrap{border:2px solid #534d43;border-radius:10px;background:#ded7bc}.battlelabel{color:#463e38;text-shadow:none;background:#fff8e0b8;border-radius:6px;padding:3px 7px}#slotPanel{background:#e9d2b7;padding:14px;border:3px solid #544236;border-radius:20px;box-shadow:0 5px #ae8d6d, inset 0 0 0 4px #f9e8c9}#slotPanel h2{font-weight:900;font-size:16px}#reels{position:relative;gap:5px;background:#625449;border:3px solid #4d3e35;padding:5px;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3, minmax(66px,1fr))}#reels::after{content:'';position:absolute;left:3px;right:3px;top:calc(33.333% + 1px);height:calc(33.333% - 2px);border:3px solid #e84943;border-radius:8px;box-shadow:0 0 0 1px #ffdfca,inset 0 0 5px #e84943;pointer-events:none;box-sizing:border-box;z-index:3}#reels .reel{background:#f9f0dc;border:1px solid #87725d;border-radius:6px;min-height:66px;color:#41372f;box-shadow:none}#reels .offcell{opacity:.51}#reels .paycell{background:#fffbec}#reels .win{background:#ffe3a0;box-shadow:inset 0 0 7px #efad42}#reels .reel span{color:#514034;font-weight:800}#reels .reel canvas{width:52px;height:54px}#spin{min-height:46px;font-size:15px}.slotnote{font-weight:800;font-size:12px;text-align:center;margin:4px 0 9px;color:#a83732}.slotlegend{font-size:11px;color:#5f4b3d;text-align:center;margin-top:10px}.hero,.panel button.hero{background:#f7ebd5;color:#41372e;border:1.5px solid #98836e;border-radius:12px;box-shadow:0 3px #d0baa0;min-height:112px}.hero .sprite{width:60px;height:62px}.hero .identity,.hero small,.hint,.muted,small{color:#736457}.hero.selected,.panel button.hero.selected{background:#fff4c8;border-color:#9f7238;box-shadow:0 3px #c69b62}.hero .stars{color:#b57825}.tag,.gear,.metrics>div,.skill,.item,.rewarditems>div,.unlock,.veteran{background:#f0e8d8!important;color:#4f4439!important;border-color:#c7b99f!important}.modalback{background:#332b29aa}.modal .choice{background:#f7ebd7;text-align:center}.modal .choice b,.modal .choice small{color:#53443a}.modal .choice canvas{width:82px;height:85px}.penaltychoices{grid-template-columns:1fr!important}.penaltychoices button{min-height:66px}.jackpotPrize{padding:24px 14px;border:2px solid #b88838;border-radius:14px;background:#fff1bd;text-align:center}.jackpotPrize b{font-size:22px;color:#8e5b25}.footer{color:#756b61}.rewardgold{color:#a36a2e}.route button.chosen{background:#dbebc5;color:#435c33}.detailtop .sprite{background:#f2e8d8;border-radius:9px}.panel .danger,button.danger{color:#a43d3c}#turnBanner,#turnOrder{color:#fff6dc}canvas{image-rendering:auto!important}#battle{image-rendering:auto!important}
-#slotPanel h2,#gacharesult{color:#514034!important}#gacharesult{background:#fff4de;border:1px solid #c4ac8e;border-radius:8px;padding:7px;min-height:46px!important}#slotPanel .reel span{line-height:1.1}#slotPanel .reel canvas{width:52px;height:54px}#slotPanel .reel{padding:1px}#slotPanel .reel.offcell{opacity:.58}#slotPanel .slotlegend{margin-top:10px;line-height:1.65}.stat:nth-of-type(5) b{color:#496b38}.modal h1{color:#42362e!important}.modal .muted{color:#746454!important}#reels .reel.win{border-color:#bd823c}#reels::after{border-color:#e23c37} </style><style>
-.formation{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
-.position{display:block;width:100%;min-height:35px;margin:3px 0;text-align:left}.position.picked{border-color:#ffb65d}
-.turn-controls{padding:8px;background:#232637;margin-top:6px}.turn-controls button[aria-pressed=true]{border-color:#ffb65d;background:#584129}
-.recruit-card canvas{width:70px;height:72px;image-rendering:pixelated}.jackpot-reveal{animation:jackpot-glow .85s ease-out;border-color:#ffca65;background:#533923}
-@keyframes jackpot-glow{0%{transform:scale(.84);filter:brightness(3);box-shadow:0 0 80px #ff9237}70%{transform:scale(1.05)}100%{transform:scale(1)}}
-.unequip{margin:4px 4px 0 0}.run-status{font-size:11px;color:#aab7c6}
-</style></head><body><header><div><div class="brand">RUNEBOUND</div><div class="version">룬바운드 / PLAYABLE ALPHA 0.4</div></div><div class="spacer"></div><div class="stat">GOLD <b id="gold">0</b></div><div class="stat">CHAPTER <b id="chapter">I</b></div><div class="stat">STAGE <b id="stage">1/15</b></div><button id="sound">♪ 소리 켬</button><button id="help">가이드</button><button id="book">도감</button><button id="reset" class="danger">새 게임</button></header>
-<div id="guidebar"><span id="guideStep"></span><span id="guideText"></span></div><main><aside class="left"><section class="panel"><h2>원정대 <small id="partycount"></small></h2><div id="party" class="stack"></div><h3 id="benchTitle">대기 영웅 <small id="benchcount"></small></h3><div id="bench" class="stack" style="max-height:370px;overflow:auto"></div></section><section class="panel" id="synergyPanel"><h2>파티 시너지</h2><div id="synergies" class="row"></div><div id="synergytext" class="hint" style="margin-top:7px"></div></section><section class="panel" id="augPanel"><h2>선택한 증강</h2><div id="auglist" class="stack hint"></div></section></aside>
-<div class="center"><section class="panel"><h2><span id="chaptername">몰락한 왕국</span><small id="battleStatus">전투 준비</small></h2><div id="path" class="stagepath"></div><div class="battlewrap"><canvas id="battle" width="600" height="280"></canvas><div class="battlelabel" id="battlelabel">THE FALLEN KINGDOM</div><div class="battlelabel right" id="timer"></div><div id="turnBanner"></div><div id="turnOrder"></div></div><div class="controls"><button id="fight" class="primary">전투 시작 ▶</button><button id="speed">속도 ×1</button><button id="pause">일시정지</button></div><h3 id="routeTitle">진행 경로 <small>· 매 스테이지 선택</small></h3><div id="route" class="route"></div></section>
-<div class="centerbottom"><section class="panel" id="slotPanel"><h2>운명의 슬롯 <small>영웅 / 스킬</small></h2><div class="slotnote">▼ 가운데 가로줄만 유효 ▼</div><div id="reels" class="reels"></div><div id="gacharesult" class="hint" style="min-height:34px;margin:5px 0">가운데 가로줄만 유효</div><div class="row"><select id="focus" title="영웅 직업 집중 소환"></select><button id="spin" class="primary" style="flex:1">영웅 소환</button></div><div class="row" style="margin-top:5px"><button id="skilldraw" style="flex:1">스킬 소환 · 12 G</button><button id="reroll" title="골드를 써서 경로 재선택" style="display:none">재설정</button></div><div class="slotlegend">똥 3개 = 벌칙 선택 · 금괴 3개 = 특별 보상<br>같은 직업 3개 = 추가 동료 1명</div></section><section class="panel" id="logPanel"><h2>원정 기록 <small>최신순</small></h2><div id="log" class="log"></div><div class="sep"></div><div class="hint">동일 직업·동일 별 등급 2명 → 다음 등급<br>3성 전직 → 상위 직업 2명 히든 합성<br>룬 / 스킬은 보관함에서 장착</div></section></div></div>
-<aside class="right"><section class="panel" id="detailPanel"><h2>영웅 상세 <small>선택 후 강화</small></h2><div id="detail"></div></section><section class="panel" id="inventoryPanel"><h2>전리품 보관함 <small id="invcount"></small></h2><div class="loothead" id="filters"></div><div id="inventory" class="inventory"></div><div id="itemaction" class="hint" style="margin-top:7px"></div></section></aside></main><div class="footer">오리지널 프로토타입 · 모든 픽셀 스프라이트와 효과는 코드로 제작 · 인터넷 연결 불필요 · 실제 현금 결제 없음 · 귀여운 낙서풍 오리지널 캐릭터</div><div id="modalback" class="modalback" hidden><div id="modal" class="modal"></div></div>
+main { max-width: 1120px; margin-inline: auto; padding: 0 20px 24px; }
+.game-screen { display: grid; gap: 12px; align-items: start; }
+.panel {
+  min-width: 0; padding: clamp(12px, 2.4vw, 20px); border: 1px solid var(--line);
+  border-radius: 13px; background: var(--panel); box-shadow: 0 4px 15px #11171140;
+}
+.section-head { min-height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+@media (min-width: 940px) {
+  .battle-screen { grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr); }
+  .recruit-screen { max-width: 520px; margin-inline: auto; }
+  .party-screen { max-width: 890px; margin-inline: auto; }
+  .hero-management-grid { grid-template-columns: 1fr 1fr; }
+}
+.stagepath { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; text-align: center; }
+.node {
+  color: var(--muted); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums;
+  border: 1px solid #3d493f; background: #1c251f; padding: 3px 1px; border-radius: 5px;
+}
+.node.now { color: #ffe7b4; background: #463a29; border-color: #a67b46; }
+.node.done { color: var(--green); background: #2f432e; }
+.battlewrap { position: relative; overflow: hidden; border: 1px solid #6a765a; border-radius: 9px; background: #18221d; }
+#battle { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.battlelabel { position: absolute; top: 7px; right: 7px; color: #fff4d8; font: 700 11px/1.2 ui-monospace, monospace; }
+.battlelabel:not(:empty) { padding: 4px 6px; border-radius: 5px; background: #19241c; }
+.battle-actions { display: flex; gap: 6px; justify-content: space-between; margin-top: 8px; }
+#fight { flex: 1; min-width: 0; }
+.battle-settings { display: flex; gap: 5px; margin-left: auto; }
+.battle-settings button { padding-inline: 9px; font-size: 13px; }
+#mode[aria-pressed=true] { color: var(--gold); border-color: #8d734b; }
+.battle-log { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 8px; padding: 6px 1px; margin-top: 6px; }
+#turnBanner { color: var(--ink); font-size: 13px; font-weight: 750; }
+#turnBanner.ally { color: var(--green); }
+#turnBanner.foe { color: var(--red); }
+#turnOrder { color: var(--muted); font-size: 12px; }
+.turn-controls { margin-top: 5px; padding: 10px; background: #19241c; border: 1px solid var(--line); border-radius: 9px; }
+.turn-controls h3 { font-size: 15px; margin-bottom: 6px; }
+.turn-controls p { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.turn-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); gap: 5px; margin-top: 4px; }
+.turn-options button { padding: 5px; font-size: 13px; overflow-wrap: anywhere; }
+.turn-options button[aria-pressed=true] { border-color: var(--gold); background: #493b29; color: #ffe4b8; }
+.turn-options.targets button { display: grid; place-content: center; line-height: 1.25; }
+.turn-options.targets small { font-size: 11px; }
+
+.party-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr)); gap: 5px; }
+.party-chip, .hero {
+  min-width: 0; display: flex; align-items: center; gap: 6px;
+  padding: 5px; background: #29362b; border: 1px solid var(--line); border-radius: 8px;
+}
+.sprite { width: 35px; height: 37px; image-rendering: pixelated; flex: none; }
+.party-chip b, .party-chip small { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.party-chip small { font-size: 11px; }
+.battle-party .hint { margin-top: 8px; }
+#openRoster, .subtle-action, .back-button { border-color: transparent; background: transparent; color: var(--gold); font-size: 13px; font-weight: 750; }
+#openRoster { padding-inline: 4px; }
+.subtle-action { width: 100%; margin-top: 3px; text-align: left; }
+#routeOptions { margin-top: 8px; }
+.fold summary {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 0;
+  list-style: none; font-weight: 750; font-size: 14px;
+}
+.fold summary::after { content: '⌄'; margin-left: auto; color: var(--muted); }
+.fold[open] summary::after { transform: rotate(180deg); }
+.fold summary span { color: var(--muted); font-size: 12px; font-weight: 500; }
+.fold p { margin: 2px 0 8px; }
+.route { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 5px; }
+.route button { font-size: 12px; text-align: left; }
+.route b { display: block; font-size: 13px; }
+.route .chosen { border-color: var(--gold); background: #41392a; }
+
+.field { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-items: center; margin-bottom: 9px; }
+.field label { font-weight: 700; font-size: 13px; }
+.field select { width: 100%; }
+.field p { grid-column: 1 / -1; }
+.slotnote { margin: 3px 0 7px; color: var(--muted); font-size: 13px; }
+.reels {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(54px, auto));
+  gap: 4px; padding: 5px; background: #151d17; border: 1px solid #5d573f; border-radius: 9px;
+}
+.reel {
+  position: relative; min-width: 0; display: grid; justify-items: center; align-content: center; padding: 2px;
+  border: 1px solid #5a5746; background: #c5ba97; color: #28271f; font-size: 12px; font-weight: 750; text-align: center;
+}
+.reel canvas { width: 35px; height: 36px; image-rendering: pixelated; }
+.reel.offcell { opacity: .72; border-radius: 4px; }
+.reel.paycell { background: #f0ddb3; border: 0; }
+.reel.paycell::after { content: ''; position: absolute; inset: -1px -2px; border-block: 2px solid #ce5e4c; pointer-events: none; }
+.reel.paycell:nth-child(4)::after { inset-inline-start: -1px; border-left: 2px solid #ce5e4c; border-radius: 5px 0 0 5px; }
+.reel.paycell:nth-child(6)::after { inset-inline-end: -1px; border-right: 2px solid #ce5e4c; border-radius: 0 5px 5px 0; }
+.reel.win { background: #ffe4a9; box-shadow: inset 0 0 0 2px #e5ac4a; animation: reel-win .5s alternate 2; }
+.reel.rolling canvas { animation: reel-tick .12s linear infinite; }
+.reveal { animation: show-result .3s ease-out; }
+@keyframes reel-tick { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+@keyframes reel-win { to { filter: brightness(1.25); } }
+@keyframes show-result { from { opacity: .3; } }
+.summon-result { min-height: 2.8em; display: flex; align-items: center; font-size: 13px; color: var(--muted); }
+#spin, #skilldraw { width: 100%; }
+#skilldraw { margin-top: 5px; }
+.slot-rules { margin-top: 4px; }
+.slot-rules p { color: var(--muted); font-size: 13px; }
+
+.roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 6px; }
+.hero { text-align: left; width: 100%; min-height: 52px; }
+.hero.selected { border-color: #8c7951; }
+.hero .info { flex: 1; min-width: 0; }
+.hero .info b, .hero .info small { display: block; overflow-wrap: anywhere; }
+.hero .identity { color: var(--muted); font-size: 13px; margin-right: 4px; }
+.hero .founder { color: var(--gold); font-size: 10px; }
+.hero .stars { color: var(--gold); font-size: 12px; }
+#benchTitle { margin: 10px 0 5px; }
+.formation-fold, #partyExtras .panel { padding-block: 3px; }
+.formation { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 9px; }
+.formation-column { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.position { text-align: left; font-size: 13px; }
+.position.picked { border-color: var(--gold); background: #4e402a; }
+#partyExtras, .hero-management-grid { display: grid; gap: 8px; }
+#synergytext, #auglist, .log { padding-bottom: 9px; }
+.log { display: grid; gap: 4px; max-height: 230px; overflow-y: auto; color: var(--muted); font-size: 13px; }
+.detailtop { display: flex; align-items: center; gap: 9px; margin: 5px 0; }
+.detailtop .sprite { width: 52px; height: 54px; }
+.detailtop h3 { font-size: 18px; }
+.detailtop .tag { margin: 2px; }
+#detail > h3 { margin: 12px 0 4px; }
+#detail > .row, #detail > .hint, .veteran { margin: 7px 0; }
+.veteran { color: var(--muted); font-size: 12px; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; margin: 8px 0; }
+.metrics div { background: #19251c; border-radius: 6px; font-size: 12px; padding: 4px; color: var(--muted); }
+.metrics b { display: block; color: var(--ink); font-size: 16px; }
+.gear, .skill {
+  padding: 8px; margin: 4px 0; background: #19251c; border: 1px solid var(--line);
+  border-radius: 8px; font-size: 13px; color: var(--ink);
+}
+.gear { cursor: pointer; }
+.gear.target { border-color: #a9885c; }
+.gear b, .gear small { display: block; }
+.rune { color: #a8cec7; }
+.skill { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+.unequip { margin: 4px 4px 0 0; font-size: 12px; }
+.loothead { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.loothead .on { color: var(--gold); border-color: var(--gold); }
+.inventory { max-height: 290px; overflow-y: auto; display: grid; gap: 5px; }
+.item { display: flex; width: 100%; align-items: center; text-align: left; gap: 8px; }
+.item.selected { border-color: var(--gold); background: #41392a; }
+.item small { display: block; }
+#itemaction { padding-top: 7px; }
+#itemaction .row { margin-top: 4px; }
+
+.modalback {
+  position: fixed; z-index: 20; inset: 0; display: grid; place-items: center;
+  padding: 14px; background: #101712cb;
+}
+body:has(.modalback:not([hidden])) { overflow: hidden; }
+.modal {
+  width: min(100%, 580px); max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain;
+  padding: clamp(14px, 3vw, 22px); border: 1px solid #9c8765; border-radius: 14px;
+  background: #263128; box-shadow: 0 16px 50px #101511ac;
+}
+.modal h1 { color: #ffe2a6; margin: 0 0 7px; }
+.modal p, .modal h3 { margin-bottom: 5px; }
+.modal > button { margin-top: 8px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 6px; margin-top: 8px; }
+.choice { display: grid; align-content: start; gap: 3px; text-align: left; overflow-wrap: anywhere; }
+.choice b { color: #ffe2af; }
+.choice small { font-size: 12px; }
+.recruit-card canvas { width: 52px; height: 55px; image-rendering: pixelated; }
+.jackpot-reveal { border-color: #ffca65; background: #584128; animation: jackpot-glow .65s ease-out; }
+@keyframes jackpot-glow { from { filter: brightness(1.8); box-shadow: 0 0 22px #ff9237; } }
+.rewardgold { color: var(--gold); font-weight: 850; font-size: 22px; }
+.unlock, .jackpotPrize { padding: 8px; margin: 6px 0; border: 1px solid #8c794c; background: #3c3829; border-radius: 8px; }
+.rewarditems { display: grid; gap: 5px; font-size: 13px; margin-block: 8px; }
+.rewardbuttons button { flex: 1; }
+
+@media (max-width: 1150px) { .game-nav { margin-inline: 20px; } }
+@media (max-width: 680px) {
+  .topbar { padding: max(6px, env(safe-area-inset-top)) 10px 6px; gap: 6px; }
+  .brand { font-size: 19px; }
+  .stat { padding-inline: 5px; }
+  .run-stats { gap: 4px; }
+  .chapter-stat { display: none; }
+  main { padding: 0 8px calc(var(--nav-height) + 12px + env(safe-area-inset-bottom)); }
+  .game-screen { gap: 7px; }
+  .panel { padding: 9px; border-radius: 11px; }
+  .section-head { margin-bottom: 6px; }
+  .game-nav {
+    position: fixed; z-index: 4; inset: auto 0 0; min-height: var(--nav-height); margin: 0;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 0;
+    background: #1c2520; box-shadow: 0 -4px 14px #10171160;
+  }
+  .game-nav button { min-height: 52px; flex-direction: column; gap: 2px; font-size: 12px; padding: 4px; }
+  .game-nav svg { width: 18px; height: 18px; }
+  body[data-combat] .game-nav { display: none; }
+  body[data-combat] .battle-actions { margin: 0; }
+  body[data-combat] .battle-settings {
+    position: fixed; z-index: 4; inset: auto 0 0; min-height: var(--nav-height);
+    display: grid; grid-template-columns: 1.35fr 1fr 1fr;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: #1c2520; box-shadow: 0 -4px 14px #10171160;
+  }
+  .turn-controls { padding: 8px; margin-top: 7px; }
+  .modalback { place-items: end center; padding: 0; }
+  .modal {
+    max-height: min(86dvh, 650px); width: 100%; padding: 14px 12px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0; border-bottom: 0;
+  }
+  .modal .recruit-card { grid-template-columns: 43px 1fr; align-items: center; column-gap: 6px; }
+  .recruit-card canvas { grid-row: 1 / span 4; width: 43px; height: 45px; }
+  .modal .choices:has(.recruit-card) { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; }
+}
+</style>
+</head><body>
+<header class="topbar">
+  <div class="brand">룬바운드</div>
+  <div class="run-stats" aria-label="원정 현황">
+    <span class="stat chapter-stat">챕터 <b id="chapter">I</b></span>
+    <span class="stat">스테이지 <b id="stage">1/15</b></span>
+    <span class="stat gold-stat"><span class="coin" aria-hidden="true"></span><b id="gold">0</b><span class="visually-hidden">골드</span></span>
+  </div>
+  <details class="game-menu" id="gameMenu">
+    <summary aria-label="게임 메뉴"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+    <div class="menu-sheet" id="menuActions">
+      <button id="sound">♪ 소리 켬</button>
+      <button id="help">가이드</button>
+      <button id="book">도감</button>
+      <button id="reset" class="danger">새 게임</button>
+      <span class="run-status" id="saveStatus"></span>
+    </div>
+  </details>
+</header>
+
+<nav class="game-nav" aria-label="게임 화면">
+  <button type="button" data-screen="battle" aria-controls="battleScreen" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 13-13 3-3-1 5L7 21m-2-6 4 4M4 4l4 1 5 5m3 3 4 4-3 3-4-4m2 3 4-4"/></svg>
+    <span>전투</span>
+  </button>
+  <button type="button" data-screen="recruit" aria-controls="recruitScreen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg>
+    <span>소환</span>
+  </button>
+  <button type="button" data-screen="party" aria-controls="partyScreen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="M9 12h6m-3-3v6"/></svg>
+    <span>원정대</span>
+  </button>
+</nav>
+
+<main>
+  <section class="game-screen battle-screen" id="battleScreen" aria-labelledby="chaptername">
+    <section class="panel arena" aria-labelledby="chaptername">
+      <div class="section-head">
+        <h1 id="chaptername">몰락한 왕국</h1>
+        <span id="battleStatus" class="tag">전투 준비</span>
+      </div>
+      <div id="path" class="stagepath" aria-label="챕터 진행"></div>
+      <div class="battlewrap">
+        <canvas id="battle" width="600" height="280" aria-label="전투 화면"></canvas>
+        <div class="battlelabel" id="timer"></div>
+      </div>
+      <div class="battle-log" id="battleLog" hidden>
+        <div id="turnBanner"></div><div id="turnOrder"></div>
+      </div>
+      <div class="battle-actions">
+        <button id="fight" class="primary">전투 시작</button>
+        <div class="battle-settings">
+          <button id="speed">속도 ×1</button>
+          <button id="pause">일시정지</button>
+        </div>
+      </div>
+      <details class="fold" id="routeOptions" hidden>
+        <summary>진행 경로 <span id="routeChoice"></span></summary>
+        <div class="route" id="route"></div>
+      </details>
+      <span id="battlelabel" hidden></span>
+    </section>
+
+    <section class="panel battle-party" aria-labelledby="battlePartyTitle">
+      <div class="section-head">
+        <h2 id="battlePartyTitle">출전 영웅</h2>
+        <button id="openRoster">원정대 관리 <span aria-hidden="true">›</span></button>
+      </div>
+      <div id="battleParty" class="party-strip"></div>
+      <p id="battleHint" class="hint" hidden></p>
+      <button id="openRecruit" class="subtle-action">동료 소환 <span aria-hidden="true">›</span></button>
+    </section>
+  </section>
+
+  <section class="game-screen recruit-screen" id="recruitScreen" aria-labelledby="recruitTitle" hidden>
+    <section class="panel" id="slotPanel">
+      <div class="section-head"><h1 id="recruitTitle">소환 슬롯</h1></div>
+      <div class="field" id="jobControls" hidden>
+        <label for="focus">소환 종류</label>
+        <select id="focus"></select>
+        <p class="hint" id="jobHint"></p>
+        <label id="jobTargetLabel" for="jobTarget" hidden>직업 부여 대상</label>
+        <select id="jobTarget" hidden></select>
+      </div>
+      <div class="slotnote">빨간색 가운데 줄에서 동료를 선택하세요.</div>
+      <div id="reels" class="reels" aria-label="슬롯 결과"></div>
+      <p id="gacharesult" class="summon-result" aria-live="polite"></p>
+      <button id="spin" class="primary">종족 소환</button>
+      <button id="skilldraw">스킬 소환 · 12 G</button>
+      <details class="fold slot-rules">
+        <summary>잭팟과 특수 심볼</summary>
+        <p>가운데 줄에 같은 종족·직업 3개가 나오면 2성입니다. 똥 3개는 벌칙 선택, 금괴 3개는 특별 보상입니다.</p>
+      </details>
+    </section>
+  </section>
+
+  <section class="game-screen party-screen" id="partyScreen" aria-label="원정대" hidden>
+    <section class="panel" id="partyPanel">
+      <div class="section-head"><h1>원정대</h1><span class="tag" id="partycount"></span></div>
+      <div id="party" class="roster"></div>
+      <h3 id="benchTitle">대기 영웅 <small id="benchcount"></small></h3>
+      <div id="bench" class="roster"></div>
+    </section>
+    <details class="panel fold formation-fold" id="formationFold">
+      <summary>전열·후열 배치</summary>
+      <p class="hint" id="formationHint"></p>
+      <div id="formationGrid"></div>
+    </details>
+    <div id="partyExtras">
+      <details class="panel fold" id="synergyPanel">
+        <summary>파티 시너지</summary>
+        <div id="synergies" class="row"></div><div id="synergytext" class="hint"></div>
+      </details>
+      <details class="panel fold" id="augPanel">
+        <summary>선택한 증강</summary>
+        <div id="auglist" class="stack hint"></div>
+      </details>
+      <details class="panel fold" id="logPanel">
+        <summary>원정 기록</summary><div id="log" class="log"></div>
+      </details>
+    </div>
+    <div id="heroManagement" hidden>
+      <button id="closeDetail" class="back-button">‹ 영웅 목록</button>
+      <div class="hero-management-grid">
+        <section class="panel" id="detailPanel" aria-label="영웅 관리">
+          <div id="detail"></div>
+        </section>
+        <section class="panel" id="inventoryPanel" aria-labelledby="inventoryTitle">
+          <div class="section-head"><h2 id="inventoryTitle">보관함</h2><span id="invcount" class="tag"></span></div>
+          <div class="loothead" id="filters"></div>
+          <div id="inventory" class="inventory"></div>
+          <div id="itemaction" class="hint"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modalback" class="modalback" hidden>
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"></div>
+</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), rnd=a=>a[Math.floor(Math.random()*a.length)], rand=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), clone=x=>JSON.parse(JSON.stringify(x));
@@ -61,10 +475,28 @@ function synergy(){
 }
 function stat(h,sy=synergy().mods){let j=JOBS[h.job],combo=racePassive(h),race=traits[h.race][1],branch=BRANCH[h.branch],hid=hiddenDef(h),m=combine([race,combo[1],branch?.[2],hid?.[4],...Object.values(h.gear).flatMap(g=>g?[g.mods,g.rune?.mods]:[]),...S.aug.map(a=>a[2]),...sy,{hp:1+meta.hp*.05,dmg:1+meta.dmg*.05},h.star>=3&&augFlag('star')?{dmg:1.35}:null,augFlag('muscle')&&['전사','격투가','마법사'].includes(h.job)?{dmg:1.4}:null]);let rank=[0,1,1.55,2.4,3.5][h.hidden?4:h.star]*(1+Math.min(.12,Math.floor((h.battles||0)/2)*.02));return {hp:Math.round(j.hp*rank*(m.hp||1)),dmg:Math.round(j.dmg*rank*(m.dmg||1)),range:Math.max(...licenses(h).map(job=>JOBS[job].range),m.range||0),attackCd:j.cd/(m.speed||1),cd:clamp(m.cd||1,.28,2),proj:clamp(m.proj||0,0,8),area:clamp(m.area||0,-.65,3),pierce:clamp(m.pierce||0,0,5),chain:clamp(m.chain||0,0,5),crit:clamp(.08+(m.crit||0),0,.9),leech:clamp(m.leech||0,0,.55),dr:clamp(m.dr||0,0,.55),repeat:clamp(m.repeat||0,0,.8),heal:m.heal||1}}
 function note(t){S.log.unshift(t);S.log=S.log.slice(0,45)}
-function fresh(){spinToken++;spinning=false;detailOpen=false;picked=null;uid=1;combat=null;paused=false;speed=1;modalType='';$('modalback').hidden=true;pending=null;checkpoint=null;battleStart=null;S={gold:30,stage:1,heroes:[],inv:[],aug:[],route:0,log:[],reels:Array.from({length:9},()=>rnd(raceNames)),win:[],over:false,gacha:'가운데 가로줄만 유효 · 같은 직업 3개 = 추가 소환',completed:0,halfNext:false,chapterAugChosen:false,mode:'manual',events:[],eventBuff:null};for(let [j,r] of [['전사','인간']]){let h=hero(j,r);h.active=true;S.heroes.push(h)}selected=S.heroes[0].id;selItem=null;filter='전체';S.draws=0;note('원정의 첫 동료를 선택하세요.');chooseFounder()}
+function fresh(){showScreen('battle');spinToken++;spinning=false;detailOpen=false;picked=null;uid=1;combat=null;paused=false;speed=1;modalType='';$('modalback').hidden=true;pending=null;checkpoint=null;battleStart=null;S={gold:30,stage:1,heroes:[],inv:[],aug:[],route:0,log:[],reels:Array.from({length:9},()=>rnd(raceNames)),win:[],over:false,gacha:'가운데 가로줄만 유효 · 같은 직업 3개 = 추가 소환',completed:0,halfNext:false,chapterAugChosen:false,mode:'manual',events:[],eventBuff:null};for(let [j,r] of [['전사','인간']]){let h=hero(j,r);h.active=true;S.heroes.push(h)}selected=S.heroes[0].id;selItem=null;filter='전체';S.draws=0;note('원정의 첫 동료를 선택하세요.');chooseFounder()}
 function saveBook(n){if(!discovered.includes(n)){discovered.push(n);try{localStorage.setItem('runebound_discovered',JSON.stringify(discovered))}catch(e){}}}
-function modal(title,body,type='info'){modalType=type;$('modal').innerHTML='<h1>'+title+'</h1>'+body;$('modalback').hidden=false;render()}
-function closeModal(){modalType='';$('modalback').hidden=true;render()}
+let modalReturn=null;
+const gameChrome=[document.querySelector('.topbar'),document.querySelector('.game-nav'),document.querySelector('main')];
+function modal(title,body,type='info'){
+  if($('modalback').hidden)modalReturn=document.activeElement;
+  modalType=type;
+  $('modal').innerHTML='<h1 id="modalTitle">'+title+'</h1>'+body;
+  $('modalback').hidden=false;
+  gameChrome.forEach(node=>node.inert=true);
+  $('modal').scrollTop=0;
+  $('modal').focus({preventScroll:true});
+  render();
+}
+function closeModal(){
+  modalType='';
+  $('modalback').hidden=true;
+  gameChrome.forEach(node=>node.inert=false);
+  render();
+  if(modalReturn?.isConnected&&!modalReturn.closest('[hidden]'))modalReturn.focus({preventScroll:true});
+  modalReturn=null;
+}
 function augment(){let choices=[...AUGS].filter(a=>!S.aug.some(b=>b[0]===a[0])).sort(()=>Math.random()-.5).slice(0,3);modal('CHAPTER '+Math.ceil(S.stage/5)+' · 운명의 증강','<p class="muted">이번 원정 전체에 적용될 증강을 하나 선택하세요.</p><div class="choices">'+choices.map((a,i)=>`<button class="choice" data-aug="${i}"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')+'</div>','augment');$('modal').querySelectorAll('[data-aug]').forEach(b=>b.onclick=()=>{let a=choices[+b.dataset.aug];S.aug.push(a);S.chapterAugChosen=true;note('증강 획득: '+a[0]);closeModal()})}
 function hire(j,r){let h=hero(j,r);if(party().length<maxParty())h.active=true;S.heroes.push(h);return h}
 const POOP='똥',GOLD='금괴';
@@ -99,9 +531,9 @@ function equip(){
 function modText(m){let t=[];for(let [k,v] of Object.entries(m)){if(['hp','dmg','speed','heal','cd'].includes(k)){let n=Math.round((v-1)*100);t.push(({hp:'체력',dmg:'피해',speed:'공속',heal:'치유',cd:'쿨타임'}[k])+' '+(n>0?'+':'')+n+'%')}else if(['proj','chain','pierce'].includes(k))t.push(({proj:'투사체',chain:'연쇄',pierce:'관통'}[k])+' +'+v);else if(['area','crit','leech','dr','repeat'].includes(k))t.push(({area:'범위',crit:'치명타',leech:'흡혈',dr:'피해 감소',repeat:'재시전'}[k])+' '+(v>=0?'+':'')+Math.round(v*100)+'%')}return t.join(' · ')}
 function spriteHTML(h){return `<canvas class="sprite" width="48" height="50" data-hero="${h.id}"></canvas>`}
 function heroHTML(h){let ready=h.job!=='모험가'&&h.star<3&&S.heroes.some(o=>o.id!==h.id&&o.job===h.job&&o.star===h.star&&!o.branch&&!o.hidden);return `<button class="hero ${selected===h.id?'selected':''}" data-id="${h.id}">${spriteHTML(h)}<span class="info"><b>${h.nick}${h.founder?' <span class="founder">◆</span>':''}</b><span class="identity">${h.race} ${name(h)} </span><span class="stars">${h.hidden?'✦ HIDDEN':'★'.repeat(h.star)}</span></span><small class="${ready?'mergeReady':''}">${ready?'합성 가능':h.active?'출전':'대기'}</small></button>`}
-function render(){let locked=busy(),h=chosen(),p=party(),ch=Math.min(2,Math.floor((S.stage-1)/5));$('gold').textContent=S.gold;$('chapter').textContent=['I','II','III'][ch];$('stage').textContent=Math.min(S.stage,15)+'/15';$('chaptername').textContent=CHAPTERS[ch][0];$('battlelabel').textContent=CHAPTERS[ch][1];$('partycount').textContent=p.length+'/'+maxParty();$('benchcount').textContent=S.heroes.length-p.length;$('party').innerHTML=p.map(heroHTML).join('')||'<small>출전 영웅 없음</small>';$('bench').innerHTML=S.heroes.filter(h=>!h.active).map(heroHTML).join('')||'<small>대기 영웅 없음</small>';document.querySelectorAll('.hero').forEach(b=>b.onclick=()=>{selected=+b.dataset.id;detailOpen=true;render()});let sy=synergy().list;$('synergies').innerHTML=sy.map(a=>`<span class="tag active" title="${modText(a[3])}">${a[0]} ${a[1]}</span>`).join('')||'<span class="tag">활성 시너지 없음</span>';$('synergytext').innerHTML=sy.map(a=>`<div><strong>${a[0]}</strong> · ${modText(a[3])}<br><small>${a[2]}</small></div>`).join('')||'같은 종족 또는 직업 2명, 특정 직업 조합으로 활성화됩니다. 모든 출전 영웅에 적용.';$('auglist').innerHTML=S.aug.map(a=>`<div><strong>${a[0]}</strong><br>${a[1]}</div>`).join('')||'아직 없음';$('path').innerHTML=Array.from({length:5},(_,i)=>{let n=ch*5+i+1;return `<div class="node ${n<=S.completed?'done':n===S.stage?'now':''}">${n<=S.completed?'✓ ':''}${n%5===0?'♛ BOSS':String(n).padStart(2,'0')+' · 전투'}</div>`}).join('');$('route').innerHTML=ROUTES.map((r,i)=>`<button ${locked||S.stage%5===0?'disabled':''} class="${S.route===i?'chosen':''}" data-route="${i}"><b>${r[0]}</b>${r[1]}</button>`).join('');$('route').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.route=+b.dataset.route;render()});$('fight').disabled=locked||!p.length;$('fight').textContent=S.over?'원정 종료':combat?'전투 중…':S.stage%5===0?'보스 도전 ▶':'전투 시작 ▶';$('battleStatus').textContent=S.over?(S.completed===15?'원정 성공':'원정 실패'):combat?'자동 전투 진행 중':S.stage%5===0?'보스: '+CHAPTERS[ch][2]:'전투 준비';$('speed').textContent='속도 ×'+speed;$('pause').disabled=!combat;$('pause').textContent=paused?'재개':'일시정지';paintReels();$('gacharesult').textContent=S.gacha+(S.halfNext?' · 다음 전투 HP 50% 예약됨':'');let focus=$('focus');if(!focus.options.length)focus.innerHTML=['전체',...jobNames].map(j=>`<option>${j}</option>`).join('');focus.disabled=locked;let cost=spinCost();$('spin').textContent='소환 · '+cost+' G';$('spin').disabled=locked||S.gold<cost;$('skilldraw').disabled=locked||S.gold<12;$('log').innerHTML=S.log.map(s=>'<div>'+s+'</div>').join('');
+function render(){let locked=busy(),h=chosen(),p=party(),ch=Math.min(2,Math.floor((S.stage-1)/5));$('gold').textContent=S.gold;$('chapter').textContent=['I','II','III'][ch];$('stage').textContent=Math.min(S.stage,15)+'/15';$('chaptername').textContent=CHAPTERS[ch][0];$('battlelabel').textContent=CHAPTERS[ch][1];$('partycount').textContent=p.length+'/'+maxParty();$('benchcount').textContent=S.heroes.length-p.length;$('party').innerHTML=p.map(heroHTML).join('')||'<small>출전 영웅 없음</small>';$('bench').innerHTML=S.heroes.filter(h=>!h.active).map(heroHTML).join('')||'<small>대기 영웅 없음</small>';document.querySelectorAll('.hero').forEach(b=>b.onclick=()=>{selected=+b.dataset.id;detailOpen=true;render();showScreen('party',true)});let sy=synergy().list;$('synergies').innerHTML=sy.map(a=>`<span class="tag active" title="${modText(a[3])}">${a[0]} ${a[1]}</span>`).join('')||'<span class="tag">활성 시너지 없음</span>';$('synergytext').innerHTML=sy.map(a=>`<div><strong>${a[0]}</strong> · ${modText(a[3])}<br><small>${a[2]}</small></div>`).join('')||'같은 종족 또는 직업 2명, 특정 직업 조합으로 활성화됩니다. 모든 출전 영웅에 적용.';$('auglist').innerHTML=S.aug.map(a=>`<div><strong>${a[0]}</strong><br>${a[1]}</div>`).join('')||'아직 없음';$('path').innerHTML=Array.from({length:5},(_,i)=>{let n=ch*5+i+1;return `<div class="node ${n<=S.completed?'done':n===S.stage?'now':''}">${n<=S.completed?'✓ ':''}${n%5===0?'보스':String(n).padStart(2,'0')}</div>`}).join('');$('route').innerHTML=ROUTES.map((r,i)=>`<button ${locked||S.stage%5===0?'disabled':''} class="${S.route===i?'chosen':''}" data-route="${i}"><b>${r[0]}</b>${r[1]}</button>`).join('');$('route').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.route=+b.dataset.route;render()});$('fight').disabled=locked||!p.length;$('fight').textContent=S.over?'원정 종료':combat?'전투 중…':S.stage%5===0?'보스 도전 ▶':'전투 시작 ▶';$('battleStatus').textContent=S.over?(S.completed===15?'원정 성공':'원정 실패'):combat?'자동 전투 진행 중':S.stage%5===0?'보스: '+CHAPTERS[ch][2]:'전투 준비';$('speed').textContent='속도 ×'+speed;$('pause').disabled=!combat;$('pause').textContent=paused?'재개':'일시정지';paintReels();$('gacharesult').textContent=S.gacha+(S.halfNext?' · 다음 전투 HP 50% 예약됨':'');let focus=$('focus');if(!focus.options.length)focus.innerHTML=['전체',...jobNames].map(j=>`<option>${j}</option>`).join('');focus.disabled=locked;let cost=spinCost();$('spin').textContent='소환 · '+cost+' G';$('spin').disabled=locked||S.gold<cost;$('skilldraw').disabled=locked||S.gold<12;$('log').innerHTML=S.log.map(s=>'<div>'+s+'</div>').join('');
 if(h){let st=stat(h),combo=racePassive(h),canMerge=h.job!=='모험가'&&h.star<3&&S.heroes.some(o=>o.id!==h.id&&o.job===h.job&&o.star===h.star&&!o.branch&&!o.hidden),rec=recipes(h);$('detail').innerHTML=`<div class="detailtop">${spriteHTML(h)}<div><h3>${h.nick} <small>${h.founder?'◆ 첫 동료':''}</small></h3><small>${h.race} ${name(h)} · 전투 ${h.battles}회 · 처치 ${h.kills}회</small><span class="tag ${h.hidden?'rare':''}">${h.hidden?'✦ 히든':'★'.repeat(h.star)} · ${h.job}</span></div></div><div class="veteran">숙련 보너스 +${Math.min(12,Math.floor(h.battles/2)*2)}% · 2승마다 체력/피해 +2%</div><div class="metrics"><div>최대 체력<b>${st.hp}</b></div><div>피해<b>${st.dmg}</b></div><div>치명타<b>${Math.round(st.crit*100)}%</b></div></div><div class="hint"><strong>종족</strong> · ${raceTrait(h.race)}<br><strong>${combo[0]}</strong> · ${modText(combo[1])}${h.branch?'<br><strong>'+h.branch+'</strong> · '+BRANCH[h.branch][1]:''}${h.hidden?'<br><strong>'+h.hidden+'</strong> · '+hiddenDef(h)[3]:''}<br>추가 투사체 +${st.proj} · 범위 ${Math.round(st.area*100)}% · 연쇄 +${st.chain} · 관통 +${st.pierce}</div><div class="row" style="margin-top:6px"><button id="deploy" ${locked||!h.active&&p.length>=maxParty()?'disabled':''}>${h.active?'대기 보내기':'출전'}</button><button id="merge" class="good" ${locked||!canMerge?'disabled':''}>동일 직업 합성</button><button id="fuse" ${locked||!rec.length?'disabled':''}>✦ 히든 합성</button><button id="sell" ${locked?'disabled':''}>판매</button></div><h3>장비 · 룬 소켓 <small>룬을 장착할 장비 선택</small></h3>${Object.entries(h.gear).map(([k,g])=>`<div class="gear ${gearTarget===k?'target':''}" data-slot="${k}"><b>${k} · ${g?g.name:'비어 있음'}</b>${g?'<span>'+g.desc+'</span><br><span class="rune">◇ '+(g.rune?g.rune.name+' · '+g.rune.desc:'빈 룬 소켓')+'</span>':''}</div>`).join('')}<h3>장착 스킬 ${h.skills.length}/${skillCapacity(h)}</h3>${h.skills.map((sk,i)=>`<div class="skill"><span style="color:${SKILLS[sk].c}">${sk} <small>${SKILLS[sk].desc}</small></span>${i?`<button data-remove="${i}" ${locked?'disabled':''}>해제</button>`:'<small>고유</small>'}</div>`).join('')}`;
-$('deploy').onclick=()=>{if(!busy()){h.active=!h.active;render()}};$('merge').onclick=()=>merge(h);$('fuse').onclick=()=>fuse(h);$('sell').onclick=()=>{if(busy()||S.heroes.length<=1||!confirm(h.nick+'을(를) 원정대에서 떠나보낼까요?'))return;returnGear(h);S.gold+=3*Math.pow(2,h.star-1);S.heroes=S.heroes.filter(o=>o.id!==h.id);selected=S.heroes[0]?.id;note(name(h)+' 판매');render()};document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{gearTarget=b.dataset.slot;render()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(!busy()){S.inv.push(skillItem(h.skills.splice(+b.dataset.remove,1)[0]));render()}})
+$('deploy').onclick=()=>{if(!busy()){h.active=!h.active;render()}};$('merge').onclick=()=>merge(h);$('fuse').onclick=()=>fuse(h);$('sell').onclick=()=>{if(busy()||S.heroes.length<=1||!confirm(h.nick+'을(를) 원정대에서 떠나보낼까요?'))return;returnGear(h);S.gold+=3*Math.pow(2,h.star-1);S.heroes=S.heroes.filter(o=>o.id!==h.id);selected=S.heroes[0]?.id;note(name(h)+' 판매');detailOpen=false;render()};document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{gearTarget=b.dataset.slot;render()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(!busy()){S.inv.push(skillItem(h.skills.splice(+b.dataset.remove,1)[0]));render()}})
 }else $('detail').innerHTML='<small>영웅을 선택하세요.</small>';
 $('invcount').textContent=S.inv.length+'개';$('filters').innerHTML=['전체','장비','룬','스킬'].map(f=>`<button data-filter="${f}" class="${f===filter?'on':''}">${f}</button>`).join('');$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});let items=S.inv.filter(i=>(filter==='전체'||i.type===filter)&&(i.type==='장비'||i.type==='스킬'&&S.completed>=2||i.type==='룬'&&S.completed>=3));$('inventory').innerHTML=items.map(i=>`<button class="item ${selItem===i.id?'selected':''}" data-item="${i.id}"><span class="icon" style="color:${i.type==='룬'?'#a5d6ef':i.type==='스킬'?'#e5bd7c':i.rare?'#c59bee':'#a6cbb0'}">${i.type==='룬'?'◆':i.type==='스킬'?'✦':'♜'}</span><span class="info"><b>${i.name}${i.slot?' · '+i.slot:''}</b><small>${i.desc}</small></span></button>`).join('')||'<small>보관함이 비어 있습니다.</small>';$('inventory').querySelectorAll('button').forEach(b=>b.onclick=()=>{selItem=+b.dataset.item;render()});let it=S.inv.find(i=>i.id===selItem);if(it){let reason=h?equipReason(h,it):'영웅을 선택하세요.',valid=!reason;$('itemaction').innerHTML=`<div>${it.name} → ${h?name(h):'영웅 선택'}${it.type==='룬'?' / '+gearTarget:''}</div><div class="row"><button id="equip" class="good" ${locked||!valid?'disabled':''}>장착</button><button id="sellitem" ${locked?'disabled':''}>판매 · 2 G</button></div>${reason}`;$('equip').onclick=equip;$('sellitem').onclick=()=>{if(!busy()){S.inv=S.inv.filter(x=>x.id!==it.id);S.gold+=2;selItem=null;render()}}}else $('itemaction').textContent='전리품을 선택한 뒤 영웅에게 장착하세요.';
 document.querySelectorAll('canvas[data-hero]').forEach(c=>{let h=S.heroes.find(h=>h.id===+c.dataset.hero);if(h)drawHero(c.getContext('2d'),24,49,h,1.5,0)});document.querySelectorAll('canvas[data-job]').forEach(c=>drawHero(c.getContext('2d'),24,49,{job:c.dataset.job,race:'인간',star:1},1.5,0));simplify();refreshControls();if(!combat)drawBattle();saveRun();}
@@ -135,7 +567,7 @@ function drawEnemy(e,t){ctx.save();ctx.translate(e.x,e.y);let sc=e.boss?3.25:e.e
 function positions(i,enemy=false){return {x:enemy?390+(i%3)*64:78+(i%3)*65,y:185+Math.floor(i/3)*58+(i%3)*13}}
 function drawBattle(){if(!S)return;let ch=Math.min(2,Math.floor((S.stage-1)/5)),b=combat;ctx.save();if(b?.shake>0)ctx.translate(Math.round(Math.random()*6-3),Math.round(Math.random()*4-2));background(ch);let hs=b?b.heroes:party().map((h,i)=>({h,...formationPosition(h,i),hp:1,max:1})),es=b?b.enemies:Array.from({length:S.stage%5===0?3:Math.min(6,2+Math.floor(S.stage/3))},(_,i)=>({...positions(i,true),hp:1,max:1,boss:S.stage%5===0&&i===0,elite:S.route===1&&i===0,color:['#93ac70','#b4a1c8','#c68470'][ch]}));let all=[...hs,...es].sort((a,b)=>a.y-b.y);for(let e of all){if(e.hp<=0)continue;let a=b?.action,k=a?clamp(a.age/a.duration,0,1):0,acting=a?.actor===e,dx=acting?Math.sin(k*Math.PI)*(e.h?14:-14):0;if(e.flash>0)dx+=(e.h?-1:1)*Math.sin(e.flash*45)*4;let x=e.x+dx,y=e.y;ctx.globalAlpha=.55;ctx.fillStyle='#080a11';ctx.beginPath();ctx.ellipse(x,y+2,e.boss?28:23,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;if(acting){ctx.strokeStyle='#edc479';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+3,25,7,0,0,Math.PI*2);ctx.stroke()}if(e.flash>0)ctx.filter='brightness(1.9)';if(e.h)drawHero(ctx,x,y,e.h,1.42,0);else drawEnemy({...e,x,y},0);ctx.filter='none';if(b){let w=e.boss?57:35,yy=y-(e.boss?81:55);rect(ctx,x-w/2,yy,w,5,'#17151b');rect(ctx,x-w/2+1,yy+1,(w-2)*clamp(e.hp/e.max,0,1),3,e.h?'#7ebd9c':'#d77872');if(e.h){ctx.font='9px sans-serif';ctx.fillStyle='#26372b';ctx.textAlign='center';ctx.fillText(e.h.nick,x,yy-4)}}}
 if(b)for(let p of b.fx){let k=p.age/p.life;ctx.globalAlpha=1-k;if(p.kind==='ember'){rect(ctx,p.x+p.dx*k,p.y+p.dy*k+18*k*k,p.size*(1-k)+1,p.size*(1-k)+1,p.c)}else if(p.kind==='shot'){let x=p.x+(p.tx-p.x)*Math.min(1,k*2),y=p.y+(p.ty-p.y)*Math.min(1,k*2);for(let i=0;i<6;i++)rect(ctx,x-i*5,y-2+(i%2),8,4,p.c);rect(ctx,x,y-4,8,8,'#fff2cc')}else if(p.kind==='ring'){ctx.strokeStyle=p.c;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,p.rad*(.35+k*.65),p.rad*(.25+k*.35),-.4,0,Math.PI*2);ctx.stroke();for(let i=0;i<14;i++){let a=i*Math.PI/7+k;rect(ctx,p.x+Math.cos(a)*p.rad*k,p.y+Math.sin(a)*p.rad*k*.7,3,3,p.c)}}else if(p.kind==='slash'){ctx.strokeStyle=p.c;ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.moveTo(p.x-24,p.y+14);ctx.quadraticCurveTo(p.x+5,p.y-40,p.x+28,p.y-27);ctx.stroke();for(let i=0;i<10;i++)rect(ctx,p.x+Math.cos(i*2.4)*k*35,p.y+Math.sin(i*2.4)*k*24,3,2,'#ffe8ac')}else if(p.kind==='chain'){ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo((p.x+p.tx)/2+8,(p.y+p.ty)/2-9);ctx.lineTo(p.tx,p.ty);ctx.stroke()}else{ctx.font=p.big?'bold 21px Georgia':'bold 15px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#211620';ctx.strokeText(p.txt,p.x,p.y-k*30);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y-k*30)}ctx.globalAlpha=1}ctx.restore();if(S.over&&!b){rect(ctx,0,99,600,64,'#12151de8');ctx.font='bold 26px Georgia';ctx.fillStyle='#edc479';ctx.textAlign='center';ctx.fillText(S.completed===15?'VICTORY':'DEFEAT',300,138)}ctx.textAlign='left'}
-function startBattle(){if(busy()||!party().length)return;if(!S.chapterAugChosen){augment();return}if(eventRoom())return;battleStart=clone(S);audioReady();let n=S.stage,ch=Math.floor((n-1)/5),boss=n%5===0,route=boss?0:S.route,scale=(.87+(n-1)*.27+Math.max(0,n-5)*.12)*ROUTES[route][2],count=boss?3:Math.min(6,2+Math.floor(n/3)),p=party(),sy=synergy().mods;let hs=p.map((h,i)=>{let st=stat(h,sy);st.dmg=Math.round(st.dmg*(S.eventBuff||1));return {id:h.id,h,st,hp:S.halfNext?Math.ceil(st.hp/2):st.hp,max:st.hp,...formationPosition(h,i),next:i*.12,skills:h.skills.map((sk,i)=>({sk,ready:i*.65})),flash:0}});let es=Array.from({length:count},(_,i)=>{let big=boss&&i===0,elite=route===1&&i===0,health=Math.round((big?550:elite?150:78)*scale);return {id:10000+i,hp:health,max:health,...positions(i,true),dmg:(big?35:elite?21:14)*scale,range:i%3===2&&!big?135:24,next:.6+i*.21,boss:big,elite,color:['#93ac70','#b4a1c8','#c68470'][ch],flash:0}});S.halfNext=false;S.eventBuff=null;combat={t:0,heroes:hs,enemies:es,fx:[],route,queued:[],clock:0,action:null,turn:0,shake:0,hold:0,ending:null};paused=false;note('STAGE '+n+' · '+(boss?CHAPTERS[ch][2]:ROUTES[route][0])+' 전투 시작');render()}
+function startBattle(){showScreen('battle');if(busy()||!party().length)return;if(!S.chapterAugChosen){augment();return}if(eventRoom())return;battleStart=clone(S);audioReady();let n=S.stage,ch=Math.floor((n-1)/5),boss=n%5===0,route=boss?0:S.route,scale=(.87+(n-1)*.27+Math.max(0,n-5)*.12)*ROUTES[route][2],count=boss?3:Math.min(6,2+Math.floor(n/3)),p=party(),sy=synergy().mods;let hs=p.map((h,i)=>{let st=stat(h,sy);st.dmg=Math.round(st.dmg*(S.eventBuff||1));return {id:h.id,h,st,hp:S.halfNext?Math.ceil(st.hp/2):st.hp,max:st.hp,...formationPosition(h,i),next:i*.12,skills:h.skills.map((sk,i)=>({sk,ready:i*.65})),flash:0}});let es=Array.from({length:count},(_,i)=>{let big=boss&&i===0,elite=route===1&&i===0,health=Math.round((big?550:elite?150:78)*scale);return {id:10000+i,hp:health,max:health,...positions(i,true),dmg:(big?35:elite?21:14)*scale,range:i%3===2&&!big?135:24,next:.6+i*.21,boss:big,elite,color:['#93ac70','#b4a1c8','#c68470'][ch],flash:0}});S.halfNext=false;S.eventBuff=null;combat={t:0,heroes:hs,enemies:es,fx:[],route,queued:[],clock:0,action:null,turn:0,shake:0,hold:0,ending:null};paused=false;note('STAGE '+n+' · '+(boss?CHAPTERS[ch][2]:ROUTES[route][0])+' 전투 시작');render()}
 function dist(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*.7)}function nearest(a,list){return list.filter(x=>x.hp>0).sort((x,y)=>dist(a,x)-dist(a,y))[0]}
 function fx(p){if(combat.fx.length<350)combat.fx.push({age:0,life:.45,...p})}
 function damage(a,b,amount,crit=false){if(b.hp<=0)return;if(!a.h&&b.h){b=defend(b);if(!b)return}let n=Math.max(1,Math.round(amount*(1-(b.st?.dr||0))));b.hp=Math.max(0,b.hp-n);if(b.hp===0&&a.h&&!b.h)a.h.kills++;b.flash=.16;combat.shake=Math.max(combat.shake,.10);combat.hold=Math.max(combat.hold,.045);if(a.st?.leech){a.hp=Math.min(a.max,a.hp+n*a.st.leech)}fx({kind:'text',x:b.x,y:b.y-29,txt:String(n)+(crit?'!':''),c:crit?'#ffe297':b.h?'#e99895':'#f2e1d2',big:crit,life:.6})}
@@ -160,17 +592,52 @@ function update(dt){let b=combat;if(!b)return;if(b.hold>0){b.hold-=dt;return}b.t
 }let q=b.action;q.age+=dt;if(!q.hit&&q.age>=q.duration*.48){q.hit=true;let a=q.actor,target=q.target;if(a.hp>0&&target?.hp>0){if(q.sk){cast(a,target,q.sk);if(SKILLS[q.sk].type==='melee')fx({kind:'slash',x:target.x,y:target.y-23,c:SKILLS[q.sk].c,life:.34});tone(SKILLS[q.sk].type==='heal'?650:160,.15,'triangle',.07)}else{let crit=a.h&&Math.random()<a.st.crit;damage(a,target,(a.h?a.st.dmg:a.dmg)*(crit?1.65:1),crit);fx({kind:'slash',x:target.x,y:target.y-24,c:a.h?'#f3d3a4':'#ef9d91',life:.3});tone(95,.10,'triangle',.07)}}}for(let t of b.queued.filter(z=>z.at<=b.t)){if(t.a.hp>0)cast(t.a,nearest(t.a,b.enemies),t.sk,true)}b.queued=b.queued.filter(z=>z.at>b.t);if(q.age>=q.duration){b.action=null;b.prompt=false;if(!b.enemies.some(e=>e.hp>0))b.ending={win:true,age:0};else if(!b.heroes.some(e=>e.hp>0)||b.turn>600)b.ending={win:false,age:0}}}
 function finish(win){let b=combat;if(!b)return;combat=null;battleStart=null;paused=false;$('timer').textContent='';$('turnBanner').textContent='';$('turnOrder').textContent='';if(!win){S.over=true;grantEnd();note('원정 실패 · STAGE '+S.stage);modal('원정 실패','<p>도달 스테이지 '+S.stage+' / 15 · 완료 '+S.completed+'개</p><p class="muted">같은 직업 집중 소환으로 3성을 빠르게 만들고, 룬과 시너지를 활용해 다시 도전하세요.</p><button id="retry" class="primary">새 원정 시작</button><button id="review">결과 보기</button><button data-camp>영구 강화</button>','end');$('retry').onclick=fresh;$('review').onclick=closeModal;document.querySelector('[data-camp]').onclick=camp;return}let n=S.stage,boss=n%5===0,gold=8+Math.floor(n*.65)+(b.route===1?4:0)+(boss?12:0)+(augFlag('gold')?4:0);S.gold+=gold;S.completed=n;for(let e of b.heroes)e.h.battles++;let drops=[];if(n===1||boss||Math.random()<.48)drops.push(item(n));if(n===2||n>=3&&Math.random()<.25)drops.push(skillItem());if(n===3||n>=4&&Math.random()<.38)drops.push(rune());if(b.route===1&&!drops.some(d=>d.type==='장비'))drops.push(item(n));if(n>=3&&(b.route===2||augFlag('rune'))&&!drops.some(d=>d.type==='룬'))drops.push(rune());S.inv.push(...drops);note('승리! +'+gold+' G · '+drops.map(x=>x.name).join(', '));if(n===15){S.over=true;grantEnd();modal('원정 성공 · VICTORY','<p>3챕터 15스테이지를 모두 클리어했습니다!</p><p>남은 골드 '+S.gold+' G · 발견한 직업 '+discovered.length+'개</p><button id="retry" class="primary">새 원정 시작</button><button id="review">최종 파티 보기</button><button data-camp>영구 강화</button>','end');$('retry').onclick=fresh;$('review').onclick=closeModal;document.querySelector('[data-camp]').onclick=camp;return}S.stage++;S.route=0;render();rewardModal(n,gold,drops,boss)}
 function loop(t){let dt=Math.min(.04,(t-lastFrame)/1000);lastFrame=t;if(combat&&!paused){for(let i=0;i<speed&&combat;i++)update(dt);if(combat){$('timer').textContent='TURN '+combat.turn;drawBattle()}}requestAnimationFrame(loop)}
-$('focus').onchange=render;$('spin').onclick=spin;$('skilldraw').onclick=()=>{if(busy()||S.gold<12)return;S.gold-=12;let i=skillItem();S.inv.push(i);S.gacha='스킬 획득: '+i.name;note(S.gacha);render()};$('fight').onclick=startBattle;$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;render()};$('pause').onclick=()=>{if(combat){paused=!paused;render()}};$('reset').onclick=()=>{if(confirm('현재 원정을 초기화할까요? 직업 도감은 유지됩니다.'))fresh()};$('help').onclick=()=>{if(modalType||combat||spinning)return;modal('원정 가이드','<p>① 슬롯으로 영웅을 소환하고 첫 전투 직전 증강을 선택합니다. 전체 소환은 15 G, 직업 집중 소환은 22 G입니다. 가운데 가로줄만 유효합니다. 일반 소환은 가운데 칸의 직업 1명(특수 심벌이면 같은 줄의 직업 1명), 같은 직업 3개는 추가 1명. 똥 3개는 벌칙, 금괴 3개는 4종 보상 중 하나입니다.</p><p>② 왼쪽 영웅을 선택한 후 오른쪽의 동일 직업 합성을 누릅니다. 같은 직업·같은 성급이면 종족이 달라도 합성됩니다. 선택한 영웅의 종족과 장비가 유지됩니다. 3성은 전직, 두 상위 직업은 히든 합성이 가능합니다.</p><p>③ 장비는 1승, 스킬은 2승, 룬은 3승 뒤 해금됩니다. 보관함에서 장비를 먼저 장착하고 해당 장비 부위를 선택해 룬을 끼웁니다. 스킬은 최대 3개로 자유롭게 장착합니다.</p><p>④ 처음 3명, 4스테이지부터 4명, 10스테이지부터 5명의 영웅을 출전시켜 자동 턴제 전투를 시작합니다. 매 전투 후 체력이 회복되며, 5·10·15 스테이지는 보스입니다. 챕터마다 증강 1개를 선택합니다.</p><p>⑤ 같은 종족/직업 및 특정 직업 조합은 전원에게 시너지를 부여합니다. 전투 속도는 최대 4배입니다.</p><button id="closeinfo">닫기</button>');$('closeinfo').onclick=closeModal};$('book').onclick=()=>{if(modalType||combat||spinning)return;modal('직업 및 종족 도감','<h3>종족 특성</h3>'+raceNames.map(r=>`<div><strong>${r}</strong> · ${raceTrait(r)}</div>`).join('')+'<h3>상위 직업</h3>'+jobNames.map(j=>`<div><strong>${j}</strong> · ${JOBS[j].branches.map(b=>b+(discovered.includes(b)?' ✓':'')).join(' / ')}</div>`).join('')+'<h3>종족 × 직업 파티 시너지</h3><div>숲과 강철: 엘프 궁수 + 드워프 전사</div><div>야만의 계약: 오크 격투가 + 악마 마법사</div><div>황혼의 성역: 인간 사제 + 언데드 전사</div><div>원소 사냥단: 정령 마법사 + 수인 궁수</div><div>그림자 공방: 엘프 도적 + 드워프 기술자</div><h3>히든 클래스 '+HIDDEN.filter(a=>discovered.includes(a[2])).length+'/'+HIDDEN.length+'</h3>'+HIDDEN.map(a=>`<div>${discovered.includes(a[2])?'<strong>'+a[2]+'</strong>':'???'} · ${a[0]} + ${a[1]}</div>`).join('')+'<button id="closeinfo" style="margin-top:10px">닫기</button>');$('closeinfo').onclick=closeModal};let spinning=false,spinToken=0,detailOpen=false,muted=false,audio=null;
+$('spin').onclick=spin;$('skilldraw').onclick=()=>{if(busy()||S.gold<12)return;S.gold-=12;let i=skillItem();S.inv.push(i);S.gacha='스킬 획득: '+i.name;note(S.gacha);render()};$('fight').onclick=()=>S.over?fresh():startBattle();$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;render()};$('pause').onclick=()=>{if(combat){paused=!paused;render()}};$('reset').onclick=()=>{if(confirm('현재 원정을 초기화할까요? 직업 도감은 유지됩니다.'))fresh()};$('help').onclick=()=>{if(modalType||combat||spinning)return;modal('원정 가이드','<p>① 슬롯으로 영웅을 소환하고 첫 전투 직전 증강을 선택합니다. 전체 소환은 15 G, 직업 집중 소환은 22 G입니다. 가운데 가로줄만 유효합니다. 일반 소환은 가운데 칸의 직업 1명(특수 심벌이면 같은 줄의 직업 1명), 같은 직업 3개는 추가 1명. 똥 3개는 벌칙, 금괴 3개는 4종 보상 중 하나입니다.</p><p>② 왼쪽 영웅을 선택한 후 오른쪽의 동일 직업 합성을 누릅니다. 같은 직업·같은 성급이면 종족이 달라도 합성됩니다. 선택한 영웅의 종족과 장비가 유지됩니다. 3성은 전직, 두 상위 직업은 히든 합성이 가능합니다.</p><p>③ 장비는 1승, 스킬은 2승, 룬은 3승 뒤 해금됩니다. 보관함에서 장비를 먼저 장착하고 해당 장비 부위를 선택해 룬을 끼웁니다. 스킬은 최대 3개로 자유롭게 장착합니다.</p><p>④ 처음 3명, 4스테이지부터 4명, 10스테이지부터 5명의 영웅을 출전시켜 자동 턴제 전투를 시작합니다. 매 전투 후 체력이 회복되며, 5·10·15 스테이지는 보스입니다. 챕터마다 증강 1개를 선택합니다.</p><p>⑤ 같은 종족/직업 및 특정 직업 조합은 전원에게 시너지를 부여합니다. 전투 속도는 최대 4배입니다.</p><button id="closeinfo">닫기</button>');$('closeinfo').onclick=closeModal};$('book').onclick=()=>{if(modalType||combat||spinning)return;modal('직업 및 종족 도감','<h3>종족 특성</h3>'+raceNames.map(r=>`<div><strong>${r}</strong> · ${raceTrait(r)}</div>`).join('')+'<h3>상위 직업</h3>'+jobNames.map(j=>`<div><strong>${j}</strong> · ${JOBS[j].branches.map(b=>b+(discovered.includes(b)?' ✓':'')).join(' / ')}</div>`).join('')+'<h3>종족 × 직업 파티 시너지</h3><div>숲과 강철: 엘프 궁수 + 드워프 전사</div><div>야만의 계약: 오크 격투가 + 악마 마법사</div><div>황혼의 성역: 인간 사제 + 언데드 전사</div><div>원소 사냥단: 정령 마법사 + 수인 궁수</div><div>그림자 공방: 엘프 도적 + 드워프 기술자</div><h3>히든 클래스 '+HIDDEN.filter(a=>discovered.includes(a[2])).length+'/'+HIDDEN.length+'</h3>'+HIDDEN.map(a=>`<div>${discovered.includes(a[2])?'<strong>'+a[2]+'</strong>':'???'} · ${a[0]} + ${a[1]}</div>`).join('')+'<button id="closeinfo" style="margin-top:10px">닫기</button>');$('closeinfo').onclick=closeModal};let spinning=false,spinToken=0,detailOpen=false,muted=false,audio=null;
 function audioReady(){if(muted)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function tone(freq,seconds,kind='triangle',volume=.06){if(!audio||muted)return;try{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=kind;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*.75),t+seconds);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+seconds);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+seconds)}catch(e){}}
 $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ 소리 끔':'♪ 소리 켬';if(!muted){audioReady();tone(520,.12)}};
 const unlocks={1:['직업 슬롯 · 장비 해금','모험가를 선택해 직업 슬롯을 굴리세요. 전리품에서 장비를 장착할 수 있습니다.'],2:['스킬 해금','3성은 스킬 2칸, 히든 직업은 3칸을 사용합니다.'],3:['룬 해금','장비의 소켓에 룬을 넣어 스킬을 변화시키세요.']};
-function rewardModal(n,gold,drops,boss){let u=unlocks[n];modal('STAGE '+String(n).padStart(2,'0')+' · 승리','<div class="rewardgold">+'+gold+' G</div>'+(u?'<div class="unlock"><b>✦ '+u[0]+'</b><br>'+u[1]+'</div>':'')+'<div class="rewarditems">'+(drops.map(d=>'<div><strong>'+d.name+'</strong><br><small>'+d.desc+'</small></div>').join('')||'<div>이번 전투에서는 골드만 획득했습니다.</div>')+'</div><div class="row rewardbuttons">'+(u?'<button id="rewardEquip" class="good">'+u[0].split(' ')[0]+' 확인</button>':'')+'<button id="rewardNext" class="primary">계속 ▶</button></div>','reward');function next(open){closeModal();if(open){detailOpen=true;filter=n===1?'장비':n===2?'스킬':'룬';selItem=drops.find(d=>d.type===filter)?.id||null;render();$('detailPanel').scrollIntoView({block:'nearest',behavior:'smooth'})}if(boss){S.chapterAugChosen=false;augment()}}$('rewardNext').onclick=()=>next(false);if(u)$('rewardEquip').onclick=()=>next(true);tone(523,.18,'sine',.10);setTimeout(()=>tone(784,.32,'sine',.07),160)}
-function simplify(){let n=S.stage,gear=n>=2,skills=n>=3,runes=n>=4;$('guideStep').textContent='STAGE '+String(n).padStart(2,'0');$('guideText').textContent=S.over?'원정 종료':combat?'자동 턴 전투 · 행동 순서에 따라 스킬을 사용합니다.':spinning?'소환 중 · 릴이 차례로 멈춥니다.':!S.draws?'동료를 소환하세요. 1회 15 G · 초기 자금은 30 G입니다.':n===1?'영웅을 모아 첫 전투에 도전하세요.':n===2?'장비를 장착하거나 바로 다음 전투로 진행하세요.':n===3?'새 스킬을 장착해 전투 방식을 바꿔 보세요.':n===4?'룬으로 장비와 스킬을 강화하세요.':'영웅을 강화하고 다음 전투를 준비하세요.';
-$('slotPanel').querySelector('h2 small').textContent=skills?'영웅 / 스킬':'영웅 소환';$('focus').hidden=n===1;$('skilldraw').hidden=!skills;$('routeTitle').hidden=n===1;$('route').hidden=n===1;$('synergyPanel').hidden=n===1;$('augPanel').hidden=n===1||!S.aug.length;$('benchTitle').hidden=!S.heroes.some(h=>!h.active);$('bench').hidden=$('benchTitle').hidden;$('inventoryPanel').hidden=!gear||!detailOpen;$('detailPanel').hidden=!detailOpen;document.querySelector('.right').hidden=!detailOpen;$('detailPanel').querySelector('h2').innerHTML='영웅 관리 <button id="closeDetail">닫기 ×</button>';$('closeDetail').onclick=()=>{detailOpen=false;render()};$('logPanel').hidden=n===1||!detailOpen;$('logPanel').querySelector('.hint').hidden=true;$('logPanel').querySelector('.sep').hidden=true;$('fight').textContent=S.over?'원정 종료':combat?'전투 진행 중…':!S.chapterAugChosen?'첫 전투 준비 ▶':n%5===0?'보스 도전 ▶':'전투 시작 ▶';$('fight').disabled=busy()||!party().length;
-if(!gear)$('detail').querySelectorAll('.gear,[data-slot]').forEach(x=>x.hidden=true);if(!skills)$('detail').querySelectorAll('.skill').forEach(x=>x.hidden=true);$('detail').querySelectorAll('h3').forEach(x=>{if(x.textContent.startsWith('장비')){x.hidden=!gear;x.textContent=runes?'장비 · 룬 소켓':'장비'}if(x.textContent.startsWith('장착 스킬'))x.hidden=!skills});if(!runes)$('detail').querySelectorAll('.rune').forEach(x=>x.hidden=true);$('filters').querySelectorAll('button').forEach(b=>{if(b.dataset.filter==='룬'&&!runes||b.dataset.filter==='스킬'&&!skills)b.hidden=true});if(!gear)$('inventoryPanel').hidden=true;let h=chosen();if(h){$('fuse').hidden=!recipes(h).length;$('merge').hidden=h.star>=3||h.job==='모험가';$('sell').hidden=n===1||S.heroes.length<=1;let hint=$('detail').querySelector('.hint');if(n===1&&hint)hint.innerHTML='<strong>'+racePassive(h)[0]+'</strong> · '+modText(racePassive(h)[1])+'<br><small>같은 직업·같은 별 등급 영웅을 합성할 수 있습니다.</small>';}if(!runes&&S.inv.find(i=>i.id===selItem)?.type==='룬')$('itemaction').hidden=true;else $('itemaction').hidden=false;}
-// Position the slot beside the arena and keep character management off the default screen.
-const center=document.querySelector('.center'),left=document.querySelector('.left'),right=document.querySelector('.right');const slot=$('slotPanel'),log=$('logPanel');center.querySelector('.centerbottom').remove();document.querySelector('main').append(slot,log);left.querySelector('section').id='partyPanel';let partyHeader=$('partyPanel').querySelector('h2');partyHeader.innerHTML='원정대 <small id="partycount"></small><button id="manageParty">영웅 관리 ›</button>'; $('manageParty').onclick=()=>{detailOpen=!detailOpen;render()};
+function rewardModal(n,gold,drops,boss){let u=unlocks[n];modal('STAGE '+String(n).padStart(2,'0')+' · 승리','<div class="rewardgold">+'+gold+' G</div>'+(u?'<div class="unlock"><b>✦ '+u[0]+'</b><br>'+u[1]+'</div>':'')+'<div class="rewarditems">'+(drops.map(d=>'<div><strong>'+d.name+'</strong><br><small>'+d.desc+'</small></div>').join('')||'<div>이번 전투에서는 골드만 획득했습니다.</div>')+'</div><div class="row rewardbuttons">'+(u?'<button id="rewardEquip" class="good">'+u[0].split(' ')[0]+' 확인</button>':'')+'<button id="rewardNext" class="primary">계속 ▶</button></div>','reward');function next(open){closeModal();if(open){detailOpen=true;filter=n===1?'장비':n===2?'스킬':'룬';selItem=drops.find(d=>d.type===filter)?.id||null;render();showScreen('party',true);$('inventoryPanel').scrollIntoView({block:'nearest'})}if(boss){S.chapterAugChosen=false;augment()}}$('rewardNext').onclick=()=>next(false);if(u)$('rewardEquip').onclick=()=>next(true);tone(523,.18,'sine',.10);setTimeout(()=>tone(784,.32,'sine',.07),160)}
+function simplify(){
+  const gear=S.completed>=1, skills=S.completed>=2, runes=S.completed>=3;
+  $('skilldraw').hidden=!skills;
+  $('routeOptions').hidden=!gear||!!combat||S.stage%5===0||S.over;
+  $('routeChoice').textContent=ROUTES[S.route][0];
+  $('synergyPanel').hidden=!gear;
+  $('augPanel').hidden=!S.aug.length;
+  $('benchTitle').hidden=!S.heroes.some(h=>!h.active);
+  $('bench').hidden=$('benchTitle').hidden;
+  $('inventoryPanel').hidden=!gear||!detailOpen;
+  $('detailPanel').hidden=!detailOpen;
+  $('formationFold').hidden=detailOpen;
+  $('partyPanel').hidden=detailOpen;
+  $('heroManagement').hidden=!detailOpen;
+  $('partyExtras').hidden=detailOpen;
+  $('fight').textContent=S.over?'새 원정 시작':!S.chapterAugChosen?'증강 선택':S.stage%5===0?'보스 도전':'전투 시작';
+  $('fight').hidden=!!combat;
+  $('fight').disabled=!!modalType||spinning||(!S.over&&!party().length);
+  $('speed').hidden=!combat;
+  $('pause').hidden=!combat;
+  $('detail').querySelectorAll('.gear').forEach(x=>x.hidden=!gear);
+  $('detail').querySelectorAll('.skill').forEach(x=>x.hidden=!skills);
+  $('detail').querySelectorAll('h3').forEach(x=>{
+    if(x.textContent.startsWith('장비')){
+      x.hidden=!gear;
+      x.textContent=runes?'장비와 룬':'장비';
+    }
+    if(x.textContent.startsWith('장착 스킬'))x.hidden=!skills;
+  });
+  $('detail').querySelectorAll('.rune').forEach(x=>x.hidden=!runes);
+  $('filters').querySelectorAll('button').forEach(b=>{
+    b.hidden=b.dataset.filter==='룬'&&!runes||b.dataset.filter==='스킬'&&!skills;
+  });
+  const h=chosen();
+  if(h){
+    $('fuse').hidden=!recipes(h).length;
+    $('merge').hidden=h.star>=3||h.job==='모험가';
+    $('sell').hidden=!gear||S.heroes.length<=1;
+  }
+}
 const HERO_NAMES={인간:['레온','루카','이안','엘린','로웬','아델'],엘프:['실바','엘라','리엘','아린','네아','루엔'],오크:['그롬','브록','카르','우르','토르','드락'],드워프:['보른','도린','브람','루그','토린','바르'],언데드:['모르','녹스','벨','네크','아쉬','그레이'],악마:['아자','벨로','카인','라즈','릴리','제르'],수인:['루프','키라','모카','레오','토비','루나'],정령:['위스','미라','오라','에코','루미','네브']};
 const SAVE='runebound_v05_run', META='runebound_v05_meta';
 function readStorage(key){
@@ -192,9 +659,9 @@ modeButton.onclick=()=>{
 };
 const turnPanel=document.createElement('section');
 turnPanel.className='turn-controls';turnPanel.hidden=true;turnPanel.setAttribute('aria-live','polite');
-$('turnOrder').parentElement.after(turnPanel);
-const status=document.createElement('span');
-status.className='run-status';opener.after(status);
+$('battleLog').after(turnPanel);
+const status=$('saveStatus');
+$('menuActions').prepend(opener);
 
 const traits={
   인간:['피해 +10%',{dmg:1.10}],엘프:['공격 속도 +20%',{speed:1.20}],오크:['피해 +22%',{dmg:1.22}],
@@ -401,11 +868,15 @@ function formation(){
   grid.className='formation';
   for(const front of [true,false]){
     const column=document.createElement('div');
-    column.textContent=front?'전열':'후열';
+    column.className='formation-column';
+    const label=document.createElement('h3');
+    label.textContent=front?'전열':'후열';
+    column.append(label);
     for(let i=front?0:1;i<count;i+=2){
       const h=members.find(x=>x.position===i), button=document.createElement('button');
       button.className='position'+(h&&picked===h.id?' picked':'');
       button.textContent=h?h.nick+' · '+name(h):'빈 자리';
+      if(h)button.setAttribute('aria-pressed',String(picked===h.id));
       button.disabled=busy();button.draggable=!!h&&!busy();
       button.onclick=()=>{
         if(picked!==null){moveHero(picked,i);return}
@@ -418,7 +889,8 @@ function formation(){
     }
     grid.append(column);
   }
-  $('party').prepend(grid);
+  $('formationGrid').replaceChildren(grid);
+  $('formationHint').textContent=picked===null?'이동할 영웅을 누른 뒤 목적지를 선택하세요.':'이동할 자리를 선택하세요.';
 }
 function moveHero(id,position){
   if(busy())return;
@@ -460,26 +932,31 @@ function turnOptions(actor,b){
 function clearTurn(){turnPanel.hidden=true;turnPanel.replaceChildren()}
 function showTurn(actor,choices,selection=0){
   turnPanel.hidden=false;
+  $('battleLog').hidden=true;
   $('turnBanner').textContent=actor.h.nick+' · 행동 선택';
   $('turnBanner').className='ally';
-  const title=document.createElement('strong');title.textContent=actor.h.nick+'의 차례';
-  const actions=document.createElement('div');actions.className='row';
+  const title=document.createElement('h3');title.textContent=actor.h.nick+'의 차례';
+  const actionLabel=document.createElement('p');actionLabel.textContent='기술 선택';
+  const targetLabel=document.createElement('p');targetLabel.textContent='대상 선택';
+  const actions=document.createElement('div');actions.className='turn-options';
   choices.forEach((choice,i)=>{
     const button=document.createElement('button');
     button.textContent=choice.sk||'기본 공격';
     button.disabled=!choice.targets.length;
     button.setAttribute('aria-pressed',String(i===selection));
-    button.onclick=()=>showTurn(actor,choices,i);
+    button.onclick=()=>{showTurn(actor,choices,i);turnPanel.querySelector('.turn-options')?.children[i]?.focus({preventScroll:true})};
     actions.append(button);
   });
-  const targets=document.createElement('div');targets.className='row';
+  const targets=document.createElement('div');targets.className='turn-options targets';
   for(const target of choices[selection].targets){
     const button=document.createElement('button');
-    button.textContent=(target.h?.nick||(target.boss?'보스':'몬스터 '+(target.id-9999)))+' · HP '+target.hp;
+    const label=document.createElement('span');label.textContent=target.h?.nick||(target.boss?'보스':'몬스터 '+(target.id-9999));
+    const hp=document.createElement('small');hp.textContent='HP '+target.hp;
+    button.append(label,hp);
     button.onclick=()=>{if(combat?.prompt&&!paused&&!combat.action)beginAction(actor,choices[selection].sk,target)};
     targets.append(button);
   }
-  turnPanel.replaceChildren(title,actions,targets);
+  turnPanel.replaceChildren(title,actionLabel,actions,targetLabel,targets);
 }
 function beginAction(actor,sk,target){
   const b=combat;
@@ -488,6 +965,7 @@ function beginAction(actor,sk,target){
   b.turn++;b.prompt=false;
   b.action={actor,target,sk,age:0,duration:SKILLS[sk]?.fire?.95:actor.h?.55:.37,hit:false};
   clearTurn();
+  $('battleLog').hidden=false;
   $('turnBanner').textContent=(actor.h?actor.h.nick:actor.boss?'BOSS':'몬스터')+' · '+(sk||'기본 공격');
   $('turnBanner').className=actor.h?'ally':'foe';
   $('turnOrder').textContent='행동 순서  /  '+turnQueue(b).slice(0,4).map(x=>x.h?x.h.nick:'적').join(' › ');
@@ -549,22 +1027,110 @@ paintReels=function(rolling=[]){
     }
   });
 };
+const gameScreens={battle:$('battleScreen'),recruit:$('recruitScreen'),party:$('partyScreen')};
+const screenButtons=[...document.querySelectorAll('[data-screen]')];
+let currentScreen='battle';
+function showScreen(next,scroll=false){
+  if(combat&&next!=='battle')return;
+  if(next!==currentScreen||scroll)window.scrollTo(0,0);
+  currentScreen=next;
+  for(const [id,section] of Object.entries(gameScreens))section.hidden=id!==next;
+  for(const button of screenButtons){
+    if(button.dataset.screen===next)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  $('gameMenu').open=false;
+}
+for(const button of screenButtons){
+  button.onclick=()=>{
+    if(button.dataset.screen==='party'&&currentScreen!=='party'){
+      detailOpen=false;render();
+    }
+    showScreen(button.dataset.screen);
+  };
+}
+$('openRoster').onclick=()=>{detailOpen=false;render();showScreen('party')};
+$('openRecruit').onclick=()=>showScreen('recruit');
+$('closeDetail').onclick=()=>{detailOpen=false;render();showScreen('party',true)};
+$('focus').onchange=()=>{
+  if($('focus').value==='직업'&&chosen()?.job!=='모험가'){
+    const trainee=S.heroes.find(h=>h.job==='모험가');
+    if(trainee)selected=trainee.id;
+  }
+  render();
+};
+$('jobTarget').onchange=()=>{
+  selected=Number($('jobTarget').value);
+  render();
+};
+$('menuActions').addEventListener('click',e=>{
+  if(e.target.closest('button'))$('gameMenu').open=false;
+});
+document.addEventListener('pointerdown',e=>{
+  if(!$('gameMenu').contains(e.target))$('gameMenu').open=false;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab'&&!$('modalback').hidden){
+    const buttons=[...$('modal').querySelectorAll('button:not(:disabled),a[href]')].filter(item=>item.getClientRects().length);
+    const first=buttons[0],last=buttons.at(-1);
+    if(!first){e.preventDefault();return}
+    if((e.shiftKey&&(document.activeElement===first||document.activeElement===$('modal')))||(!e.shiftKey&&document.activeElement===last)){
+      e.preventDefault();(e.shiftKey?last:first).focus();
+    }
+  }
+  if(e.key==='Escape'&&$('gameMenu').open){
+    $('gameMenu').open=false;
+    $('gameMenu').querySelector('summary').focus();
+  }
+});
+
+function refreshNavigation(){
+  if(combat&&currentScreen!=='battle')showScreen('battle');
+  screenButtons.forEach(button=>button.disabled=!!combat&&button.dataset.screen!=='battle');
+  document.body.toggleAttribute('data-combat',!!combat);
+  $('battleLog').hidden=!combat||!turnPanel.hidden;
+  $('help').disabled=!!combat||spinning;
+  $('book').disabled=!!combat||spinning;
+  $('battleParty').parentElement.hidden=!!combat;
+  $('openRecruit').hidden=S.over;
+  $('battleHint').hidden=S.over||S.completed!==0||S.draws>0;
+  $('battleHint').textContent='슬롯에서 동료를 모집하면 첫 전투가 쉬워집니다.';
+  $('battleParty').innerHTML=party().map(h=>
+    `<div class="party-chip">${spriteHTML(h)}<div><b>${h.nick}</b><small>${name(h)} · ${'★'.repeat(h.star)}</small></div></div>`
+  ).join('')||'<span class="hint">원정대에서 출전 영웅을 선택하세요.</span>';
+  $('battleParty').querySelectorAll('canvas').forEach(canvas=>{
+    const h=S.heroes.find(hero=>hero.id===+canvas.dataset.hero);
+    drawHero(canvas.getContext('2d'),24,49,h,1.5);
+  });
+
+  const trainees=S.heroes.filter(hero=>hero.job==='모험가');
+  const wantsJob=$('focus').value==='직업';
+  const jobTarget=$('jobTarget');
+  jobTarget.hidden=$('jobTargetLabel').hidden=!wantsJob;
+  jobTarget.disabled=busy();
+  jobTarget.replaceChildren(...trainees.map(h=>new Option(h.nick+' · '+h.race,h.id,false,h.id===selected)));
+  $('jobHint').hidden=wantsJob||trainees.length>0;
+  $('jobHint').textContent='종족 슬롯에서 모험가를 모집하면 직업을 부여할 수 있습니다.';
+  if(!S.draws&&!spinning&&!String(S.gacha).startsWith('금괴')){
+    $('gacharesult').textContent='같은 종족·직업 3개가 나오면 2성입니다.';
+  }
+}
+
 function refreshControls(){
+  $('jobControls').hidden=S.completed<1;
   $('focus').hidden=S.completed<1;
-  $('focus').options[1].disabled=S.completed<1||chosen()?.job!=='모험가';
-  if($('focus').value==='직업'&&$('focus').options[1].disabled)$('focus').value='종족';
+  $('focus').options[1].disabled=S.completed<1||!S.heroes.some(h=>h.job==='모험가');
+  if($('focus').value==='직업'&&($('focus').options[1].disabled||chosen()?.job!=='모험가'))$('focus').value='종족';
   const cost=spinCost();
   $('spin').textContent=($('focus').value==='직업'?'직업':'종족')+' 소환 · '+(cost?cost+' G':'첫 직업 무료');
   $('spin').disabled=busy()||S.gold<cost;
-  modeButton.textContent=S.mode==='manual'?'수동 전투':'자동 전투';
-  if(combat)$('battleStatus').textContent=modeButton.textContent+' 진행 중';
+  const automatic=S.mode==='auto';
+  modeButton.textContent=automatic?'자동 전투 켜짐':'자동 전투 꺼짐';
+  modeButton.setAttribute('aria-pressed',String(automatic));
+  if(combat)$('battleStatus').textContent=automatic?'자동 전투 중':'수동 전투 중';
   else clearTurn();
   opener.disabled=!!combat||spinning;
-  $('guideText').textContent=combat?(S.mode==='manual'?'아군 차례에 기술과 대상을 선택하세요.':'자동으로 기술을 사용합니다.'):
-    S.completed===0?'종족 소환 → 후보 선택 → 첫 전투. 1승 후 직업과 장비가 열립니다.':
-    S.completed===1?'모험가를 선택하고 직업 슬롯을 굴리세요. 장비는 영웅 관리에서 장착합니다.':
-    S.completed===2?'스킬이 열렸습니다. 3성부터 추가 스킬을 장착할 수 있습니다.':
-    '룬을 장비에 장착하고 전열과 후열을 배치하세요.';
+  refreshNavigation();
   formation();
   const h=chosen();
   if(h&&S.completed>=1){
@@ -586,7 +1152,7 @@ function refreshControls(){
     });
     if(h.job==='모험가'){
       const button=document.createElement('button');button.textContent='이 동료의 직업 소환';button.disabled=busy();
-      button.onclick=()=>{$('focus').value='직업';render();$('slotPanel').scrollIntoView({block:'nearest'})};
+      button.onclick=()=>{$('focus').value='직업';detailOpen=false;render();showScreen('recruit',true)};
       $('detail').prepend(button);
     }
   }
@@ -604,7 +1170,7 @@ function chooseFounder(){
     drawHero(b.querySelector('canvas').getContext('2d'),24,49,{job:'모험가',race,star:1},1.5);
     b.onclick=()=>{
       const h=hero('모험가',race);h.founder=true;h.active=true;h.position=0;
-      S.heroes=[h];selected=h.id;closeModal();
+      S.heroes=[h];selected=h.id;closeModal();showScreen('recruit',true);
     };
   });
 };
