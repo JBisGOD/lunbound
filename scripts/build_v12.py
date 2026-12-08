@@ -69,7 +69,7 @@ def build(config):
 
     # Route only the game's existing storage calls through the per-account adapter.
     game = game.replace("localStorage.", "gameStorage.")
-    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13.1")
+    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13.2")
     game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.13")
     game = game.replace("[['sound','소리'],", "[['accountMenu','계정 · 클라우드 저장'],['sound','소리'],")
     game = game.replace("gold:30+(meta.gold||0)*3", "gold:0")
@@ -86,12 +86,28 @@ def build(config):
         "ctx.font=p.big?'bold 21px Georgia':'bold 15px Georgia'",
         "ctx.font=p.damage?(p.critical?'900 34px system-ui':'900 27px system-ui'):(p.big?'bold 21px Georgia':'bold 15px Georgia')"
     )
+    game = re.sub(r"(?<![\w.])S\.stage([<>]=?)([2-7])\b", r"unlockStage()\1\2", game)
+    game = game.replace(
+        "let anticipation=result[3]===result[4]",
+        "let anticipation=paylines.some(line=>{const visible=line.filter(i=>i%3<2);return visible.length===2&&result[visible[0]]===result[visible[1]]})",
+    )
+    game = game.replace("triple=result[3]===result[4]&&result[4]===result[5]", "triple=checkLines(result).length>0")
+    game = game.replace("JACKPOT! 가운데 세 칸 일치!", "당첨 줄 완성!")
+    game = game.replace("가운데 줄에서 결과를 선택하세요.", "일치한 줄을 확인하는 중…")
+    game = game.replace("n=>EV10[n]?n:defaults[0]||'검격'", "n=>EV10[n]||n===POOP||n===GOLD?n:defaults[0]||'검격'")
     descent = (ROOT / "web/descent.js").read_text(encoding="utf-8")
     css = (ROOT / "web/descent.css").read_text(encoding="utf-8")
     descent = descent.replace("/* DESCENT_CSS */ ''", json.dumps(css), 1)
     helpers, overrides = descent.split("// Gameplay rules\n", 1)
-    game = helpers + game
-    game = game.replace("})();\n// ===== end v0.8 patch =====", overrides + "\n})();\n// ===== end v0.8 patch =====")
+    expedition = (ROOT / "web/expedition.js").read_text(encoding="utf-8")
+    map_css = (ROOT / "web/expedition.css").read_text(encoding="utf-8")
+    expedition = expedition.replace("/* EXPEDITION_CSS */ ''", json.dumps(map_css), 1)
+    map_helpers, map_overrides = expedition.split("// Expedition controls\n", 1)
+    game = helpers + map_helpers + game
+    game = game.replace(
+        "})();\n// ===== end v0.8 patch =====",
+        overrides + "\n" + map_overrides + "\n})();\n// ===== end v0.8 patch =====",
+    )
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")
     account = account.replace("/* CLOUD_CONFIG */ null", json.dumps(config), 1)
@@ -105,7 +121,7 @@ def build(config):
         "base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     head = head.replace("<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}">', 1)
-    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13.1</title>", 1)
+    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13.2</title>", 1)
     head = head.replace(
         "</head>", "<style>" + (ROOT / "web/account.css").read_text(encoding="utf-8") + "</style></head>", 1
     )

@@ -1,0 +1,84 @@
+#roomMap { margin:6px 0 9px; }
+#roomMap h2 { margin:0 0 5px; color:#ffddb1; font-size:14px; }
+.room-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.room-option {
+  min-height:53px; padding:7px 9px; text-align:left; border:1px solid #a88658;
+  border-radius:8px; background:linear-gradient(145deg,#41352a,#231f1a); color:#f9e0b9;
+}
+.room-option b,.room-option small { display:block; }
+.room-option small { font-size:12px; color:#d7bd9a; }
+.room-option[data-room=elite] { border-color:#ce795c; background:linear-gradient(145deg,#552f27,#2d211b); }
+.room-option[data-room=event] { border-color:#987cad; background:linear-gradient(145deg,#3c304a,#26202c); }
+.room-option[data-room=shop] { border-color:#78987b; background:linear-gradient(145deg,#344837,#242b20); }
+#path .node small { display:block; }
+#dossier10,.mobileDock { display:none !important; }
+body[data-descent="descent"] main { grid-template-columns:minmax(0,1fr) minmax(210px,.35fr)!important; grid-template-rows:minmax(0,1fr)!important; }
+body[data-descent="descent"] main > .center { grid-row:1; grid-column:1; }
+body[data-descent="descent"] main > .left { grid-row:1; grid-column:2; }
+#openSlotMachine,#openRosterPanel { min-height:36px; }
+#openSlotMachine { border-color:#d0a266; color:#ffdfaa; background:#3b3025; }
+
+#slotScreen {
+  position:fixed; inset:0; z-index:45; width:100%; height:100%;
+  overflow:auto; overscroll-behavior:contain; touch-action:pan-y;
+  background:radial-gradient(ellipse at 50% 0,#472b29 0,#1c151c 48%,#110f16 100%);
+  color:#f7dfae; padding:clamp(9px,2vw,24px) 12px max(14px,env(safe-area-inset-bottom));
+}
+body.slot-open #modalback { z-index:60; }
+#slotScreen .slot-cabinet { width:min(100%,520px); margin:0 auto; }
+#slotScreen .slot-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+#slotScreen h1 { margin:0; color:#fbe1ab; font-size:clamp(22px,5vw,36px); font-weight:900; }
+#slotScreen #dismissSlot { min-height:40px; }
+#slotScreen #slotPanel {
+  position:relative!important; max-height:none!important; height:auto!important;
+  display:grid; gap:8px; overflow:visible; padding:clamp(8px,2vw,15px);
+  border:2px solid #bb8b56; border-radius:12px;
+  background:linear-gradient(150deg,#483126,#231c1d 49%,#302220);
+  box-shadow:inset 0 0 0 3px #2b201d,0 14px 36px #090811a0;
+}
+#slotScreen #slotPanel .slotnote { font-size:13px; color:#f5cfa9; }
+#slotScreen #slotPanel #reels {
+  width:min(100%,435px,54vh); margin:auto; height:auto!important; min-height:0;
+  aspect-ratio:1; display:grid; position:relative; overflow:hidden;
+  grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr));
+  padding:0!important; gap:0!important; background:#17151c;
+  border:2px solid #d4a46b; border-radius:8px;
+}
+#slotScreen #slotPanel #reels::after { content:none!important; }
+#slotScreen #reels .reel,#slotScreen #reels .rb11cell {
+  height:auto; min-height:0!important; padding:3px!important; overflow:hidden;
+  border:1px solid #69513a; border-radius:0; gap:3px; color:#f5e5bd;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+}
+#slotScreen #reels .reel { background:linear-gradient(#3e3030,#28252d); }
+#slotScreen #reels .reel.win { background:linear-gradient(#5c4631,#43342c); box-shadow:inset 0 0 11px #efb45187; }
+#slotScreen #slotPanel #reels .rb11icon {
+  color:inherit; font-size:clamp(24px,6vw,42px); line-height:1;
+}
+#slotScreen #reels .reel small,#slotScreen #reels .rb11cell small { font-size:clamp(11px,2.7vw,15px); color:inherit; }
+#slotScreen #reels .rb11column { grid-row:1 / span 3; height:100%; overflow:hidden; }
+#slotScreen #reels .rb11strip { will-change:transform; }
+#slotScreen #reels .rb11column .rb11cell { min-height:0!important; }
+#slotScreen #reels .rb11column.running { filter:saturate(.8); }
+#slotScreen #reels.rb11anticipate { border-color:#ffd580; box-shadow:0 0 16px #e7ad5f80; }
+#slotScreen #reels.rb11jack { box-shadow:0 0 24px #f5b551c9; }
+.slot-payline {
+  position:absolute; height:3px; background:#ffdd79; box-shadow:0 0 5px 2px #df814e;
+  opacity:.8; transform-origin:left center; pointer-events:none; z-index:3;
+}
+#slotScreen #gacharesult { min-height:20px!important; color:#ffe0a1; font-size:14px; }
+#slotScreen #spin,#slotScreen #skilldraw,#slotScreen select { min-height:44px; }
+#slotScreen #spin { color:#2d2116; background:#edbb74; font-size:16px; }
+#slotScreen .slotlegend { font-size:12px; color:#dfc3a2; }
+#slotAwards { display:grid; gap:5px; color:#ffdda8; }
+#slotAwards p { margin:0; }
+.slot-penalty-actions { display:flex; flex-wrap:wrap; gap:5px; }
+@media(max-width:850px),(max-height:600px) and (pointer:coarse) {
+  body[data-descent="descent"] main { grid-template-columns:minmax(0,1fr)!important; grid-template-rows:minmax(0,1fr) auto!important; }
+  body[data-descent="descent"] main > .left { grid-row:2; grid-column:1; }
+  body { padding-bottom:env(safe-area-inset-bottom)!important; }
+  #slotScreen #slotPanel #reels { width:min(100%,435px,48vh); }
+}
+@media(max-height:560px) and (orientation:landscape) {
+  #slotScreen #slotPanel #reels { width:min(100%,300px,64vh); }
+}

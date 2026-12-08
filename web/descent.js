@@ -1,11 +1,11 @@
-const LAST_FLOOR = 100;
+const LAST_FLOOR = 120;
 const regions = [
   ['초록빛 길목', 0, 0, null],
-  ['이끼 낀 지하 통로', 6, 0, '#345b4670'],
-  ['무너진 지하 감옥', 21, 1, '#24254440'],
-  ['잿불 동굴', 41, 2, '#5c260d66'],
-  ['칠흑의 심연', 71, 1, '#130b2b9c'],
-  ['심연의 왕좌', 91, 2, '#270619a0']
+  ['이끼 낀 지하 통로', 2, 0, '#345b4670'],
+  ['무너진 지하 감옥', 5, 1, '#24254440'],
+  ['잿불 동굴', 9, 2, '#5c260d66'],
+  ['칠흑의 심연', 13, 1, '#130b2b9c'],
+  ['심연의 왕좌', 17, 2, '#270619a0']
 ];
 function floorLabel(stage) {
   return stage === 1 ? '1층' : '−' + (stage - 1) + '층';
@@ -14,19 +14,19 @@ function regionFor(stage) {
   return [...regions].reverse().find(entry => stage >= entry[1]);
 }
 function isGatekeeper(stage) {
-  return stage % 10 === 0;
+  return !S?.expedition && stage % 10 === 0;
 }
 function descentWon() {
-  return S.completed === LAST_FLOOR || S.over && !S.descentVersion && S.completed === 15;
+  return S.clearedExpedition || S.completed === 100 || S.over && !S.descentVersion && S.completed === 15;
 }
 // Gameplay rules
 const tutorials = {
-  1: ['동료 소환', '첫 보상 15골드로 슬롯을 돌리고, 가운데 줄의 동료 하나를 고르세요.'],
+  1: ['동료 소환', '첫 보상 15골드로 슬롯을 열고, 같은 심볼 3개를 맞춰 동료를 모으세요.'],
   2: ['직업 소환', '미전직 동료를 고르고 직업 슬롯을 돌리세요. 첫 직업 소환은 무료예요.'],
   3: ['장비', '가방에 받은 장비를 확인하고, 맞는 동료에게 장착하세요.'],
   4: ['스킬 강화', '가방의 스킬 카드로 같은 스킬을 합성하면 스킬이 강해져요.'],
   5: ['진형 배치', '진형을 열고 동료를 옮겨 보세요. 가까운 적부터 공격할 수 있어요.'],
-  6: ['경로 선택', '일반 전투, 정예 사냥, 고서의 길에서 다음 전투를 고르세요.'],
+  6: ['시너지 살펴보기', '같은 종족이나 어울리는 직업을 함께 배치하면 파티가 강해져요.'],
   7: ['증강', '이번 원정 동안 유지되는 능력 하나를 선택하세요.']
 };
 
@@ -77,6 +77,7 @@ chooseFounder = function () {
   if (!first) return;
   S.descentVersion = 1;
   S.talents = [...(meta.talents || [])];
+  S.gacha = '같은 심볼 3개를 맞추세요.';
   S.chapterAugChosen = true;
   first.founder = true;
   first.pos = 3;
@@ -113,7 +114,7 @@ $('skilldraw').onclick = spinSkill;
 const equipBeforeDescent = equip;
 equip = function () {
   const gear = S.inv.find(entry => entry.id === selItem);
-  if (S.stage < 4 || gear?.type === '스킬' && S.stage < 5) return;
+  if (unlockStage() < 4 || gear?.type === '스킬' && unlockStage() < 5) return;
   equipBeforeDescent();
 };
 
@@ -156,7 +157,7 @@ $('fight').onclick = () => S.over && !modalType ? fresh() : startBattle();
 
 const actionsBeforeDescent = showActions;
 showActions = function (actor) {
-  if (S.stage !== 1 || !S.descentVersion) return actionsBeforeDescent(actor);
+  if (unlockStage() !== 1 || !S.descentVersion) return actionsBeforeDescent(actor);
   const target = targetList(actor)[0];
   const step = target ? null : moveChoice(actor);
   $('manualActions').hidden = false;
@@ -402,7 +403,8 @@ render = function () {
   renderBeforeDescent();
   if (!S) return;
   const stage=S.stage;
-  const intro=stage===1 && S.descentVersion && !S.over;
+  const tier=unlockStage();
+  const intro=tier===1 && S.descentVersion && !S.over;
   const region=regionFor(stage);
   document.body.dataset.descent=intro?'intro':'descent';
   $('stage').textContent=floorLabel(stage);
@@ -425,38 +427,38 @@ render = function () {
     !S.chapterAugChosen?'증강 선택':isGatekeeper(stage)?'수문장 도전':'다음 층 전투';
   $('fight').disabled=!!combat||!!modalType||spinning||!S.over&&!party().length;
   $('slotPanel').hidden=intro;
-  $('slotMode').hidden=stage<3;
-  $('slotMode').options[1].disabled=stage<3;
-  if(stage<3)$('slotMode').value='race';
-  $('skilldraw').hidden=stage<5;
-  $('formToggle10').hidden=stage<6;
-  $('routeToggle10').hidden=stage<7;
+  $('slotMode').hidden=tier<3;
+  $('slotMode').options[1].disabled=tier<3;
+  if(tier<3)$('slotMode').value='race';
+  $('skilldraw').hidden=tier<5;
+  $('formToggle10').hidden=tier<6;
+  $('routeToggle10').hidden=tier<7;
   $('routeToggle10').disabled=isGatekeeper(stage)||!!combat||S.over;
-  $('route').hidden=stage<7;
-  $('routeTitle').hidden=stage<7;
-  $('synergyPanel').hidden=stage<6;
-  $('augPanel').hidden=stage<8||!S.aug.length;
+  $('route').hidden=tier<7;
+  $('routeTitle').hidden=tier<7;
+  $('synergyPanel').hidden=tier<6;
+  $('augPanel').hidden=tier<8||!S.aug.length;
   $('speed').hidden=intro;
   $('pause').hidden=intro;
   $('mode').hidden=intro;
   earlyAccount.hidden=!intro||!!combat;
   earlyAccount.textContent=accountId?'계정 · 클라우드 저장':'계정 · 로그인';
-  $('manageParty').hidden=stage<4;
-  $('openHero10').hidden=stage<4;
-  $('openBag10').hidden=stage<4;
-  for (const panel of dossier10.querySelectorAll('.d10gear,.d10inv')) panel.hidden=stage<4;
-  for (const panel of dossier10.querySelectorAll('.d10skills')) panel.hidden=stage<5;
-  $('inventoryPanel').hidden=stage<4||$('inventoryPanel').hidden;
-  dock9.querySelector('[data-v9=bag]').hidden=stage<4;
-  dock9.querySelector('[data-v9=hero]').hidden=stage<4;
-  dock9.querySelector('[data-v9=party]').hidden=stage<6;
-  dock9.querySelector('[data-v9=log]').hidden=stage<7;
-  if(stage<4){
+  $('manageParty').hidden=tier<4;
+  $('openHero10').hidden=tier<4;
+  $('openBag10').hidden=tier<4;
+  for (const panel of dossier10.querySelectorAll('.d10gear,.d10inv')) panel.hidden=tier<4;
+  for (const panel of dossier10.querySelectorAll('.d10skills')) panel.hidden=tier<5;
+  $('inventoryPanel').hidden=tier<4||$('inventoryPanel').hidden;
+  dock9.querySelector('[data-v9=bag]').hidden=tier<4;
+  dock9.querySelector('[data-v9=hero]').hidden=tier<4;
+  dock9.querySelector('[data-v9=party]').hidden=tier<6;
+  dock9.querySelector('[data-v9=log]').hidden=tier<7;
+  if(tier<4){
     document.querySelectorAll('#party .hero,#bench .hero').forEach(hero=>{hero.onclick=null});
   }
-  if(stage<6)$('formation').classList.remove('show10');
-  $('slotPanel').querySelector('h2 small').textContent=stage<3?'동료 소환':stage<5?'동료 · 직업':'동료 · 직업 · 스킬';
-  if(stage>=4 && stage<5)$('filters').querySelector('[data-filter="스킬"]')?.setAttribute('hidden','');
+  if(tier<6)$('formation').classList.remove('show10');
+  $('slotPanel').querySelector('h2 small').textContent=tier<3?'동료 소환':tier<5?'동료 · 직업':'동료 · 직업 · 스킬';
+  if(tier>=4 && tier<5)$('filters').querySelector('[data-filter="스킬"]')?.setAttribute('hidden','');
 };
 
 $('help').onclick = () => {
