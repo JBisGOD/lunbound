@@ -1,6 +1,4 @@
 const cloudConfig = /* CLOUD_CONFIG */ null;
-const sdkUrl = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
-const sdkIntegrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
 
 async function connectAccount() {
   if (!cloudConfig) return { reason: 'Supabase 연결 설정이 필요합니다. 기기 저장은 사용할 수 있습니다.' };
@@ -8,16 +6,6 @@ async function connectAccount() {
     return { reason: '계정 기능은 웹 주소에서 열었을 때 사용할 수 있습니다.' };
   }
   try {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      const timer = setTimeout(() => { script.remove(); reject(new Error('SDK timeout')); }, 5000);
-      script.onload = () => { clearTimeout(timer); resolve(); };
-      script.onerror = () => { clearTimeout(timer); reject(new Error('SDK unavailable')); };
-      script.src = sdkUrl;
-      script.integrity = sdkIntegrity;
-      script.crossOrigin = 'anonymous';
-      document.head.append(script);
-    });
     const client = supabase.createClient(cloudConfig.url, cloudConfig.key, {
       auth: {storageKey: 'runebound_v12_auth:' + new URL(cloudConfig.url).host}
     });

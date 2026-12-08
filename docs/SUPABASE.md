@@ -18,7 +18,7 @@ python3 scripts/build_v12.py --output dist/RUNEBOUND_v12.html
 python3 -m http.server 8080 --directory dist
 ```
 
-브라우저에서 `http://localhost:8080/RUNEBOUND_v12.html`을 엽니다. 두 환경변수를 모두 비우면 게스트 플레이용 HTML을 만들 수 있습니다. 계정 연결에는 웹 주소가 필요합니다. 게임은 연결이 구성된 경우 무결성 검증을 사용하는 고정 버전의 Supabase SDK를 불러옵니다.
+브라우저에서 `http://localhost:8080/RUNEBOUND_v12.html`을 엽니다. 두 환경변수를 모두 비우면 게스트 플레이용 HTML을 만들 수 있습니다. 계정 연결에는 웹 주소가 필요합니다. 연결용 HTML을 빌드할 때 고정 버전의 Supabase SDK를 한 번 내려받아 무결성을 검증하고 파일에 포함합니다.
 
 ## 저장과 기기 이동
 

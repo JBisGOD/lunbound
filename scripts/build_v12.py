@@ -8,8 +8,11 @@ import os
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
 
 def cloud_config():
@@ -43,6 +46,22 @@ def cloud_config():
     return {"url": url.rstrip("/"), "key": key}
 
 
+def load_sdk():
+    with urlopen(SDK_URL, timeout=20) as response:
+        bundle = response.read(512 * 1024)
+    checksum = base64.b64encode(hashlib.sha384(bundle).digest()).decode("ascii")
+    if checksum != SDK_SHA384:
+        raise ValueError("The Supabase SDK did not match its pinned checksum.")
+    source = bundle.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    if re.search(r"</script", source, re.IGNORECASE):
+        raise ValueError("The Supabase SDK cannot be embedded as an inline script.")
+    return source
+
+
+def script_hash(script):
+    return base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
+
+
 def build(config):
     original = (ROOT / "reference/RUNEBOUND_v11.html").read_text(encoding="utf-8")
     head, script_and_end = original.split("<script>", 1)
@@ -57,11 +76,11 @@ def build(config):
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")
     account = account.replace("/* CLOUD_CONFIG */ null", json.dumps(config), 1)
     content = "(async () => {\n'use strict';\n" + account + "\n" + game + "\n})();"
-    digest = base64.b64encode(hashlib.sha256(content.encode("utf-8")).digest()).decode("ascii")
+    scripts = [load_sdk(), content] if config else [content]
+    trusted = " ".join(f"'sha256-{script_hash(script)}'" for script in scripts)
     connect = config["url"] if config else "'none'"
-    sdk = " https://cdn.jsdelivr.net" if config else ""
     csp = (
-        f"default-src 'none'; script-src 'sha256-{digest}'{sdk}; "
+        f"default-src 'none'; script-src {trusted}; "
         f"connect-src {connect}; img-src data: blob:; style-src 'unsafe-inline'; "
         "base-uri 'none'; object-src 'none'; form-action 'none'"
     )
@@ -74,7 +93,7 @@ def build(config):
         '<button id="sound">', '<button id="accountMenu" type="button">계정</button><button id="sound">', 1
     )
     dialog = (ROOT / "web/account.html").read_text(encoding="utf-8")
-    return head + dialog + "<script>" + content + "</script>" + end
+    return head + dialog + "".join(f"<script>{script}</script>" for script in scripts) + end
 
 
 def main():
@@ -82,12 +101,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        config = cloud_config()
-    except ValueError as error:
+        html = build(cloud_config())
+    except (ValueError, OSError) as error:
         parser.error(str(error))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="\n") as output:
-        output.write(build(config))
+        output.write(html)
 
 
 if __name__ == "__main__":
