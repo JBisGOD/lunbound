@@ -11,6 +11,12 @@ function floorLabel(stage) {
   return stage === 1 ? '1층' : '−' + (stage - 1) + '층';
 }
 function regionFor(stage) {
+  const step=S?.expedition?.floors&&expeditionRound(S,stage);
+  if(step){
+    if(step.floor===1)return regions[step.area<3?0:1];
+    if(step.floor===2)return regions[2];
+    return regions[step.area<4?3:step.area<7?4:5];
+  }
   return [...regions].reverse().find(entry => stage >= entry[1]);
 }
 function isGatekeeper(stage) {
@@ -21,7 +27,7 @@ function descentWon() {
 }
 // Gameplay rules
 const tutorials = {
-  1: ['동료 소환', '첫 보상 15골드로 슬롯을 열고, 같은 심볼 3개를 맞춰 동료를 모으세요.'],
+  1: ['동료 소환', '전투 보상으로 받은 소환권을 써서 슬롯을 돌리세요. 같은 심볼 3개가 맞으면 1성 동료를 얻어요.'],
   2: ['직업 소환', '미전직 동료를 고르고 직업 슬롯을 돌리세요. 첫 직업 소환은 무료예요.'],
   3: ['장비', '원정대의 장비 탭에서 부위를 고르고 받은 장비를 장착하세요.'],
   4: ['스킬 강화', '원정대의 스킬 탭에서 같은 스킬 카드로 강화할 수 있어요.'],

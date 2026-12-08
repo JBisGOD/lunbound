@@ -4,7 +4,7 @@
 
 1. Supabase 프로젝트의 **SQL Editor**에서 [클라우드 저장 마이그레이션](../supabase/migrations/202612080001_cloud_saves.sql)을 한 번 실행합니다. Supabase CLI로 마이그레이션을 관리하는 환경에서는 같은 파일을 적용합니다.
 2. **Authentication → Sign In / Providers**에서 이메일 가입을 활성화합니다. 이 게임은 이메일 확인을 사용하는 흐름을 지원합니다.
-3. **Authentication → URL Configuration**에서 게임의 주소를 **Site URL**과 **Redirect URLs**에 설정합니다. 로컬 확인 시에는 아래 예시의 `http://localhost:8080/RUNEBOUND_v13.3.html`을 허용합니다. 테스트 이메일 발송 범위는 프로젝트의 SMTP 설정에 따릅니다.
+3. **Authentication → URL Configuration**에서 게임의 주소를 **Site URL**과 **Redirect URLs**에 설정합니다. 로컬 확인 시에는 아래 예시의 `http://localhost:8080/RUNEBOUND_v13.4.html`을 허용합니다. 테스트 이메일 발송 범위는 프로젝트의 SMTP 설정에 따릅니다.
 4. 프로젝트의 **Project URL**과 **Publishable key**를 준비합니다. 공개 클라이언트 키는 빌드한 HTML에 포함됩니다. 기존 프로젝트의 `anon` 키도 사용할 수 있습니다.
 
 ## 빌드와 로컬 실행
@@ -14,11 +14,11 @@
 ```sh
 export SUPABASE_URL='https://YOUR_PROJECT.supabase.co'
 export SUPABASE_PUBLISHABLE_KEY='sb_publishable_YOUR_KEY'
-python3 scripts/build_v12.py --output dist/RUNEBOUND_v13.3.html
+python3 scripts/build_v12.py --output dist/RUNEBOUND_v13.4.html
 python3 -m http.server 8080 --directory dist
 ```
 
-브라우저에서 `http://localhost:8080/RUNEBOUND_v13.3.html`을 엽니다. 두 환경변수를 모두 비우면 게스트 플레이용 HTML을 만들 수 있습니다. 계정 연결에는 웹 주소가 필요합니다. 연결용 HTML을 빌드할 때 고정 버전의 Supabase SDK를 한 번 내려받아 무결성을 검증하고 파일에 포함합니다.
+브라우저에서 `http://localhost:8080/RUNEBOUND_v13.4.html`을 엽니다. 두 환경변수를 모두 비우면 게스트 플레이용 HTML을 만들 수 있습니다. 계정 연결에는 웹 주소가 필요합니다. 연결용 HTML을 빌드할 때 고정 버전의 Supabase SDK를 한 번 내려받아 무결성을 검증하고 파일에 포함합니다.
 
 ## 친구 플레이테스트
 

@@ -69,8 +69,8 @@ def build(config):
 
     # Route only the game's existing storage calls through the per-account adapter.
     game = game.replace("localStorage.", "gameStorage.")
-    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13.3")
-    game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.13")
+    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13.4")
+    game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.13.4")
     game = game.replace("[['sound','소리'],", "[['accountMenu','계정 · 클라우드 저장'],['sound','소리'],")
     game = game.replace("gold:30+(meta.gold||0)*3", "gold:0")
     game = game.replace("d.S.stage>15", "d.S.stage>LAST_FLOOR")
@@ -95,8 +95,23 @@ def build(config):
     game = game.replace("JACKPOT! 가운데 세 칸 일치!", "당첨 줄 완성!")
     game = game.replace("가운데 줄에서 결과를 선택하세요.", "일치한 줄을 확인하는 중…")
     game = game.replace("전투 보상 골드 +4", "전투 보상 골드 +2")
-    game = game.replace("전투마다 스킬 카드 1장 추가", "전리품이 없는 전투에서 22% 확률로 카드 획득")
+    game = game.replace("전투마다 스킬 카드 1장 추가", "전리품이 없는 전투에서 14% 확률로 카드 획득")
     game = game.replace("n=>EV10[n]?n:defaults[0]||'검격'", "n=>EV10[n]||n===POOP||n===GOLD?n:defaults[0]||'검격'")
+    game = game.replace(
+        "(_,i)=>{let st=enemyStats9(n,route,i),pos=home9(enemySlots[i],true);return {...st,id:10000+i,max:st.hp,pos,...battleXY(pos),flash:0}}",
+        "(_,i)=>spawnExpeditionEnemy(n,route,i)",
+    )
+    game = game.replace(
+        "(_,i)=>({...enemyStats9(S.stage,S.route,i),pos:home9(enemySlots[i],true),...battleXY(home9(enemySlots[i],true)),hp:1,max:1})",
+        "(_,i)=>spawnExpeditionEnemy(S.stage,S.route,i)",
+    )
+    game = game.replace("live9().filter(x=>x!==a).map(x=>x.pos)", "live9().filter(x=>x!==a).flatMap(unitCells)")
+    game = game.replace("live9().some(x=>x.pos===i)", "live9().some(x=>unitCells(x).includes(i))")
+    game = game.replace("background(ch);let a=b?.waiting?.a", "background(ch);drawBossFootprints(ctx,b);let a=b?.waiting?.a")
+    game = game.replace("if(e.slime){ctx.save();", "if(e.bossKind){drawExpeditionBoss(ctx,x,y,e,motion,p)}else if(e.slime){ctx.save();")
+    game = game.replace("e.boss?'보스':'적 '", "e.boss?(e.bossName||'보스'):'적 '")
+    game = game.replace("a.boss?'BOSS':'몬스터'", "a.boss?(a.bossName||'보스'):'몬스터'")
+    game = game.replace("Object.assign(a,battleXY(a.pos));return b", "Object.assign(a,actorBoardPoint(a));return b")
     descent = (ROOT / "web/descent.js").read_text(encoding="utf-8")
     css = (ROOT / "web/descent.css").read_text(encoding="utf-8")
     descent = descent.replace("/* DESCENT_CSS */ ''", json.dumps(css), 1)
@@ -106,10 +121,11 @@ def build(config):
     expedition = expedition.replace("/* EXPEDITION_CSS */ ''", json.dumps(map_css), 1)
     map_helpers, map_overrides = expedition.split("// Expedition controls\n", 1)
     loadout = (ROOT / "web/loadout.js").read_text(encoding="utf-8")
+    bosses = (ROOT / "web/bosses.js").read_text(encoding="utf-8")
     game = helpers + map_helpers + game
     game = game.replace(
         "})();\n// ===== end v0.8 patch =====",
-        overrides + "\n" + map_overrides + "\n" + loadout + "\n})();\n// ===== end v0.8 patch =====",
+        "\n".join([overrides, map_overrides, loadout, bosses, "})();\n// ===== end v0.8 patch ====="]),
     )
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")
@@ -124,15 +140,15 @@ def build(config):
         "base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     head = head.replace("<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}">', 1)
-    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13.3</title>", 1)
+    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13.4</title>", 1)
     head = head.replace(
         "</head>", "<style>" + (ROOT / "web/account.css").read_text(encoding="utf-8") + "</style></head>", 1
     )
     head = head.replace(
         '<button id="sound">', '<button id="accountMenu" type="button">계정</button><button id="sound">', 1
     )
-    head = head.replace('>CHAPTER <b id="chapter">', '>구역 <b id="chapter">')
-    head = head.replace('>STAGE <b id="stage">', '>층 <b id="stage">')
+    head = head.replace('>CHAPTER <b id="chapter">', '>층 <b id="chapter">')
+    head = head.replace('>STAGE <b id="stage">', '>구역 <b id="stage">')
     dialog = (ROOT / "web/account.html").read_text(encoding="utf-8")
     return head + dialog + "".join(f"<script>{script}</script>" for script in scripts) + end
 

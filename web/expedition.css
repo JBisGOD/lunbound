@@ -119,3 +119,10 @@ body.loadout-open #modalback { z-index:60; }
 .loadout-row small.loadout-limit { color:#e2a88d; }
 .loadout-rank { color:#ffcb70; }
 .loadout-roster-buttons { display:flex; gap:6px; flex-wrap:wrap; }
+
+.room-option.boss-option { width:100%; border-color:#e18f70; background:linear-gradient(145deg,#652f34,#311f2b); }
+.room-option.boss-option b { font-size:15px; }
+#path .node { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#ascensionMenu { min-height:36px; color:#efd0a4; }
+.ascent-rules { padding-inline-start:22px; line-height:1.6; }
+#ascentLevel { min-height:40px; }
