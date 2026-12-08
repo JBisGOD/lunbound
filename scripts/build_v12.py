@@ -79,6 +79,7 @@ def build(config):
     game = game.replace("n%5===0", "isGatekeeper(n)")
     game = game.replace("duration:move!==null?.54:guard?.42:sk?.78:.62", "duration:move!==null?.36:guard?.28:sk?.52:.42")
     game = game.replace("b.ending.age>1.1", "b.ending.age>.65")
+    game = game.replace("note('STAGE '+n+' · 전투 시작')", "note(roundLabel(n)+' 전투 시작')")
     game = game.replace("let ev=n===2?", "let ev=n===12?").replace(":n===7?['수상한 보물상인'", ":n===37?['수상한 보물상인'")
     game = game.replace("Math.min(2,Math.floor((S.stage-1)/5))", "regionFor(S.stage)[2]")
     game = game.replace("// Detailed original dungeon backgrounds", "const surfaceBackground=background;\n// Detailed original dungeon backgrounds")

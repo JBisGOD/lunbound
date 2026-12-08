@@ -321,7 +321,7 @@ augment = function (restored) {
     return;
   }
   chooseAugmentBeforeDescent(restored);
-  $('modal').querySelector('h1').textContent = floorLabel(S.stage)+' · 증강 선택';
+  $('modal').querySelector('h1').textContent = roundLabel()+' · 증강 선택';
 };
 
 function rewardTitle(stage) {
