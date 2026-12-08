@@ -1,0 +1,27 @@
+#accountDialog {
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(85vh, 540px);
+  padding: 16px;
+  border: 1px solid #96744a;
+  border-radius: 10px;
+  background: #242720;
+  color: #ffe9c0;
+  overflow: auto;
+  z-index: 1;
+}
+#accountDialog::backdrop { background: #120e0bcc; }
+#accountDialog h2 { margin: 0 0 8px; color: #ffe9c0; }
+#accountDialog p { margin: 6px 0; }
+#accountDialog .muted { color: #d1c19f; }
+#accountDialog form, #cloudActions { margin-top: 12px; }
+#accountForm label { display: block; margin: 8px 0; }
+#accountForm input {
+  display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 8px;
+  border: 1px solid #98764e; border-radius: 5px; background: #161b16; color: #fff4dc; font-size: 16px;
+}
+#accountDialog button { min-height: 44px; }
+#accountDialog .row { gap: 6px; flex-wrap: wrap; }
+#accountStatus[data-error="true"] { color: #ffb7a6; }
+@media (max-width: 850px), (max-height: 600px) and (pointer: coarse) {
+  header #accountMenu { display: none; }
+}
