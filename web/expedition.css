@@ -82,3 +82,40 @@ body.slot-open #modalback { z-index:60; }
 @media(max-height:560px) and (orientation:landscape) {
   #slotScreen #slotPanel #reels { width:min(100%,300px,64vh); }
 }
+
+#expeditionActions { display:flex; align-items:center; gap:8px; margin:5px 0 7px; flex:none; }
+.slot-entry { display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px; }
+#expeditionActions #openSlotMachine {
+  min-height:40px; padding:6px 12px; border:1px solid #d5a46c; border-radius:8px;
+  color:#241a11; background:#efbd77; font-weight:800;
+}
+#expeditionActions #openSlotMachine:disabled { background:#3d342d; color:#dec7a5; opacity:.9; }
+#slotEntryHint { color:#dcc5a2; font-size:12px; }
+#slotBalance { margin-left:auto; color:#ffdda1; font-weight:800; white-space:nowrap; }
+#spinHelp { color:#dcc5a2; font-size:12px; }
+
+#loadoutScreen {
+  position:fixed; inset:0; z-index:46; overflow:auto; overscroll-behavior:contain;
+  padding:14px 10px max(14px,env(safe-area-inset-bottom)); background:#1b181c;
+  color:#f2e1c4;
+}
+body.loadout-open #modalback { z-index:60; }
+.loadout-card { width:min(100%,620px); margin:0 auto; padding:12px; border:1px solid #806344; border-radius:12px; background:#27232a; }
+.loadout-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.loadout-top h1 { margin:0; font-size:24px; color:#ffdea9; }
+.loadout-heroes { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; }
+.loadout-heroes button { flex:0 0 auto; }
+.loadout-heroes small,.loadout-gear-slots small { display:block; }
+.loadout-tabs,.loadout-gear-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-block:8px; }
+#loadoutScreen button { min-height:42px; }
+#loadoutScreen button[aria-pressed=true] { border-color:#f0c37c; background:#493729; color:#ffe4ad; }
+.loadout-section { padding:9px 0 3px; }
+.loadout-section h2 { margin:0 0 5px; color:#ffdda5; font-size:15px; }
+.loadout-section p,.loadout-hint { margin:6px 0; color:#d1bfa7; font-size:13px; }
+.loadout-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 8px; margin-bottom:5px; border:1px solid #51443c; border-radius:7px; background:#211e24; }
+.loadout-row small { display:block; color:#d9c6a9; font-size:12px; }
+.loadout-row b small { display:inline; }
+.loadout-row button,.loadout-rank { flex:none; }
+.loadout-row small.loadout-limit { color:#e2a88d; }
+.loadout-rank { color:#ffcb70; }
+.loadout-roster-buttons { display:flex; gap:6px; flex-wrap:wrap; }
