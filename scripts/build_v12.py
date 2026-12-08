@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the standalone v0.12 game from the unchanged v0.11 source."""
+"""Assemble the current standalone game from the unchanged v0.11 source."""
 import argparse
 import base64
 import hashlib
@@ -69,9 +69,29 @@ def build(config):
 
     # Route only the game's existing storage calls through the per-account adapter.
     game = game.replace("localStorage.", "gameStorage.")
-    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13")
+    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13.1")
     game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.13")
     game = game.replace("[['sound','소리'],", "[['accountMenu','계정 · 클라우드 저장'],['sound','소리'],")
+    game = game.replace("gold:30+(meta.gold||0)*3", "gold:0")
+    game = game.replace("d.S.stage>15", "d.S.stage>LAST_FLOOR")
+    game = game.replace("S.completed===15?", "descentWon()?")
+    game = game.replace("S.stage%5===0", "isGatekeeper(S.stage)")
+    game = game.replace("n%5===0", "isGatekeeper(n)")
+    game = game.replace("duration:move!==null?.54:guard?.42:sk?.78:.62", "duration:move!==null?.36:guard?.28:sk?.52:.42")
+    game = game.replace("b.ending.age>1.1", "b.ending.age>.65")
+    game = game.replace("let ev=n===2?", "let ev=n===12?").replace(":n===7?['수상한 보물상인'", ":n===37?['수상한 보물상인'")
+    game = game.replace("Math.min(2,Math.floor((S.stage-1)/5))", "regionFor(S.stage)[2]")
+    game = game.replace("// Detailed original dungeon backgrounds", "const surfaceBackground=background;\n// Detailed original dungeon backgrounds")
+    game = game.replace(
+        "ctx.font=p.big?'bold 21px Georgia':'bold 15px Georgia'",
+        "ctx.font=p.damage?(p.critical?'900 34px system-ui':'900 27px system-ui'):(p.big?'bold 21px Georgia':'bold 15px Georgia')"
+    )
+    descent = (ROOT / "web/descent.js").read_text(encoding="utf-8")
+    css = (ROOT / "web/descent.css").read_text(encoding="utf-8")
+    descent = descent.replace("/* DESCENT_CSS */ ''", json.dumps(css), 1)
+    helpers, overrides = descent.split("// Gameplay rules\n", 1)
+    game = helpers + game
+    game = game.replace("})();\n// ===== end v0.8 patch =====", overrides + "\n})();\n// ===== end v0.8 patch =====")
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")
     account = account.replace("/* CLOUD_CONFIG */ null", json.dumps(config), 1)
@@ -85,13 +105,15 @@ def build(config):
         "base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     head = head.replace("<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}">', 1)
-    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13</title>", 1)
+    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13.1</title>", 1)
     head = head.replace(
         "</head>", "<style>" + (ROOT / "web/account.css").read_text(encoding="utf-8") + "</style></head>", 1
     )
     head = head.replace(
         '<button id="sound">', '<button id="accountMenu" type="button">계정</button><button id="sound">', 1
     )
+    head = head.replace('>CHAPTER <b id="chapter">', '>구역 <b id="chapter">')
+    head = head.replace('>STAGE <b id="stage">', '>층 <b id="stage">')
     dialog = (ROOT / "web/account.html").read_text(encoding="utf-8")
     return head + dialog + "".join(f"<script>{script}</script>" for script in scripts) + end
 

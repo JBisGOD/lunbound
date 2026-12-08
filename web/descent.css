@@ -1,0 +1,31 @@
+.talent-tree { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0; }
+.talent-tree section { min-width:0; display:grid; grid-template-rows:auto 1fr 1fr; gap:11px; }
+.talent-tree h3 { text-align:center; color:#a07440; margin:0; }
+.talent-node { position:relative; min-height:90px; padding:8px; display:grid; align-content:start; gap:5px; text-align:left; white-space:normal; }
+.talent-node + .talent-node::before { content:''; position:absolute; bottom:100%; left:50%; width:2px; height:11px; background:#9e835a; }
+.talent-node span { font-size:13px; }
+.talent-node small { font-size:12px; }
+.descent-loot { line-height:1.6; padding-left:21px; }
+#tutorialAttack { min-height:44px; min-width:120px; }
+#manualActions p { margin:0 0 4px; }
+#earlyAccount { min-height:35px; white-space:nowrap; }
+body[data-descent="intro"] main {
+  grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) !important;
+  width:min(100%,960px); max-width:none;
+}
+body[data-descent="intro"] main > .center { grid-row:1; grid-column:1; }
+body[data-descent="intro"] main > .left,
+body[data-descent="intro"] #dossier10,
+body[data-descent="intro"] #path,
+body[data-descent="intro"] .d10tools,
+body[data-descent="intro"] .mobileDock { display:none !important; }
+body[data-descent="intro"] .center .controls #fight { min-height:44px; }
+body[data-descent="intro"] #manualActions { padding:4px 8px; }
+@media (max-width:540px) {
+  .talent-tree { grid-template-columns:1fr; gap:12px; }
+  .talent-tree section { grid-template-columns:1fr 1fr; grid-template-rows:auto minmax(88px,auto); gap:7px; }
+  .talent-tree h3 { grid-column:1 / -1; text-align:left; }
+  .talent-node + .talent-node::before { bottom:auto; left:auto; right:100%; top:50%; height:2px; width:7px; }
+  body[data-descent="intro"] main { padding:4px 6px; }
+  body[data-descent="intro"] #mobileMenu { display:inline-flex; }
+}
