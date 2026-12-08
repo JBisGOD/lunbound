@@ -1,10 +1,10 @@
-# v0.12 Supabase 연결
+# 룬바운드 Supabase 연결
 
 ## 프로젝트 설정
 
 1. Supabase 프로젝트의 **SQL Editor**에서 [클라우드 저장 마이그레이션](../supabase/migrations/202612080001_cloud_saves.sql)을 한 번 실행합니다. Supabase CLI로 마이그레이션을 관리하는 환경에서는 같은 파일을 적용합니다.
 2. **Authentication → Sign In / Providers**에서 이메일 가입을 활성화합니다. 이 게임은 이메일 확인을 사용하는 흐름을 지원합니다.
-3. **Authentication → URL Configuration**에서 게임의 주소를 **Site URL**과 **Redirect URLs**에 설정합니다. 로컬 확인 시에는 아래 예시의 `http://localhost:8080/RUNEBOUND_v12.html`을 허용합니다. 테스트 이메일 발송 범위는 프로젝트의 SMTP 설정에 따릅니다.
+3. **Authentication → URL Configuration**에서 게임의 주소를 **Site URL**과 **Redirect URLs**에 설정합니다. 로컬 확인 시에는 아래 예시의 `http://localhost:8080/RUNEBOUND_v13.html`을 허용합니다. 테스트 이메일 발송 범위는 프로젝트의 SMTP 설정에 따릅니다.
 4. 프로젝트의 **Project URL**과 **Publishable key**를 준비합니다. 공개 클라이언트 키는 빌드한 HTML에 포함됩니다. 기존 프로젝트의 `anon` 키도 사용할 수 있습니다.
 
 ## 빌드와 로컬 실행
@@ -14,17 +14,21 @@
 ```sh
 export SUPABASE_URL='https://YOUR_PROJECT.supabase.co'
 export SUPABASE_PUBLISHABLE_KEY='sb_publishable_YOUR_KEY'
-python3 scripts/build_v12.py --output dist/RUNEBOUND_v12.html
+python3 scripts/build_v12.py --output dist/RUNEBOUND_v13.html
 python3 -m http.server 8080 --directory dist
 ```
 
-브라우저에서 `http://localhost:8080/RUNEBOUND_v12.html`을 엽니다. 두 환경변수를 모두 비우면 게스트 플레이용 HTML을 만들 수 있습니다. 계정 연결에는 웹 주소가 필요합니다. 연결용 HTML을 빌드할 때 고정 버전의 Supabase SDK를 한 번 내려받아 무결성을 검증하고 파일에 포함합니다.
+브라우저에서 `http://localhost:8080/RUNEBOUND_v13.html`을 엽니다. 두 환경변수를 모두 비우면 게스트 플레이용 HTML을 만들 수 있습니다. 계정 연결에는 웹 주소가 필요합니다. 연결용 HTML을 빌드할 때 고정 버전의 Supabase SDK를 한 번 내려받아 무결성을 검증하고 파일에 포함합니다.
+
+## 친구 플레이테스트
+
+배포용 빌드에 `RUNEBOUND_PLAYTEST=1`을 추가하면 아이디·비밀번호 방식이 활성화됩니다. [가입용 Edge Function](../supabase/functions/lunbound-playtest-signup/index.ts)에 배포할 사이트의 origin과 초대 코드의 SHA-256 해시를 설정해 같은 Supabase 프로젝트에 배포합니다. 함수는 초대 코드를 확인한 후 테스트 계정만 만듭니다. 공유할 때는 사이트 주소에 `#join=<초대 코드>`를 붙입니다. 가입한 친구는 기본 주소에서도 로그인할 수 있습니다.
 
 ## 저장과 기기 이동
 
 - 모바일은 **메뉴 → 계정 · 클라우드 저장**에서 열 수 있습니다. 첫 동료 선택 화면에도 계정 버튼이 있습니다.
 - 같은 브라우저에서 게스트로 플레이한 기록은 로그인 뒤 **이 기기의 게스트 기록 복사**로 계정에 옮길 수 있습니다. 다른 주소에서 실행한 v0.11이나 내려받은 v0.11의 기록은 **저장 관리**에서 JSON을 내보내고 v0.12에서 가져옵니다.
-- 기기 저장은 게임이 자동으로 처리합니다. 계정의 진행을 다른 기기로 옮길 때는 **클라우드 저장**과 **클라우드 불러오기**를 사용합니다. 불러오면 현재 기기의 해당 계정 진행을 교체하며, 게스트 저장은 따로 유지됩니다.
+- 계정에 로그인하면 기기와 클라우드에 진행이 자동 저장됩니다. 새로운 기기에서 같은 계정으로 로그인하면 최근 클라우드 진행을 불러옵니다. 계정 메뉴에서도 수동 저장·불러오기를 사용할 수 있으며, 게스트 기록은 따로 유지됩니다.
 - 저장은 계정당 한 개이며 원정 진행, 영구 성장, 도감이 포함됩니다. 다른 기기가 먼저 저장하면 클라이언트가 이전 버전으로 덮어쓰는 작업을 중단합니다. **저장 확인**으로 상태를 다시 확인할 수 있습니다.
 
 ## 테스트

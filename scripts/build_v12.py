@@ -43,7 +43,7 @@ def cloud_config():
         if not anon:
             raise ValueError("Use a Supabase publishable or legacy anon key.")
 
-    return {"url": url.rstrip("/"), "key": key}
+    return {"url": url.rstrip("/"), "key": key, "playtest": os.environ.get("RUNEBOUND_PLAYTEST") == "1"}
 
 
 def load_sdk():
@@ -69,10 +69,10 @@ def build(config):
 
     # Route only the game's existing storage calls through the per-account adapter.
     game = game.replace("localStorage.", "gameStorage.")
-    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.12")
-    game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.12")
+    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13")
+    game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.13")
     game = game.replace("[['sound','소리'],", "[['accountMenu','계정 · 클라우드 저장'],['sound','소리'],")
-    game = game.replace("if(!resumeRun())fresh();", "installAccountMenu();\nif(!resumeRun())fresh();")
+    game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")
     account = account.replace("/* CLOUD_CONFIG */ null", json.dumps(config), 1)
     content = "(async () => {\n'use strict';\n" + account + "\n" + game + "\n})();"
@@ -85,7 +85,7 @@ def build(config):
         "base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     head = head.replace("<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}">', 1)
-    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.12</title>", 1)
+    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13</title>", 1)
     head = head.replace(
         "</head>", "<style>" + (ROOT / "web/account.css").read_text(encoding="utf-8") + "</style></head>", 1
     )
