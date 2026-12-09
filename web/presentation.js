@@ -248,6 +248,16 @@ showActions = function (actor) {
   }
 };
 
+const combatMode = $('mode');
+const toggleCombatMode = combatMode.onclick;
+function reflectCombatMode() {
+  combatMode.setAttribute('aria-pressed',String(autoMode));
+}
+combatMode.onclick = event => {
+  toggleCombatMode.call(combatMode,event);
+  reflectCombatMode();
+};
+
 const presentationBaseRender = render;
 render = function () {
   presentationBaseRender();
@@ -268,7 +278,7 @@ render = function () {
   if (!playing) paintFloorChart(stage);
   updateBossHud();
   if (combat !== displayedBattle) buildPartyHud();
-  $('mode').setAttribute('aria-pressed',String(autoMode));
+  reflectCombatMode();
   const current = roomMap.querySelector('.room-option');
   if (current && stage) roomMap.setAttribute('aria-label',roundLabel()+' 경로 선택');
   for (const node of roomMap.querySelectorAll('.room-option')) {
