@@ -18,35 +18,28 @@ function careerRecipe(a,b) {
 }
 function hiddenCareerCard(recipe,race) {
   const [job,other,hidden]=recipe;
-  return {job,hidden,race,star:3,jobs:[job,other]};
+  return {job,hidden,race,star:1,jobs:[job,other]};
+}
+function rollCareerGrid(random=Math.random) {
+  if(random()>=.35)return rollExpeditionGrid(jobPool,random);
+  const [first,second]=careerRecipes[Math.floor(random()*careerRecipes.length)];
+  return rollExpeditionGrid(jobPool,random,first,second);
 }
 function careerMatches(reels) {
-  const matches=[];
-  for(const [index,line] of paylines.entries()){
-    const [a,b,c]=line.map(cell=>reels[cell]);
-    if(!a||a!==c)continue;
-    const race=careerLineRules[index][1];
-    if(a===b&&(a===GOLD||a===POOP)){
-      matches.push({line,symbol:a});
-    }else if(a===b&&jobPool.includes(a)){
-      matches.push({line,card:{job:a,race,star:1}});
-    }else{
-      const recipe=careerRecipe(a,b);
-      if(recipe)matches.push({line,card:hiddenCareerCard(recipe,race)});
-    }
-  }
-  return matches;
+  return checkLines(reels).map(match=>{
+    if(!jobPool.includes(match.symbol))return match;
+    const [,race]=careerLineRules[paylines.indexOf(match.line)];
+    return {line:match.line,card:{job:match.symbol,race,star:1}};
+  });
 }
 function careerPayouts(matches) {
-  const available=matches.slice();
+  const available=matches.flatMap(match=>match.card?[match.card]:[]);
   const cards=[];
   while(available.length){
-    const match=available.shift();
-    if(!match.card)continue;
-    const first=match.card;
-    const pair=first.hidden?-1:available.findIndex(hit=>hit.card&&!hit.card.hidden&&careerRecipe(first.job,hit.card.job));
+    const first=available.shift();
+    const pair=available.findIndex(card=>careerRecipe(first.job,card.job));
     if(pair===-1){cards.push(first);continue}
-    const second=available.splice(pair,1)[0].card;
+    const [second]=available.splice(pair,1);
     cards.push(hiddenCareerCard(careerRecipe(first.job,second.job),first.race||second.race));
   }
   return cards;
@@ -83,7 +76,9 @@ function hasCareerSlot() {
 function careerPlaybook() {
   return '<details class="career-playbook"><summary>배열 규칙 보기</summary>'+
     '<p>같은 직업 3개가 맞으면 카드 1장을 얻습니다. 가운데 가로줄은 현재 종족을 유지합니다.</p>'+
-    '<p>두 직업이 조합되면 히든 카드가 됩니다. 예를 들어 전사–마법사–전사 한 줄이나, 같은 회전에서 전사·마법사 당첨 줄이 각각 나오면 힘법사입니다.</p>'+
+    '<p>한 번의 회전에서 전사 3개 줄과 마법사 3개 줄이 함께 맞으면 1성 힘법사 카드를 얻습니다. 다른 히든 직업도 조합에 맞는 두 줄이 필요합니다.</p>'+
+    '<p>3×3에서 두 직업 줄은 같은 칸을 공유할 수 없으므로, 히든 조합은 가로 두 줄 또는 세로 두 줄에서 나옵니다. 대각선도 기본 카드 당첨에 포함됩니다.</p>'+
+    '<p>히든 직업은 같은 히든 카드나 조합에 쓰인 기본 직업 카드로 강화합니다.</p>'+
     '<dl>'+careerLineRules.map(([line,race])=>'<div><dt>'+line+'</dt><dd>'+(race||'종족 유지')+'</dd></div>').join('')+'</dl></details>';
 }
 const careerClassesBase=classes;
@@ -145,11 +140,14 @@ function syncExpeditionParty() {
   return joined;
 }
 function nextCareer(hero,card) {
-  const promotes=hero.job===card.job&&!hero.hidden&&!card.hidden&&!card.branch;
-  const sameCareer=hero.job===card.job&&hero.hidden===(card.hidden||null)&&
-    (promotes||hero.branch===(card.branch||null));
+  const sameHidden=Boolean(hero.hidden&&hero.hidden===card.hidden);
+  const hiddenComponent=Boolean(hero.hidden&&hero.star<3&&!card.hidden&&!card.branch&&classes(hero).has(card.job));
+  const sameBase=hero.job===card.job&&!hero.hidden&&!card.hidden&&!card.branch;
+  const promotes=sameHidden||hiddenComponent||sameBase;
+  const sameCareer=promotes||hero.job===card.job&&hero.hidden===(card.hidden||null)&&hero.branch===(card.branch||null);
   const race=card.race||hero.race;
-  const star=promotes?Math.min(3,Math.max(hero.star+1,card.star||1)):card.hidden||card.branch?3:card.star||1;
+  const cardStar=card.hidden?1:card.branch?3:card.star||1;
+  const star=promotes?Math.min(3,Math.max(hero.star+1,sameBase?cardStar:1)):cardStar;
   return {race,star,sameCareer};
 }
 function canAssignCareer(hero,card) {

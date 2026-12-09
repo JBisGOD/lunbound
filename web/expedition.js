@@ -50,14 +50,16 @@ function checkLines(result) {
   return paylines.filter(line=>result[line[0]] && line.every(cell=>result[cell]===result[line[0]]))
     .map(line=>({line,symbol:result[line[0]]}));
 }
-function rollExpeditionGrid(pool, random = Math.random, preferred) {
+function rollExpeditionGrid(pool, random = Math.random, preferred, secondary) {
   const featured=preferred||pool[Math.floor(random()*pool.length)];
-  const other=pool.filter(symbol=>symbol!==featured);
+  const other=pool.filter(symbol=>symbol!==featured&&symbol!==secondary);
+  const featuredLimit=secondary ? .389 : .429;
   return Array.from({length:9},()=>{
     const roll=random();
     if(roll<.021)return POOP;
     if(roll<.049)return GOLD;
-    if(roll<.429)return featured;
+    if(roll<featuredLimit)return featured;
+    if(secondary&&roll<.729)return secondary;
     return other[Math.floor(random()*other.length)] || featured;
   });
 }
@@ -434,11 +436,7 @@ function applyGoldLine() {
   const reward=Math.floor(Math.random()*4);
   if(reward===0){S.gold+=100;return '금괴 · 100 G'}
   if(reward===1){
-    const hidden=rnd(HIDDEN);
-    const job=jobPool.find(key=>JOBS[key].branches.includes(hidden[0]));
-    const recipe=careerRecipes.find(entry=>entry[2]===hidden[2]);
-    const card=recipe?hiddenCareerCard(recipe,null):{job,hidden:hidden[2],star:3};
-    addCareerCard(card);
+    const card=addCareerCard({job:rnd(jobPool),race:null,star:1});
     return '금괴 · '+careerRewardLabel(card);
   }
   if(reward===2){
@@ -546,8 +544,7 @@ function beginSlot(mode) {
   if(mode==='skill'&&unlockStage()<5)return;
   const cost=mode==='skill'?ascentSlotCost(12):careerSlotCost();
   if(S.gold<cost)return;
-  const pool=mode==='job'?jobPool:Object.keys(EV10);
-  const result=rollExpeditionGrid(pool,Math.random,mode==='skill'?rollCard10():undefined);
+  const result=mode==='job'?rollCareerGrid():rollExpeditionGrid(Object.keys(EV10),Math.random,rollCard10());
   if(mode==='job'&&S.jobDraws===0){
     const job=rnd(jobPool);
     result.splice(3,3,job,job,job);

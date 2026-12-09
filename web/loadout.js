@@ -127,12 +127,13 @@ function careerMarkup(hero){
   const rows=cards.map(card=>{
     const progress=nextCareer(hero,card);
     const enabled=canAssignCareer(hero,card);
+    const upgrade=progress.sameCareer&&progress.star>hero.star;
     return '<div class="loadout-row career-card'+(card.hidden?' hidden-career':'')+'">'+
       illustratedIcon(card.hidden?'crown':'rune')+'<div><b>'+careerRewardLabel(card)+'</b>'+
       '<small>'+(card.race?'종족 '+hero.race+' → '+progress.race:'현재 종족 유지')+' · 적용 후 '+progress.star+'성</small>'+
-      (card.hidden?'<small>'+HIDDEN.find(entry=>entry[2]===card.hidden)[3]+'</small>':'')+
+      (card.hidden?'<small>3성 효과 · '+HIDDEN.find(entry=>entry[2]===card.hidden)[3]+'</small>':'')+
       '</div><button type="button" data-use-career="'+card.id+'" '+(!enabled?'disabled':'')+'>'+
-      (!enabled?'변화 없음':progress.sameCareer?'적용':hero.job==='미전직'?'부여':'교체')+'</button></div>';
+      (!enabled?'변화 없음':upgrade?'강화':progress.sameCareer?'적용':hero.job==='미전직'?'부여':'교체')+'</button></div>';
   }).join('');
   return '<section class="loadout-section"><h2>보유 직업 카드 '+cards.length+'장</h2>'+
     '<p>부여 대상 · <b>'+labelHero(hero)+'</b></p>'+

@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.13.6"
+VERSION = "0.13.7"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -85,6 +85,10 @@ def build(config):
     game = game.replace("()=>rnd(raceNames)),win:[],over:false,gacha:'가운데 가로줄만 유효 · 같은 심벌 3개 = 즉시 2성'",
                         "()=>rnd(jobPool)),win:[],over:false,battleWins:0,gacha:'직업 카드를 뽑아 보세요'")
     game = game.replace("원정의 첫 동료를 선택하세요.", "인간 동료 한 명과 원정을 시작합니다.")
+    game = game.replace("branch?.[2],hid?.[4],", "branch?.[2],hiddenCareerModifiers(h,hid?.[4]),")
+    game = game.replace("[0,1,1.55,2.4,3.5][h.hidden?4:h.star]",
+                        "(h.hidden?[0,1,1.55,2.8]:[0,1,1.55,2.4])[h.star]")
+    game = game.replace("return h.hidden?3:h.star>=3?2:1", "return h.star>=3?(h.hidden?3:2):1")
     game = game.replace("['쌍둥이 영혼','소환 시 15% 확률 추가 영웅',{},'twin']",
                         "['쌍둥이 영혼','최대 체력 +10%, 치유 +10%',{hp:1.10,heal:1.10}]")
     game = game.replace("['물량이 답이다','최대 파티 인원 +1',{},'party']",
@@ -114,6 +118,8 @@ def build(config):
     )
     game = game.replace("triple=result[3]===result[4]&&result[4]===result[5]",
                         "triple=(mode==='job'?careerMatches(result):checkLines(result)).length>0")
+    game = game.replace("length:enemyCount9(n)", "length:enemyCount9(n,route)")
+    game = game.replace("length:enemyCount9(S.stage)", "length:enemyCount9(S.stage,S.route)")
     game = game.replace("JACKPOT! 가운데 세 칸 일치!", "당첨 줄 완성!")
     game = game.replace("가운데 줄에서 결과를 선택하세요.", "일치한 줄을 확인하는 중…")
     game = game.replace("전투 보상 골드 +4", "전투 보상 골드 +2")

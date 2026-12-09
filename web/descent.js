@@ -25,6 +25,16 @@ function isGatekeeper(stage) {
 function descentWon() {
   return S.clearedExpedition || S.completed === 100 || S.over && !S.descentVersion && S.completed === 15;
 }
+function hiddenCareerModifiers(hero,mods) {
+  if(!mods||hero.star>=3)return mods;
+  const growth=hero.star===2 ? .65 : .30;
+  return Object.fromEntries(Object.entries(mods).map(([key,value])=>{
+    if(['hp','dmg','speed','cd','heal'].includes(key))return [key,1+(value-1)*growth];
+    if(key==='range')return [key,JOBS[hero.job].range+(value-JOBS[hero.job].range)*growth];
+    if(['proj','pierce','chain'].includes(key))return [key,Math.floor(value*growth)];
+    return [key,value*growth];
+  }));
+}
 // Gameplay rules
 const tutorials = {
   1: ['직업 슬롯', '전투에서 얻은 이용권으로 직업 카드를 뽑고 부여할 영웅을 고르세요.'],
@@ -100,26 +110,30 @@ equip = function () {
 const statsBeforeDescent = stat;
 stat = function (hero, synergyMods) {
   const attributes = statsBeforeDescent(hero, synergyMods);
-  attributes.dmg = Math.round(attributes.dmg * 2.55);
+  const damageScale = S.battleWins===0 ? 2.55 : S.battleWins===1 ? 2.30 : 2.10;
+  attributes.dmg = Math.round(attributes.dmg * damageScale);
   return attributes;
 };
-enemyCount9 = function (stage) {
+enemyCount9 = function (stage,route) {
   if (stage <= 2) return 1;
-  if (stage < 16) return 2;
-  if (stage < 41) return 3;
-  return stage < 76 ? 4 : 5;
+  const count=stage<16?2:stage<41?3:stage<76?4:5;
+  return route===1&&expeditionRound(S,stage)?.floor>=2 ? Math.min(5,count+1) : count;
 };
 enemyStats9 = function (stage, route, index) {
   const boss = isGatekeeper(stage) && index === 0;
   const elite = route === 1 && index === 0 && !boss;
   const curve = 1 + 0.045 * (stage - 1) + 0.00013 * (stage - 1) ** 2;
   const strength = ROUTES[route][2];
+  const floor = expeditionRound(S,stage)?.floor || 1;
+  const hpScale = stage===1 ? 1 : stage===2 ? 1.14 : (elite?1.43:1.30)+(floor-1)*.10;
+  const damageScale = stage===1 ? 1 : stage===2 ? 1.07 : (elite?1.25:1.17)+(floor-1)*.07;
+  const attackCd = stage<=2 ? 1.35 : (elite?1.20:1.28)-(floor-1)*.05;
   return {
     boss, elite, slime: stage <= 5 && !boss && !elite,
-    hp: Math.round((boss ? 248 : elite ? 116 : stage === 1 ? 58 : 67) * curve * strength),
-    dmg: Math.round((boss ? 49 : elite ? 34 : stage === 1 ? 18 : 25) * curve * strength),
+    hp: Math.round((boss ? 248 : elite ? 116 : stage === 1 ? 58 : 67) * curve * strength * hpScale),
+    dmg: Math.round((boss ? 49 : elite ? 34 : stage === 1 ? 18 : 25) * curve * strength * damageScale),
     range: !boss && index > 0 && index % 3 === 2 ? 115 : 24,
-    next: .45 + index * .18, attackCd: boss ? 1.48 : 1.35
+    next: .45 + index * .18, attackCd: boss ? 1.48 : attackCd
   };
 };
 

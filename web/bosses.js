@@ -1,7 +1,7 @@
 const bossProfiles = {
-  1:{kind:'slimeKing',name:'왕슬라임',cells:[3,4,9,10],hp:220,dmg:26,range:108,attackCd:1.54},
-  2:{kind:'cerberus',name:'케르베로스',cells:[3,9,15],hp:375,dmg:42,range:108,attackCd:1.41},
-  3:{kind:'maYong',name:'마용',cells:[3,4,9,10,15,16],hp:575,dmg:63,range:162,attackCd:1.34}
+  1:{kind:'slimeKing',name:'왕슬라임',cells:[3,4,9,10],hp:460,dmg:36,range:108,attackCd:1.32},
+  2:{kind:'cerberus',name:'케르베로스',cells:[3,9,15],hp:760,dmg:62,range:108,attackCd:1.21},
+  3:{kind:'maYong',name:'마용',cells:[3,4,9,10,15,16],hp:1150,dmg:93,range:162,attackCd:1.10}
 };
 const ascentRules = [
   ['단단한 적','일반 적의 최대 체력 +8%'],
@@ -99,8 +99,8 @@ function spawnExpeditionEnemy(stage,route,index){
   return Object.assign(unit,actorBoardPoint(unit));
 }
 const countBeforeBoss=enemyCount9;
-enemyCount9=function(stage){
-  return stageBoss(stage)?1:countBeforeBoss(stage);
+enemyCount9=function(stage,route){
+  return stageBoss(stage)?1:countBeforeBoss(stage,route);
 };
 const enemyBeforeAscent=enemyStats9;
 enemyStats9=function(stage,route,index){
