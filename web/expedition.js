@@ -117,7 +117,7 @@ function showRoomMap() {
     button.onclick=()=>enterRoom('boss');
     return;
   }
-  const kinds=room.specialFirst?[room.special,'normal']:['normal',room.special];
+  const kinds=S.battleWins===0?['normal']:room.specialFirst?[room.special,'normal']:['normal',room.special];
   roomMap.innerHTML='<h2>어느 방으로 갈까요?</h2><div class="room-options">'+kinds.map(kind=>
     '<button class="room-option" data-room="'+kind+'">'+describeRoom(kind)+'</button>').join('')+'</div>';
   for(const button of roomMap.querySelectorAll('[data-room]')){
@@ -130,6 +130,7 @@ function enterRoom(kind) {
   if(!step||busy())return;
   const room=step.room;
   if(room.chosen ? room.chosen!==kind : room.boss ? kind!=='boss' : kind!=='normal'&&kind!==room.special)return;
+  if(S.battleWins===0&&!room.chosen&&!room.boss&&kind!=='normal')return;
   if(kind!=='event'&&kind!=='shop'&&!party().length){
     showNotice('출전할 동료가 필요해요','<p>원정대에서 출전할 동료를 고르세요.</p><button id="noticeOK">확인</button>');
     return;
@@ -231,7 +232,12 @@ function completeRoom(gold,loot, battleWon = false) {
     store(METAKEY,meta);
   }
   S.lastBattleReward=battleWon;
-  if(battleWon)S.summonCredits=(S.summonCredits||0)+1;
+  S.lastJoined=0;
+  if(battleWon){
+    S.battleWins++;
+    S.summonCredits=(S.summonCredits||0)+1;
+    S.lastJoined=syncExpeditionParty();
+  }
   if(S.lastUnlock===3&&!loot.some(drop=>drop.type==='장비'&&allowed(chosen()||party()[0],drop))){
     const starter={id:uid++,type:'장비',slot:'장신구',name:'여행자의 부적',desc:'최대 체력 +12%',mods:{hp:1.12}};
     const index=loot.findIndex(drop=>drop.type==='장비');
@@ -260,16 +266,17 @@ function roomReward(stage,gold,loot) {
   pending={kind:'reward',n:stage,gold,drops:loot};
   const unlock=tutorials[S.lastUnlock];
   const list=loot.length?'<ul class="descent-loot">'+loot.map(drop=>'<li><b>'+drop.name+'</b> · '+drop.desc+'</li>').join('')+'</ul>':'';
-  const slotShortcut=unlockStage()>=2&&(S.lastBattleReward||S.lastUnlock!==7&&!S.clearedExpedition);
+  const slotShortcut=hasCareerSlot()&&(S.lastBattleReward||S.lastUnlock!==7&&!S.clearedExpedition);
   const management=S.lastUnlock===3?'장비':S.lastUnlock===4?'스킬':'';
   const loadoutShortcut=management&&!S.clearedExpedition;
   const actions='<div class="rewardbuttons row">'+
     (slotShortcut?'<button id="rewardOpenSlot" class="'+(S.lastUnlock===1?'primary':'good')+'">'+
-      (S.clearedExpedition?'슬롯 체험':'소환 슬롯 열기')+'</button>':'')+
+      (S.clearedExpedition?'슬롯 체험':'직업 슬롯 열기')+'</button>':'')+
     (loadoutShortcut?'<button class="good" id="rewardOpenLoadout">'+management+' 관리 열기</button>':'')+
     '<button id="rewardNext" class="'+(S.lastUnlock===1?'good':'primary')+'">'+(S.clearedExpedition?'원정 결과':'계속')+'</button></div>';
   modal(roundLabel(stage)+' 완료','<div class="reward-illustration" aria-hidden="true">'+illustratedIcon('chest')+'</div><div class="rewardgold">+'+gold+' G</div>'+
-    (S.lastBattleReward?'<p>동료 소환권 +1 · 보유 '+S.summonCredits+'장</p>':'')+
+    (S.lastBattleReward?'<p>직업 슬롯 이용권 +1 · 보유 '+S.summonCredits+'장</p>':'')+
+    (S.lastJoined?'<div class="unlock"><b>새 인간 동료 합류</b><p>원정대 '+S.heroes.length+'명 · 직업 카드를 부여할 수 있어요.</p></div>':'')+
     (unlock?'<div class="unlock"><b>'+unlock[0]+' 해금</b><p>'+unlock[1]+'</p></div>':'')+
     list+actions,'reward');
   $('rewardNext').onclick=()=>{
@@ -280,7 +287,6 @@ function roomReward(stage,gold,loot) {
   if(slotShortcut)$('rewardOpenSlot').onclick=()=>{
     if(S.lastUnlock===7&&!S.clearedExpedition)S.augmentAfterSlot=true;
     closeModal();
-    if(S.lastBattleReward||S.lastUnlock===1)$('slotMode').value='race';
     openSlotScreen();
   };
   if(loadoutShortcut)$('rewardOpenLoadout').onclick=()=>{
@@ -325,6 +331,13 @@ finish = function(win) {
 
 const restoreExpedition = restoreData;
 restoreData = function(data) {
+  if(data?.S&&data.pending?.kind==='spin'&&data.pending.mode==='race'){
+    data.S.summonCredits=(data.S.summonCredits||0)+1;
+    data.pending=null;
+  }
+  if(data?.pending?.kind==='augment'&&Array.isArray(data.pending.choices)){
+    data.pending.choices=currentRecruitAugments(data.pending.choices);
+  }
   const ok=restoreExpedition(data);
   if(!ok)return false;
   const step=expeditionRound(S);
@@ -342,7 +355,7 @@ slotScreen.hidden=true;
 slotScreen.setAttribute('role','dialog');
 slotScreen.setAttribute('aria-modal','true');
 slotScreen.setAttribute('aria-labelledby','slotScreenTitle');
-slotScreen.innerHTML='<div class="slot-cabinet"><div class="slot-top"><h1 id="slotScreenTitle">소환 슬롯</h1>'+
+slotScreen.innerHTML='<div class="slot-cabinet"><div class="slot-top"><h1 id="slotScreenTitle">직업 슬롯</h1>'+
   '<span id="slotBalance" aria-label="보유 골드"></span><button id="dismissSlot" type="button">닫기 ×</button></div></div>';
 document.body.append(slotScreen);
 slotScreen.querySelector('.slot-cabinet').append($('slotPanel'));
@@ -350,6 +363,11 @@ const slotAwards=document.createElement('div');
 slotAwards.id='slotAwards';
 slotAwards.setAttribute('aria-live','polite');
 $('slotPanel').append(slotAwards);
+slotAwards.insertAdjacentHTML('afterend','<button id="slotCareerCards" type="button"></button>'+careerPlaybook());
+$('slotCareerCards').onclick=()=>{
+  closeSlotScreen();
+  openLoadout('careers',undefined,true);
+};
 const spinHelp=document.createElement('small');
 spinHelp.id='spinHelp';
 $('spin').setAttribute('aria-describedby',spinHelp.id);
@@ -359,7 +377,7 @@ openSlot.id='openSlotMachine';
 openSlot.type='button';
 openSlot.textContent='슬롯 열기';
 openSlot.setAttribute('aria-describedby','slotEntryHint');
-openSlot.onclick=()=>{if(!busy()&&unlockStage()>=2)openSlotScreen()};
+openSlot.onclick=()=>{if(!busy()&&hasCareerSlot())openSlotScreen()};
 const expeditionActions=document.createElement('div');
 expeditionActions.id='expeditionActions';
 const entry=document.createElement('div');
@@ -418,12 +436,10 @@ function applyGoldLine() {
   if(reward===1){
     const hidden=rnd(HIDDEN);
     const job=jobPool.find(key=>JOBS[key].branches.includes(hidden[0]));
-    const unit=hire(job);
-    unit.star=3;
-    unit.hidden=hidden[2];
-    unit.skills=[hidden[5]];
-    saveBook(unit.hidden);
-    return '금괴 · '+unit.hidden;
+    const recipe=careerRecipes.find(entry=>entry[2]===hidden[2]);
+    const card=recipe?hiddenCareerCard(recipe,null):{job,hidden:hidden[2],star:3};
+    addCareerCard(card);
+    return '금괴 · '+careerRewardLabel(card);
   }
   if(reward===2){
     const [title,slot,desc,mods]=rnd(secretGear);
@@ -436,36 +452,23 @@ function applyGoldLine() {
   return '금괴 · '+aug[0];
 }
 
-function paySlotLines(result,mode,targetId) {
+function paySlotLines(result,mode) {
   S.reels=result.slice();
   S.spinMode=mode;
-  const matches=checkLines(result);
-  const target=S.heroes.find(hero=>hero.job==='미전직'&&hero.id===targetId);
+  const matches=mode==='job'?careerMatches(result):checkLines(result);
   const reports=[];
   let penalties=0;
-  let promoted=false;
   for(const {symbol} of matches){
     if(symbol===GOLD){reports.push(applyGoldLine());continue}
     if(symbol===POOP){penalties++;continue}
-    if(mode==='skill'){
-      if(!EV10[symbol])continue;
+    if(mode==='skill'&&EV10[symbol]){
       inventoryAdd(skillItem(symbol));
       reports.push(symbol+' 카드 ×1');
-    }else if(mode==='job'){
-      if(!jobPool.includes(symbol))continue;
-      const unit=!promoted&&target?target:hire(symbol,target?.race||'인간');
-      if(unit===target){
-        promoted=true;
-        unit.job=symbol;
-        unit.skills=[JOBS[symbol].skill];
-      }
-      selected=unit.id;
-      reports.push(unit.race+' '+symbol+' '+('★'.repeat(unit.star)));
-    }else if(raceNames.includes(symbol)){
-      const unit=hire('미전직',symbol);
-      selected=unit.id;
-      reports.push(symbol+' 동료 ★');
     }
+  }
+  if(mode==='job')for(const card of careerPayouts(matches)){
+    addCareerCard(card);
+    reports.push(careerRewardLabel(card)+' ×1');
   }
   S.win=[...new Set(matches.flatMap(hit=>hit.line))];
   S.slotOutcome={lines:matches.map(hit=>hit.line),reports,penalties};
@@ -475,7 +478,7 @@ function paySlotLines(result,mode,targetId) {
   openSlotScreen();
   saveRun();
 }
-resolveSpin=function(result,targetId){paySlotLines(result,S.spinMode||$('slotMode').value,targetId)};
+resolveSpin=function(result){paySlotLines(result,'job')};
 showSkillResult=function(result){paySlotLines(result,'skill')};
 
 function handlePenalty(choice) {
@@ -485,15 +488,6 @@ function handlePenalty(choice) {
     if(S.gold<50)return;
     S.gold-=50;
     outcome.reports.push('벌칙 · 50 G 차감');
-  }else if(choice==='hero'){
-    if(S.heroes.length<=1)return;
-    const victim=S.heroes.find(hero=>hero.id===Number($('sacrificeSlot').value));
-    if(!victim)return;
-    returnGear(victim);
-    S.heroes=S.heroes.filter(hero=>hero!==victim);
-    if(!party().length)S.heroes[0].active=true;
-    if(selected===victim.id)selected=S.heroes[0].id;
-    outcome.reports.push('벌칙 · '+labelHero(victim)+' 떠남');
   }else{
     S.poopHpStacks=(S.poopHpStacks||0)+1;
     outcome.reports.push('벌칙 · 다음 전투 시작 체력 절반');
@@ -520,7 +514,7 @@ function showSlotAwards() {
   const actions=document.createElement('div');
   actions.className='slot-penalty-actions';
   for(const [kind,label,disabled] of [
-    ['gold','50 G 차감',S.gold<50],['hp','다음 전투 HP 절반',false],['hero','동료 떠나보내기',S.heroes.length<=1]
+    ['gold','50 G 차감',S.gold<50],['hp','다음 전투 HP 절반',false]
   ]){
     const button=document.createElement('button');
     button.type='button';
@@ -528,13 +522,6 @@ function showSlotAwards() {
     button.disabled=disabled;
     button.onclick=()=>handlePenalty(kind);
     actions.append(button);
-  }
-  if(S.heroes.length>1){
-    const picker=document.createElement('select');
-    picker.id='sacrificeSlot';
-    picker.setAttribute('aria-label','떠나보낼 동료');
-    picker.replaceChildren(...S.heroes.map(hero=>new Option(labelHero(hero),hero.id)));
-    actions.prepend(picker);
   }
   slotAwards.append(actions);
 }
@@ -555,25 +542,30 @@ paintFinal11=function(){
   }
 };
 function beginSlot(mode) {
-  if(busy()||S.slotOutcome?.penalties||unlockStage()<2||slotScreen.hidden)return;
-  if(mode==='job'&&unlockStage()<3||mode==='skill'&&unlockStage()<5)return;
-  const target=jobTarget();
-  const cost=mode==='skill'?ascentSlotCost(12):spinCost();
-  if(S.gold<cost||mode==='job'&&!target)return;
-  const pool=mode==='race'?raceNames:mode==='job'?jobPool:Object.keys(EV10);
+  if(busy()||S.slotOutcome?.penalties||!hasCareerSlot()||slotScreen.hidden)return;
+  if(mode==='skill'&&unlockStage()<5)return;
+  const cost=mode==='skill'?ascentSlotCost(12):careerSlotCost();
+  if(S.gold<cost)return;
+  const pool=mode==='job'?jobPool:Object.keys(EV10);
   const result=rollExpeditionGrid(pool,Math.random,mode==='skill'?rollCard10():undefined);
+  if(mode==='job'&&S.jobDraws===0){
+    const job=rnd(jobPool);
+    result.splice(3,3,job,job,job);
+  }
   audioReady();
   S.gold-=cost;
-  if(mode==='job'&&cost===0)S.freeJobUsed=true;
-  if(mode==='race'&&cost===0){
-    if(S.summonCredits>0)S.summonCredits--;
-    else S.scoutUsed=true;
+  if(mode==='job'){
+    S.jobDraws++;
+    if(cost===0){
+      if(S.summonCredits>0)S.summonCredits--;
+      else S.scoutUsed=true;
+    }
   }
   S.draws++;
   S.slotOutcome=null;
-  animateSpin11(mode,result,target?.id);
+  animateSpin11(mode,result);
 }
-spin=function(){beginSlot($('slotMode').value)};
+spin=function(){beginSlot('job')};
 spinSkill=function(){beginSlot('skill')};
 $('spin').onclick=spin;
 $('skilldraw').onclick=spinSkill;
@@ -585,6 +577,7 @@ document.head.append(expeditionStyles);
 const renderExpeditionBase=render;
 render=function(){
   ensureExpedition();
+  if(S)syncExpeditionParty();
   renderExpeditionBase();
   if(!S)return;
   const step=expeditionRound(S);
@@ -609,31 +602,32 @@ render=function(){
   if(awaitingResult)$('fight').textContent='원정 결과';
   $('fight').onclick=()=>awaitingResult?endExpedition(true):S.over?fresh():startBattle();
   $('slotPanel').hidden=false;
-  $('slotMode').hidden=tier<3;
-  $('slotMode').options[1].disabled=tier<3;
-  if(tier<3)$('slotMode').value='race';
+  $('slotMode').hidden=true;
+  $('slotMode').value='job';
   $('skilldraw').hidden=tier<5;
   $('skilldraw').textContent='스킬 카드 · '+ascentSlotCost(12)+' G';
-  $('slotPanel').querySelector('.slotnote').textContent='가로·세로·대각선에서 같은 심볼 3개를 맞추세요.';
+  $('slotPanel').querySelector('.slotnote').textContent='맞은 줄에서 직업 카드를 얻고, 부여할 영웅을 고르세요.';
   $('slotPanel').querySelector('h2').hidden=true;
-  const legend=$('slotPanel').querySelector('.slotlegend');
-  if(legend)legend.textContent='맞은 줄마다 보상 · 금괴와 똥은 희귀 심볼';
-  const cost=spinCost();
-  $('spin').textContent='릴 돌리기 · '+(cost?cost+' G':S.summonCredits>0&&$('slotMode').value==='race'?'소환권 1장':'무료');
-  $('slotBalance').textContent=S.gold+' G'+(S.summonCredits>0?' · 소환권 '+S.summonCredits+'장':'');
-  spinHelp.textContent=$('slotMode').value==='job'&&!jobTarget()?'직업을 줄 미전직 동료가 필요해요.':
-    S.gold<cost?'소환에 필요한 골드가 '+(cost-S.gold)+' G 부족해요.':'';
+  $('slotPanel').querySelector('.slotlegend').hidden=true;
+  const cost=careerSlotCost();
+  $('spin').textContent='직업 뽑기 · '+(cost?cost+' G':S.summonCredits>0?'이용권 1장':'무료');
+  $('slotBalance').textContent=S.gold+' G'+(S.summonCredits>0?' · 이용권 '+S.summonCredits+'장':'');
+  spinHelp.textContent=S.gold<cost?'필요한 골드가 '+(cost-S.gold)+' G 부족해요.':'';
   spinHelp.hidden=!spinHelp.textContent;
-  $('spin').disabled=busy()||S.gold<cost||$('slotMode').value==='job'&&!jobTarget()||!!S.slotOutcome?.penalties;
+  $('spin').disabled=busy()||S.gold<cost||!!S.slotOutcome?.penalties;
   $('skilldraw').disabled=busy()||S.gold<ascentSlotCost(12)||!!S.slotOutcome?.penalties;
   $('dismissSlot').disabled=spinning||!!S.slotOutcome?.penalties;
-  openSlot.textContent=tier<2?'소환 슬롯':'소환 슬롯 열기';
-  openSlot.disabled=tier<2||busy();
-  slotEntryHint.textContent=tier<2?'첫 방 완료 후 해금':S.over?'새 원정에서 사용':'';
+  const cards=$('slotCareerCards');
+  cards.hidden=!S.careerCards.length;
+  cards.disabled=spinning||!!S.slotOutcome?.penalties;
+  cards.textContent='직업 카드 부여 · '+S.careerCards.length+'장';
+  openSlot.textContent=hasCareerSlot()?'직업 슬롯 열기':'직업 슬롯';
+  openSlot.disabled=!hasCareerSlot()||busy();
+  slotEntryHint.textContent=!hasCareerSlot()?'첫 승리 후 해금':S.over?'새 원정에서 사용':'';
   slotEntryHint.hidden=!slotEntryHint.textContent;
-  openRosterPanel.hidden=tier<4;
-  openRosterPanel.disabled=!!combat||!!modalType||spinning;
-  if(tier===1&&!combat&&!S.over)$('guideText').textContent='동료 한 명과 첫 방을 선택하세요.';
+  openRosterPanel.textContent='원정대 '+Math.min(S.heroes.length,3)+'/3';
+  openRosterPanel.disabled=busy();
+  if(S.battleWins===0&&!combat&&!S.over)$('guideText').textContent='인간 동료 한 명과 첫 전투를 시작하세요.';
   else if(step&&!combat&&!S.over&&!modalType)$('guideText').textContent=step.room.boss?'이 층의 보스에 도전하세요.':'이번 구역에 갈 방 하나를 고르세요.';
   showSlotAwards();
   updateLoadout();
@@ -644,9 +638,9 @@ $('help').onclick=()=>{
   if(busy())return;
   modal('원정 안내','<p>1층 5구역, 2층 6구역, 3층 7구역을 내려갑니다. 각 층 마지막 구역은 보스방입니다.</p>'+
     '<p>일반 구역에서는 일반방과 엘리트방 중 하나를 고릅니다. 상점방과 ?방은 보스 바로 전 구역에만 등장합니다.</p>'+
-    '<p>전투에서 승리할 때마다 동료 슬롯에서 쓸 소환권을 한 장 얻습니다.</p>'+
+    '<p>첫 승리 후 직업 슬롯이 열리고, 두 번째·세 번째 승리에서 인간 동료가 한 명씩 합류합니다. 전투마다 직업 슬롯 이용권 한 장을 얻습니다.</p>'+
     '<p>세 보스를 모두 처치하면 승천 모드가 열립니다.</p>'+
-    '<p>소환 슬롯은 3×3입니다. 가로·세로·대각선에서 같은 심볼 3개를 맞춘 줄마다 보상을 받습니다.</p>'+
+    careerPlaybook()+
     '<button id="closeRouteHelp">닫기</button>','info');
   $('closeRouteHelp').onclick=closeModal;
 };

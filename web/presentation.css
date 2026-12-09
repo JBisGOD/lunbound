@@ -198,6 +198,7 @@ body .center #path { display:none!important; }
 }
 #expeditionActions { order:1; margin:0; padding-top:8px; border-top:1px solid #d4a46950; flex-wrap:wrap; }
 #expeditionActions button { display:inline-flex; align-items:center; gap:5px; }
+#expeditionActions .slot-entry { min-width:0; }
 #expeditionActions #openSlotMachine:not(:disabled) { border-color:#f6d594; background:var(--gold-button); }
 #slotEntryHint { display:inline-block; }
 #floorChart h2 { margin-bottom:8px; }
@@ -344,6 +345,25 @@ body .ascent-rules { padding:11px 11px 11px 25px;border:1px solid #905c57;backgr
   background:var(--portrait) center/contain no-repeat; image-rendering:pixelated;
 }
 #loadoutScreen .loadout-heroes small { color:#f4ce86; }
+#loadoutScreen .loadout-heroes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#loadoutScreen .loadout-heroes button { min-width:0; overflow-wrap:anywhere; }
+#loadoutScreen .loadout-locked {
+  min-width:0; display:grid; place-content:center; justify-items:center; gap:3px;
+  padding:5px 3px; text-align:center; background:#231f1b; border:1px dashed #a17e57;
+  border-radius:4px; font-size:12px; color:#eed6b0;
+}
+#loadoutScreen .loadout-locked .art-icon { opacity:.5; }
+#loadoutScreen .loadout-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#loadoutScreen .loadout-tabs button { padding-inline:4px; font-size:12px; }
+#loadoutScreen .hidden-career { border-color:#d8a8f2; background:#312538; }
+#careerStatus { color:#f7d179; margin:8px 0; }
+#careerStatus:empty { display:none; }
+body aside.left #bench,body aside.left #benchTitle { display:none!important; }
+.career-playbook { color:#f6dfbd; padding:5px; font-size:12px; }
+.career-playbook summary { cursor:pointer; min-height:32px; padding:5px 0; }
+.career-playbook dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; }
+.career-playbook dl div { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:5px; border-top:1px solid #d1b2864d; }
+.career-playbook dd { margin:0; color:#f5ca7c; }
 #loadoutScreen .loadout-heroes canvas { width:44px; height:46px; image-rendering:pixelated; }
 #loadoutScreen button[aria-pressed=true] { border-color:#f7cd7e; background:linear-gradient(#745236,#402d22); }
 #loadoutScreen .loadout-row { background:#231e1b; border-color:#94724d; }

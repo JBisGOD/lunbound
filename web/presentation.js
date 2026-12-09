@@ -44,6 +44,7 @@ const illustratedJobs = {
 };
 function actorArt(hero) {
   if (!hero) return null;
+  if (hero.race !== '인간') return null;
   if (hero.job === '미전직' && hero.founder) return 'knight';
   return illustratedJobs[hero.job];
 }
@@ -268,8 +269,8 @@ render = function () {
   document.body.dataset.floor = stage?.floor || 1;
   document.body.dataset.modal = modalType || '';
   $('artAccount').querySelector('span:last-child').textContent = accountId ? '클라우드 저장' : '계정 · 로그인';
-  $('artParty').disabled = unlockStage()<4 || busy();
-  $('artBag').disabled = $('artParty').disabled;
+  $('artParty').disabled = busy();
+  $('artBag').disabled = unlockStage()<4 || busy();
   $('artTalent').disabled = playing || spinning || Boolean(modalType);
   illustratedDock.inert = Boolean(modalType);
   $('artMap').setAttribute('aria-current','page');
@@ -286,6 +287,7 @@ render = function () {
     node.insertAdjacentHTML('afterbegin',illustratedIcon(({normal:'swords',elite:'skull',event:'question',shop:'chest',boss:'crown'})[kind]));
   }
   for (const [id,icon] of [['openSlotMachine','rune'],['openRosterPanel','shield'],['ascensionMenu','skull']]) {
-    $(id).insertAdjacentHTML('afterbegin',illustratedIcon(icon));
+    const button = $(id);
+    if (!button.querySelector('.art-icon')) button.insertAdjacentHTML('afterbegin',illustratedIcon(icon));
   }
 };

@@ -43,12 +43,6 @@ function ascentSlotCost(cost){
   if(cost===0)return 0;
   return cost+(ascensionActive(3)?1:0)+(ascensionActive(12)?1:0);
 }
-const spinCostBeforeAscent=spinCost;
-spinCost=function(){
-  if($('slotMode').value==='race'&&S.summonCredits>0)return 0;
-  return ascentSlotCost(spinCostBeforeAscent());
-};
-
 const ascentButton=document.createElement('button');
 ascentButton.type='button';
 ascentButton.id='ascensionMenu';

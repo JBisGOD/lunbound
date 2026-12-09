@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.13.5"
+VERSION = "0.13.6"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -82,6 +82,13 @@ def build(config):
     game = game.replace("PLAYABLE ALPHA 0.11", f"PLAYABLE ALPHA {VERSION}")
     game = game.replace("[['sound','소리'],", "[['accountMenu','계정 · 클라우드 저장'],['sound','소리'],")
     game = game.replace("gold:30+(meta.gold||0)*3", "gold:0")
+    game = game.replace("()=>rnd(raceNames)),win:[],over:false,gacha:'가운데 가로줄만 유효 · 같은 심벌 3개 = 즉시 2성'",
+                        "()=>rnd(jobPool)),win:[],over:false,battleWins:0,gacha:'직업 카드를 뽑아 보세요'")
+    game = game.replace("원정의 첫 동료를 선택하세요.", "인간 동료 한 명과 원정을 시작합니다.")
+    game = game.replace("['쌍둥이 영혼','소환 시 15% 확률 추가 영웅',{},'twin']",
+                        "['쌍둥이 영혼','최대 체력 +10%, 치유 +10%',{hp:1.10,heal:1.10}]")
+    game = game.replace("['물량이 답이다','최대 파티 인원 +1',{},'party']",
+                        "['굳건한 원정대','피해 감소 8%',{dr:.08}]")
     game = game.replace("d.S.stage>15", "d.S.stage>LAST_FLOOR")
     game = game.replace("S.completed===15?", "descentWon()?")
     game = game.replace("S.stage%5===0", "isGatekeeper(S.stage)")
@@ -105,7 +112,8 @@ def build(config):
         "let anticipation=result[3]===result[4]",
         "let anticipation=paylines.some(line=>{const visible=line.filter(i=>i%3<2);return visible.length===2&&result[visible[0]]===result[visible[1]]})",
     )
-    game = game.replace("triple=result[3]===result[4]&&result[4]===result[5]", "triple=checkLines(result).length>0")
+    game = game.replace("triple=result[3]===result[4]&&result[4]===result[5]",
+                        "triple=(mode==='job'?careerMatches(result):checkLines(result)).length>0")
     game = game.replace("JACKPOT! 가운데 세 칸 일치!", "당첨 줄 완성!")
     game = game.replace("가운데 줄에서 결과를 선택하세요.", "일치한 줄을 확인하는 중…")
     game = game.replace("전투 보상 골드 +4", "전투 보상 골드 +2")
@@ -144,13 +152,14 @@ def build(config):
     map_helpers, map_overrides = expedition.split("// Expedition controls\n", 1)
     loadout = (ROOT / "web/loadout.js").read_text(encoding="utf-8")
     bosses = (ROOT / "web/bosses.js").read_text(encoding="utf-8")
+    careers = (ROOT / "web/careers.js").read_text(encoding="utf-8")
     art = embed_art()
     presentation = (ROOT / "web/presentation.js").read_text(encoding="utf-8")
     presentation = presentation.replace("/* PRESENTATION_ART */ {}", json.dumps(art), 1)
     game = helpers + map_helpers + game
     game = game.replace(
         "})();\n// ===== end v0.8 patch =====",
-        "\n".join([overrides, map_overrides, loadout, bosses, presentation, "})();\n// ===== end v0.8 patch ====="]),
+        "\n".join([overrides, careers, map_overrides, loadout, bosses, presentation, "})();\n// ===== end v0.8 patch ====="]),
     )
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")

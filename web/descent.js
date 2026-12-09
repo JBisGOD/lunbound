@@ -27,18 +27,18 @@ function descentWon() {
 }
 // Gameplay rules
 const tutorials = {
-  1: ['동료 소환', '전투 보상으로 받은 소환권을 써서 슬롯을 돌리세요. 같은 심볼 3개가 맞으면 1성 동료를 얻어요.'],
-  2: ['직업 소환', '미전직 동료를 고르고 직업 슬롯을 돌리세요. 첫 직업 소환은 무료예요.'],
+  1: ['직업 슬롯', '전투에서 얻은 이용권으로 직업 카드를 뽑고 부여할 영웅을 고르세요.'],
+  2: ['진형 배치', '전장에 내보낼 동료들의 자리를 원하는 대로 바꿀 수 있어요.'],
   3: ['장비', '원정대의 장비 탭에서 부위를 고르고 받은 장비를 장착하세요.'],
   4: ['스킬 강화', '원정대의 스킬 탭에서 같은 스킬 카드로 강화할 수 있어요.'],
-  5: ['진형 배치', '진형을 열고 동료를 옮겨 보세요. 가까운 적부터 공격할 수 있어요.'],
+  5: ['직업 성장', '같은 직업 카드를 한 번 더 부여하면 별이 올라갑니다. 3성부터 상위 직업을 선택할 수 있어요.'],
   6: ['시너지 살펴보기', '같은 종족이나 어울리는 직업을 함께 배치하면 파티가 강해져요.'],
   7: ['증강', '이번 원정 동안 유지되는 능력 하나를 선택하세요.']
 };
 
 const talentBranches = [
   {name:'탐험', nodes:[
-    ['scout','정찰 계약',1,'첫 승리 후 동료 소환 1회가 무료입니다.'],
+    ['scout','정찰 계약',1,'이용권을 모두 쓰면 직업 슬롯을 한 번 더 무료로 돌릴 수 있습니다.'],
     ['cache','보급 지도',3,'엘리트 적을 처치하면 장비를 하나 더 받습니다.']
   ]},
   {name:'수호', nodes:[
@@ -83,40 +83,13 @@ chooseFounder = function () {
   if (!first) return;
   S.descentVersion = 1;
   S.talents = [...(meta.talents || [])];
-  S.gacha = '같은 심볼 3개를 맞추세요.';
+  S.gacha = '직업 카드를 뽑아 보세요.';
   S.chapterAugChosen = true;
   first.founder = true;
   first.pos = 3;
   pending = null;
   closeModal();
 };
-maxParty = function () {
-  const base = S.stage === 1 && S.descentVersion ? 1 : S.stage < 3 ? 2 : S.stage < 16 ? 3 : S.stage < 36 ? 4 : 5;
-  return Math.max(party().length, Math.min(6, base + S.aug.filter(a => a[3] === 'party').length));
-};
-
-const rollCostBeforeDescent = spinCost;
-spinCost = function () {
-  if (S.stage > 1 && $('slotMode').value === 'race' && talentActive('scout') && !S.scoutUsed) return 0;
-  return rollCostBeforeDescent();
-};
-const spinBeforeDescent = spin;
-spin = function () {
-  if (S.stage < 2 || busy()) return;
-  if ($('slotMode').value === 'job' && S.stage < 3) return;
-  const freeScout = $('slotMode').value === 'race' && talentActive('scout') && !S.scoutUsed;
-  spinBeforeDescent();
-  if (freeScout && spinning) {
-    S.scoutUsed = true;
-    saveRun();
-  }
-};
-$('spin').onclick = spin;
-const cardRollBeforeDescent = spinSkill;
-spinSkill = function () {
-  if (S.stage >= 5) cardRollBeforeDescent();
-};
-$('skilldraw').onclick = spinSkill;
 const equipBeforeDescent = equip;
 equip = function () {
   const gear = S.inv.find(entry => entry.id === selItem);
@@ -163,7 +136,7 @@ $('fight').onclick = () => S.over && !modalType ? fresh() : startBattle();
 
 const actionsBeforeDescent = showActions;
 showActions = function (actor) {
-  if (unlockStage() !== 1 || !S.descentVersion) return actionsBeforeDescent(actor);
+  if (S.battleWins !== 0 || !S.descentVersion) return actionsBeforeDescent(actor);
   const target = targetList(actor)[0];
   const step = target ? null : moveChoice(actor);
   $('manualActions').hidden = false;
@@ -410,7 +383,7 @@ render = function () {
   if (!S) return;
   const stage=S.stage;
   const tier=unlockStage();
-  const intro=tier===1 && S.descentVersion && !S.over;
+  const intro=S.battleWins===0 && S.descentVersion && !S.over;
   const region=regionFor(stage);
   document.body.dataset.descent=intro?'intro':'descent';
   $('stage').textContent=floorLabel(stage);
@@ -437,7 +410,7 @@ render = function () {
   $('slotMode').options[1].disabled=tier<3;
   if(tier<3)$('slotMode').value='race';
   $('skilldraw').hidden=tier<5;
-  $('formToggle10').hidden=tier<6;
+  $('formToggle10').hidden=S.heroes.length<2;
   $('routeToggle10').hidden=tier<7;
   $('routeToggle10').disabled=isGatekeeper(stage)||!!combat||S.over;
   $('route').hidden=tier<7;
