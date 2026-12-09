@@ -66,16 +66,16 @@ function gearMarkup(hero){
     const required=restrictions(item);
     const conditions=compatible?'':item.name==='뼈 방패'&&(!required.length||required.some(job=>classes(hero).has(job)))?
       '인간·드워프·오크·언데드 사용 가능':required.join('·')+' 계열 사용 가능';
-    return '<div class="loadout-row"><div><b>'+item.name+'</b><small>'+item.desc+'</small>'+
+    return '<div class="loadout-row">'+illustratedIcon(gearIcon(item.slot))+'<div><b>'+item.name+'</b><small>'+item.desc+'</small>'+
       (conditions?'<small class="loadout-limit">'+conditions+'</small>':'')+
       '</div><button data-use-item="'+item.id+'" '+(!compatible||busy()?'disabled':'')+'>'+
       (compatible?(gear?'교체':'장착'):'장착 불가')+'</button></div>';
   }).join('');
   return '<div class="loadout-gear-slots">'+Object.entries(hero.gear).map(([slot,item])=>
-    '<button data-loadout-slot="'+slot+'" aria-pressed="'+(loadoutSlot===slot)+'"><small>'+slot+'</small><b>'+
+    '<button data-loadout-slot="'+slot+'" aria-pressed="'+(loadoutSlot===slot)+'">'+illustratedIcon(gearIcon(slot))+'<small>'+slot+'</small><b>'+
       (item?item.name:'빈 슬롯')+'</b></button>').join('')+'</div>'+
     '<section class="loadout-section"><h2>현재 '+loadoutSlot+'</h2>'+
-    (gear?'<div class="loadout-row"><div><b>'+gear.name+'</b><small>'+gear.desc+'</small></div>'+
+    (gear?'<div class="loadout-row">'+illustratedIcon(gearIcon(gear.slot))+'<div><b>'+gear.name+'</b><small>'+gear.desc+'</small></div>'+
       '<button id="loadoutUnequip" '+(busy()?'disabled':'')+'>해제</button></div>':'<p>장착한 장비가 없어요.</p>')+
     '</section><section class="loadout-section"><h2>보관함의 '+loadoutSlot+'</h2>'+
     (listing||'<p>이 부위에 장착할 장비가 없어요.</p>')+'</section>';
@@ -83,7 +83,7 @@ function gearMarkup(hero){
 function skillMarkup(hero){
   if(unlockStage()<5)return '<p class="loadout-hint">네 번째 방을 완료하면 스킬 등록과 강화가 열려요.</p>';
   const known=hero.skills.map(skill=>
-    '<div class="loadout-row"><div><b>'+skill+'</b><small>'+SKILLS[skill].desc+
+    '<div class="loadout-row">'+illustratedIcon(actionIcon(skill))+'<div><b>'+skill+'</b><small>'+SKILLS[skill].desc+
     '</small></div><span class="loadout-rank">'+('★'.repeat(level10(hero,skill)))+'</span></div>').join('');
   const stacks=new Map();
   for(const item of S.inv){
@@ -98,7 +98,7 @@ function skillMarkup(hero){
     const valid=eligible10(hero,item);
     const reason=valid?'':active?'이미 최고 등급이에요.':
       !skillAllowed10(hero,root)?'이 영웅의 직업에서 사용할 수 없어요.':'빈 스킬 슬롯이 필요해요.';
-    return '<div class="loadout-row"><div><b>'+item.name+' <small>×'+count+'</small></b><small>'+
+    return '<div class="loadout-row">'+illustratedIcon(actionIcon(root))+'<div><b>'+item.name+' <small>×'+count+'</small></b><small>'+
       item.desc+'</small>'+(reason?'<small class="loadout-limit">'+reason+'</small>':'')+
       '</div><button data-use-item="'+item.id+'" '+(!valid||busy()?'disabled':'')+'>'+
       (active?'강화':'등록')+'</button></div>';
@@ -133,7 +133,12 @@ function updateLoadout(){
   selected=hero.id;
   $('loadoutHeroes').innerHTML=S.heroes.map(unit=>
     '<button data-loadout-hero="'+unit.id+'" aria-pressed="'+(unit===hero)+'">'+
+      (actorArt(unit)?'<span class="loadout-portrait" aria-hidden="true" style="--portrait:var(--art-unit-'+actorArt(unit)+')"></span>':spriteHTML(unit))+
       labelHero(unit)+' <small>'+('★'.repeat(unit.star))+' · '+(unit.active?'출전':'대기')+'</small></button>').join('');
+  for(const portrait of $('loadoutHeroes').querySelectorAll('canvas[data-hero]')){
+    const unit=S.heroes.find(hero=>hero.id===Number(portrait.dataset.hero));
+    drawHero(portrait.getContext('2d'),24,49,unit);
+  }
   for(const button of loadoutScreen.querySelectorAll('[data-loadout-tab]')){
     button.setAttribute('aria-pressed',String(button.dataset.loadoutTab===loadoutTab));
     button.onclick=()=>{selectLoadoutTab(button.dataset.loadoutTab);updateLoadout();button.focus()};

@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = "0.13.5"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -62,6 +63,14 @@ def script_hash(script):
     return base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
 
 
+def embed_art():
+    assets = ROOT / "web/art"
+    return {
+        image.stem: "data:image/webp;base64," + base64.b64encode(image.read_bytes()).decode("ascii")
+        for image in sorted(assets.glob("*.webp"))
+    }
+
+
 def build(config):
     original = (ROOT / "reference/RUNEBOUND_v11.html").read_text(encoding="utf-8")
     head, script_and_end = original.split("<script>", 1)
@@ -69,8 +78,8 @@ def build(config):
 
     # Route only the game's existing storage calls through the per-account adapter.
     game = game.replace("localStorage.", "gameStorage.")
-    game = game.replace("RUNEBOUND v0.11", "RUNEBOUND v0.13.4")
-    game = game.replace("PLAYABLE ALPHA 0.11", "PLAYABLE ALPHA 0.13.4")
+    game = game.replace("RUNEBOUND v0.11", f"RUNEBOUND v{VERSION}")
+    game = game.replace("PLAYABLE ALPHA 0.11", f"PLAYABLE ALPHA {VERSION}")
     game = game.replace("[['sound','소리'],", "[['accountMenu','계정 · 클라우드 저장'],['sound','소리'],")
     game = game.replace("gold:30+(meta.gold||0)*3", "gold:0")
     game = game.replace("d.S.stage>15", "d.S.stage>LAST_FLOOR")
@@ -86,6 +95,10 @@ def build(config):
     game = game.replace(
         "ctx.font=p.big?'bold 21px Georgia':'bold 15px Georgia'",
         "ctx.font=p.damage?(p.critical?'900 34px system-ui':'900 27px system-ui'):(p.big?'bold 21px Georgia':'bold 15px Georgia')"
+    )
+    game = game.replace(
+        "if(b) for(let p of b.fx){ let k=p.age/p.life; ctx.globalAlpha=1-k;",
+        "if(b) for(let p of b.fx){ let k=p.age/p.life; drawIllustratedEffect(ctx,p,k); ctx.globalAlpha=1-k;",
     )
     game = re.sub(r"(?<![\w.])S\.stage([<>]=?)([2-7])\b", r"unlockStage()\1\2", game)
     game = game.replace(
@@ -109,7 +122,15 @@ def build(config):
     game = game.replace("live9().filter(x=>x!==a).map(x=>x.pos)", "live9().filter(x=>x!==a).flatMap(unitCells)")
     game = game.replace("live9().some(x=>x.pos===i)", "live9().some(x=>unitCells(x).includes(i))")
     game = game.replace("background(ch);let a=b?.waiting?.a", "background(ch);drawBossFootprints(ctx,b);let a=b?.waiting?.a")
-    game = game.replace("if(e.slime){ctx.save();", "if(e.bossKind){drawExpeditionBoss(ctx,x,y,e,motion,p)}else if(e.slime){ctx.save();")
+    game = game.replace(
+        "i%6<3?'#60805a08':'#b36a5708'",
+        "i%6<3?'#344f4880':'#52393478'",
+    ).replace(":'#665a4e30'", ":'#d9bea286'")
+    game = game.replace(
+        "if(e.slime){ctx.save();",
+        "if(drawIllustratedUnit(ctx,x,y,e,motion,p,flip)){}"
+        "else if(e.bossKind){drawExpeditionBoss(ctx,x,y,e,motion,p)}else if(e.slime){ctx.save();",
+    )
     game = game.replace("e.boss?'보스':'적 '", "e.boss?(e.bossName||'보스'):'적 '")
     game = game.replace("a.boss?'BOSS':'몬스터'", "a.boss?(a.bossName||'보스'):'몬스터'")
     game = game.replace("Object.assign(a,battleXY(a.pos));return b", "Object.assign(a,actorBoardPoint(a));return b")
@@ -123,10 +144,13 @@ def build(config):
     map_helpers, map_overrides = expedition.split("// Expedition controls\n", 1)
     loadout = (ROOT / "web/loadout.js").read_text(encoding="utf-8")
     bosses = (ROOT / "web/bosses.js").read_text(encoding="utf-8")
+    art = embed_art()
+    presentation = (ROOT / "web/presentation.js").read_text(encoding="utf-8")
+    presentation = presentation.replace("/* PRESENTATION_ART */ {}", json.dumps(art), 1)
     game = helpers + map_helpers + game
     game = game.replace(
         "})();\n// ===== end v0.8 patch =====",
-        "\n".join([overrides, map_overrides, loadout, bosses, "})();\n// ===== end v0.8 patch ====="]),
+        "\n".join([overrides, map_overrides, loadout, bosses, presentation, "})();\n// ===== end v0.8 patch ====="]),
     )
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")
@@ -141,17 +165,22 @@ def build(config):
         "base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     head = head.replace("<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}">', 1)
-    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", "<title>RUNEBOUND v0.13.4</title>", 1)
+    head = head.replace("<title>RUNEBOUND · Prototype 0.7</title>", f"<title>RUNEBOUND v{VERSION}</title>", 1)
     head = head.replace(
-        "</head>", "<style>" + (ROOT / "web/account.css").read_text(encoding="utf-8") + "</style></head>", 1
+        "</head>",
+        "<style>" + (ROOT / "web/account.css").read_text(encoding="utf-8")
+        + "</style></head>", 1,
     )
+    presentation_css = (ROOT / "web/presentation.css").read_text(encoding="utf-8")
+    # Install the theme after the original runtime styles have been registered.
+    game_css = "<style>" + presentation_css + "</style>"
     head = head.replace(
         '<button id="sound">', '<button id="accountMenu" type="button">계정</button><button id="sound">', 1
     )
     head = head.replace('>CHAPTER <b id="chapter">', '>층 <b id="chapter">')
     head = head.replace('>STAGE <b id="stage">', '>구역 <b id="stage">')
     dialog = (ROOT / "web/account.html").read_text(encoding="utf-8")
-    return head + dialog + "".join(f"<script>{script}</script>" for script in scripts) + end
+    return head + dialog + "".join(f"<script>{script}</script>" for script in scripts) + game_css + end
 
 
 def main():

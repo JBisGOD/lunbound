@@ -153,7 +153,7 @@ function enterRoom(kind) {
 function openExpeditionEvent(room) {
   const [title,description,safe,risk]=eventRooms[room.eventIndex];
   pending={kind:'expeditionEvent'};
-  modal(title,'<p>'+description+'</p><div class="choices">'+
+  modal(title,'<div class="room-illustration event" aria-hidden="true"></div><p>'+description+'</p><div class="choices">'+
     '<button class="choice" id="eventSafe">'+safe+'</button><button class="choice" id="eventOther">'+risk+'</button></div>','event');
   $('eventSafe').onclick=()=>completeRoom([3,3,2][room.eventIndex],[]);
   $('eventOther').onclick=()=>{
@@ -168,7 +168,7 @@ function openExpeditionShop(room) {
     {loot:skillItem(),price:12+(ascensionActive(7)?2:0)+(ascensionActive(18)?2:0)}
   ];
   pending={kind:'expeditionShop'};
-  modal('상점방','<p>보유 골드 '+S.gold+' G</p><div class="choices">'+room.stock.map(({loot,price,bought},i)=>
+  modal('상점방','<div class="room-illustration shop" aria-hidden="true"></div><p>보유 골드 '+S.gold+' G</p><div class="choices">'+room.stock.map(({loot,price,bought},i)=>
     '<button class="choice" data-shop="'+i+'" '+(bought||S.gold<price?'disabled':'')+'><b>'+loot.name+'</b><small>'+
       (bought?'구매 완료':price+' G · '+loot.desc)+'</small></button>').join('')+
     '</div><button class="primary" id="leaveShop">상점 나가기</button>','event');
@@ -268,7 +268,7 @@ function roomReward(stage,gold,loot) {
       (S.clearedExpedition?'슬롯 체험':'소환 슬롯 열기')+'</button>':'')+
     (loadoutShortcut?'<button class="good" id="rewardOpenLoadout">'+management+' 관리 열기</button>':'')+
     '<button id="rewardNext" class="'+(S.lastUnlock===1?'good':'primary')+'">'+(S.clearedExpedition?'원정 결과':'계속')+'</button></div>';
-  modal(roundLabel(stage)+' 완료','<div class="rewardgold">+'+gold+' G</div>'+
+  modal(roundLabel(stage)+' 완료','<div class="reward-illustration" aria-hidden="true">'+illustratedIcon('chest')+'</div><div class="rewardgold">+'+gold+' G</div>'+
     (S.lastBattleReward?'<p>동료 소환권 +1 · 보유 '+S.summonCredits+'장</p>':'')+
     (unlock?'<div class="unlock"><b>'+unlock[0]+' 해금</b><p>'+unlock[1]+'</p></div>':'')+
     list+actions,'reward');

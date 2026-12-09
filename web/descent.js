@@ -286,14 +286,14 @@ function openTalentTree() {
   if (combat || spinning || modalType && modalType !== 'end' && modalType !== 'meta') return;
   modal('영구 특성 트리 · '+meta.points+' P',
     '<p class="muted">원정에서 얻은 포인트를 사용하세요. 배운 특성은 다음 새 원정부터 적용됩니다.</p>' +
-    '<div class="talent-tree">'+talentBranches.map(branch=>{
+    '<div class="talent-tree">'+talentBranches.map((branch,index)=>{
       const nodes = branch.nodes.map(([id,label,cost,description],level)=>{
         const owned = meta.talents.includes(id);
         const parent = branch.nodes[level-1];
         const locked = parent && !meta.talents.includes(parent[0]);
         const summary = owned ? '습득 완료' : locked ? parent[1]+' 필요' : cost+' P';
         return '<button class="talent-node" data-talent="'+id+'" '+(owned||locked||meta.points<cost?'disabled':'')+
-          '><b>'+label+'</b><span>'+description+'</span><small>'+summary+'</small></button>';
+          '>'+illustratedIcon(['map','shield','rune'][index])+'<b>'+label+'</b><span>'+description+'</span><small>'+summary+'</small></button>';
       });
       return '<section><h3>'+branch.name+'</h3>'+nodes.join('')+'</section>';
     }).join('')+'</div><button id="closeTalent">닫기</button>','meta');
