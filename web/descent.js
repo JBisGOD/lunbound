@@ -43,7 +43,7 @@ const tutorials = {
   4: ['스킬 강화', '원정대의 스킬 탭에서 같은 스킬 카드로 강화할 수 있어요.'],
   5: ['직업 성장', '같은 직업 카드를 한 번 더 부여하면 별이 올라갑니다. 3성부터 상위 직업을 선택할 수 있어요.'],
   6: ['시너지 살펴보기', '같은 종족이나 어울리는 직업을 함께 배치하면 파티가 강해져요.'],
-  7: ['증강', '이번 원정 동안 유지되는 능력 하나를 선택하세요.']
+  7: ['유물 활용', '유물 상점 진열은 3라운드마다 교체돼요. 파편을 모아 이번 원정의 전투 방식을 바꿔 보세요.']
 };
 
 const talentBranches = [
@@ -301,17 +301,6 @@ function openTalentTree() {
 $('metaMenu').onclick = openTalentTree;
 $('metaMenu').textContent = '특성 트리';
 
-const chooseAugmentBeforeDescent = augment;
-augment = function (restored) {
-  if (!restored && !AUGS.some(candidate => !S.aug.some(old => old[0] === candidate[0]))) {
-    S.chapterAugChosen = true;
-    render();
-    return;
-  }
-  chooseAugmentBeforeDescent(restored);
-  $('modal').querySelector('h1').textContent = roundLabel()+' · 증강 선택';
-};
-
 function rewardTitle(stage) {
   return floorLabel(stage) + ' 돌파';
 }
@@ -323,12 +312,9 @@ rewardModal = function (stage,gold,drops,boss) {
     (unlock?'<div class="unlock"><b>'+unlock[0]+' 해금</b><p>'+unlock[1]+'</p></div>':'')+
     loot+'<button class="primary" id="rewardNext">'+(stage===2?'직업 슬롯 열기':'계속')+'</button>','reward');
   $('rewardNext').onclick=()=>{
-    const upgrade = stage === 7 || boss && stage % 20 === 0;
-    if (upgrade) S.chapterAugChosen=false;
     if(stage===2)$('slotMode').value='job';
     closeModal();
-    if(upgrade)augment();
-    else if([12,37,67].includes(stage))specialEvent(stage);
+    if([12,37,67].includes(stage))specialEvent(stage);
   };
 };
 

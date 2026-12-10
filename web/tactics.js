@@ -58,7 +58,7 @@ startBattle=function(){
     floor:step.floor,pact,pactStorm:pact==='storm',pattern:0,gap:0,
     reserve:step.floor>=2&&battle.route===1?5:0,
     seals:step.room.boss===3?[.64,.29]:step.room.boss===2?[.54]:[],
-    bootUsers:[],insulated:false,mirrorUsed:false
+    bootUsers:[],insulated:false,mirrorUsed:false,relayUsed:false,delayUsed:false,drumUsed:false
   };
   for(const unit of battle.heroes){
     const wounds=woundCount(unit.h);
@@ -100,7 +100,24 @@ const damageBeforeSeals=damage;
 damage=function(actor,target,amount,critical=false){
   const battle=combat;
   const state=battle?.tactics;
-  if(!state||!target?.bossKind||!actor.h)return damageBeforeSeals(actor,target,amount,critical);
+  if(!state||!target?.bossKind||!actor.h){
+    const threatened=battle&&!actor.h&&target&&hasRelic('feather')&&!S.featherSpent&&protect9(actor,target);
+    const alive=threatened?.h&&threatened.hp>0;
+    damageBeforeSeals(actor,target,amount,critical);
+    if(alive&&threatened.hp<=0){
+      S.featherSpent=true;
+      threatened.hp=1;
+      delete threatened.deadAt;
+      const occupied=new Set([...battle.heroes,...battle.enemies].filter(unit=>unit.hp>0).flatMap(unitCells));
+      const safe=fieldRescueCell(threatened,occupied,state?.warning?.cells||[]);
+      if(safe!==undefined){
+        threatened.pos=safe;
+        Object.assign(threatened,battleXY(safe));
+      }
+      fx({kind:'text',x:threatened.x,y:threatened.y-40,txt:'대피 깃털',c:'#fff0a1',life:.75});
+    }
+    return;
+  }
   if(state.sealed)return;
   const threshold=state.seals?.[0];
   if(!threshold)return damageBeforeSeals(actor,target,amount,critical);
@@ -117,6 +134,10 @@ damage=function(actor,target,amount,critical=false){
   updateTacticsHud();
 };
 
+function fieldRescueCell(unit,occupied,danger) {
+  return battlefieldCells.filter(cell=>xy9(cell).c<3&&!occupied.has(cell)&&!danger.includes(cell))
+    .sort((a,b)=>gridDist(unit,{pos:a})-gridDist(unit,{pos:b}))[0];
+}
 const commitBeforeWarnings=commitAction;
 commitAction=function(actor,skill,target,move=null){
   const warning=combat?.tactics?.warning;
@@ -132,6 +153,12 @@ function settleTactics(battle,action) {
   const ally=action.actor;
   let changed=Boolean(state.warning||state.gap||state.reserve);
   if(state.sealed&&(action.guard||action.moveTo!=null))state.sealResponse=true;
+  if(action.moveTo!=null&&state.warning&&hasRelic('disruptor')&&!state.delayUsed&&
+    state.warning.cells.includes(action.from)&&!state.warning.cells.includes(ally.pos)){
+    state.delayUsed=true;
+    state.warning.remaining++;
+    fx({kind:'text',x:ally.x,y:ally.y-45,txt:'예고 지연',c:'#b4eeff',life:.65});
+  }
   if(action.moveTo!=null&&ally.hp>0&&hasRelic('boots')&&!state.bootUsers.includes(ally.id)){
     state.bootUsers.push(ally.id);
     ally.guarding=true;
@@ -143,13 +170,31 @@ function settleTactics(battle,action) {
     fx({kind:'text',x:ally.x,y:ally.y-45,txt:'스킬 준비',c:'#b4eeff',life:.65});
     changed=true;
   }
-  if(state.reserve&&--state.reserve===0&&!callReinforcement(battle))state.reserve=1;
+  if(action.guard&&ally.hp>0&&hasRelic('relay')&&!state.relayUsed){
+    const recipient=battle.heroes.filter(unit=>unit!==ally&&unit.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+    if(recipient){
+      state.relayUsed=true;
+      recipient.guarding=true;
+      fx({kind:'text',x:recipient.x,y:recipient.y-45,txt:'쌍생 방패',c:'#b4eeff',life:.65});
+      changed=true;
+    }
+  }
+  if(state.reserve&&--state.reserve===0){
+    if(hasRelic('sapper'))note('가짜 봉화가 엘리트 증원을 교란했습니다.');
+    else if(!callReinforcement(battle))state.reserve=1;
+  }
   if(state.warning){
     if(--state.warning.remaining===0){
       const exposed=battle.heroes.some(unit=>unit.hp>0&&state.warning.cells.includes(unit.pos));
       if(state.sealed&&(state.sealResponse||!exposed)){
         state.sealed=false;
         note('보스의 장막이 깨졌습니다.');
+        if(hasRelic('drum')&&!state.drumUsed){
+          state.drumUsed=true;
+          for(const unit of battle.heroes){
+            if(unit.hp>0&&!state.warning.cells.includes(unit.pos))unit.guarding=true;
+          }
+        }
       }
       resolveWarning(battle,state.warning);
       state.pattern++;

@@ -194,20 +194,7 @@ function showCareerEvolution(hero,before,title) {
   $('evolutionStars').textContent='★'.repeat(after.star);
   $('evolutionSummary').textContent=before.name===after.name?
     before.star+'성 → '+after.star+'성':before.name+' → '+after.name;
-  const portrait=$('evolutionPortrait');
-  const source=presentationArt['unit-'+actorArt(hero)];
-  if(source){
-    const image=new Image();
-    image.alt='';
-    image.src=source;
-    portrait.replaceChildren(image);
-  }else{
-    const canvas=document.createElement('canvas');
-    canvas.width=48;
-    canvas.height=50;
-    portrait.replaceChildren(canvas);
-    drawHero(canvas.getContext('2d'),24,49,hero,1.5);
-  }
+  $('evolutionPortrait').innerHTML=heroPortrait(hero,'evolution-art');
   careerEvolution.showModal();
 }
 function updateLoadout(){
@@ -229,16 +216,12 @@ function updateLoadout(){
   selected=hero.id;
   $('loadoutHeroes').innerHTML=S.heroes.map(unit=>
     '<button data-loadout-hero="'+unit.id+'" aria-pressed="'+(unit===hero)+'">'+
-      (actorArt(unit)?'<span class="loadout-portrait" aria-hidden="true" style="--portrait:var(--art-unit-'+actorArt(unit)+')"></span>':spriteHTML(unit))+
+      heroPortrait(unit,'loadout-portrait')+
       labelHero(unit)+' <small>'+('★'.repeat(unit.star))+'</small></button>').join('')+
       Array.from({length:Math.max(0,3-S.heroes.length)},(_,i)=>{
         const slot=S.heroes.length+i+1;
         return '<div class="loadout-locked">'+illustratedIcon('shield')+'<b>'+slot+'번째 동료</b><small>'+slot+'승 후 합류</small></div>';
       }).join('');
-  for(const portrait of $('loadoutHeroes').querySelectorAll('canvas[data-hero]')){
-    const unit=S.heroes.find(hero=>hero.id===Number(portrait.dataset.hero));
-    drawHero(portrait.getContext('2d'),24,49,unit);
-  }
   for(const button of loadoutScreen.querySelectorAll('[data-loadout-tab]')){
     button.setAttribute('aria-pressed',String(button.dataset.loadoutTab===loadoutTab));
     button.disabled=button.dataset.loadoutTab==='gear'&&unlockStage()<4||button.dataset.loadoutTab==='skills'&&unlockStage()<5;

@@ -1,6 +1,6 @@
 const roomKinds = {
-  normal: ['일반방','일반 전투 · 골드 보상'],
-  elite: ['엘리트방','강한 적 · 추가 골드와 높은 드롭 확률'],
+  normal: ['일반방','일반 전투 · 유물 파편 1개'],
+  elite: ['엘리트방','강한 적 · 유물 파편 2개와 추가 골드'],
   event: ['?방','무슨 일이 생길지 모르는 방'],
   shop: ['상점방','골드로 전리품 구매'],
   boss: ['보스방','이 층의 보스를 처치하면 다음 층이 열립니다']
@@ -75,6 +75,7 @@ fresh = function () {
 function ensureExpedition() {
   if(!S)return;
   initializeDiscoveries();
+  initializeRelicRun();
   if(S.over)return;
   if(!S.expedition){
     if(S.completed>(meta.unlockedRooms||0)){
@@ -152,6 +153,7 @@ function enterRoom(kind) {
   if(kind==='event')return openExpeditionEvent(room);
   if(kind==='shop')return openExpeditionShop(room);
   if(Object.hasOwn(discoveryRooms,kind))return openDiscoveryRoom(kind,room);
+  preserveBossOpening(step);
   S.route=kind==='elite'?1:0;
   S.chapterAugChosen=true;
   const extraPenalty=S.poopHpStacks||0;
@@ -219,6 +221,7 @@ function endExpedition(cleared) {
     meta.runs=(Number(meta.runs)||0)+1;
     meta.bestDepth=Math.max(meta.bestDepth||0,rounds);
     S.newDiscoveries=discoveryIds().filter(id=>!known.has(id));
+    archiveRelicFinds();
     S.earnedPoints=points;
     S.metaPaid=true;
     store(METAKEY,meta);
@@ -227,7 +230,7 @@ function endExpedition(cleared) {
   const unlock=S.newAscension?'<p class="unlock">승천 '+S.newAscension+' 해금 · '+ascentRules[S.newAscension-1][0]+'</p>':'';
   modal(cleared?'원정 완료':'원정 종료','<p>'+floors.length+'층 · 완료한 구역 '+Math.max(0,S.completed-S.expedition.offset)+'개</p>'+
     '<div class="rewardgold">특성 포인트 +'+(S.earnedPoints||0)+' P</div>'+
-    unlock+discoverySummary(S.newDiscoveries)+'<div class="row">'+(S.newAscension?'<button class="primary" id="retryAscent">승천 '+S.newAscension+' 시작</button>':'')+
+    unlock+discoverySummary(S.newDiscoveries)+relicLegacySummary()+'<div class="row">'+(S.newAscension?'<button class="primary" id="retryAscent">승천 '+S.newAscension+' 시작</button>':'')+
     '<button class="good" id="retry">새 원정</button><button id="endDiscoveries">개척 기록</button>'+
     '<button id="viewTalents">특성 트리</button><button id="review">닫기</button></div>','end');
   if($('retryAscent'))$('retryAscent').onclick=()=>{selectAscension(S.newAscension);fresh()};
@@ -251,10 +254,21 @@ function completeRoom(gold,loot, battleWon = false) {
   }
   S.lastBattleReward=battleWon;
   S.lastJoined=0;
+  S.lastBattleShards=0;
   if(battleWon){
+    S.lastBattleShards=step.room.boss?3:step.room.chosen==='elite'?2:1;
+    gainShards(S.lastBattleShards);
     S.battleWins++;
     S.summonCredits=(S.summonCredits||0)+1;
     S.lastJoined=syncExpeditionParty();
+  }else if(Object.hasOwn(discoveryRooms,step.room.chosen)&&hasRelic('needle')&&!S.needleFloors?.includes(step.floor)){
+    const wounded=woundedHeroes().sort((a,b)=>woundCount(b)-woundCount(a))[0];
+    if(wounded){
+      S.needleFloors??=[];
+      S.needleFloors.push(step.floor);
+      S.wounds[wounded.id]--;
+      note('야영 바늘 · '+labelHero(wounded)+' 부상 치료');
+    }
   }
   if(S.lastUnlock===3&&!loot.some(drop=>drop.type==='장비'&&allowed(chosen()||party()[0],drop))){
     const starter={id:uid++,type:'장비',slot:'장신구',name:'여행자의 부적',desc:'최대 체력 +12%',mods:{hp:1.12}};
@@ -284,7 +298,7 @@ function roomReward(stage,gold,loot) {
   pending={kind:'reward',n:stage,gold,drops:loot};
   const unlock=tutorials[S.lastUnlock];
   const list=loot.length?'<ul class="descent-loot">'+loot.map(drop=>'<li><b>'+drop.name+'</b> · '+drop.desc+'</li>').join('')+'</ul>':'';
-  const slotShortcut=hasCareerSlot()&&(S.lastBattleReward||S.lastUnlock!==7&&!S.clearedExpedition);
+  const slotShortcut=hasCareerSlot()&&(S.lastBattleReward||!S.clearedExpedition);
   const management=S.lastUnlock===3?'장비':S.lastUnlock===4?'스킬':'';
   const loadoutShortcut=management&&!S.clearedExpedition;
   const actions='<div class="rewardbuttons row">'+
@@ -293,6 +307,7 @@ function roomReward(stage,gold,loot) {
     (loadoutShortcut?'<button class="good" id="rewardOpenLoadout">'+management+' 관리 열기</button>':'')+
     '<button id="rewardNext" class="'+(S.lastUnlock===1?'good':'primary')+'">'+(S.clearedExpedition?'원정 결과':'계속')+'</button></div>';
   modal(roundLabel(stage)+' 완료','<div class="reward-illustration" aria-hidden="true">'+illustratedIcon('chest')+'</div><div class="rewardgold">+'+gold+' G</div>'+
+    (S.lastBattleShards?'<p>유물 파편 +'+S.lastBattleShards+' · 보유 '+S.relicShards+'개</p>':'')+
     (S.lastBattleReward?'<p>직업 슬롯 이용권 +1 · 보유 '+S.summonCredits+'장</p>':'')+
     (S.lastJoined?'<div class="unlock"><b>새 인간 동료 합류</b><p>원정대 '+S.heroes.length+'명 · 직업 카드를 부여할 수 있어요.</p></div>':'')+
     (unlock?'<div class="unlock"><b>'+unlock[0]+' 해금</b><p>'+unlock[1]+'</p></div>':'')+
@@ -300,10 +315,8 @@ function roomReward(stage,gold,loot) {
   $('rewardNext').onclick=()=>{
     if(S.clearedExpedition)return endExpedition(true);
     closeModal();
-    if(S.lastUnlock===7)augment();
   };
   if(slotShortcut)$('rewardOpenSlot').onclick=()=>{
-    if(S.lastUnlock===7&&!S.clearedExpedition)S.augmentAfterSlot=true;
     closeModal();
     openSlotScreen();
   };
@@ -334,10 +347,13 @@ finish = function(win) {
   paused=false;
   for(const id of ['timer','turnBanner','turnOrder'])$(id).textContent='';
   $('manualActions').hidden=true;
-  if(!win)return endExpedition(false);
   const elite=battle.route===1;
   const step=expeditionRound(S);
   const boss=step.room.boss;
+  if(!win){
+    S.lastDefeatBoss=boss||null;
+    return boss&&canRescueBoss()?showBossRescue():endExpedition(false);
+  }
   recordBattleWounds(battle,elite);
   for(const unit of battle.heroes)unit.h.battles++;
   const loot=boss&&Math.random()<.60?[unlockStage()>=5&&Math.random()<.4?skillItem():item(S.stage)]:
@@ -358,20 +374,24 @@ restoreData = function(data) {
     data.S.summonCredits=(data.S.summonCredits||0)+1;
     data.pending=null;
   }
-  if(data?.pending?.kind==='augment'&&Array.isArray(data.pending.choices)){
-    data.pending.choices=currentRecruitAugments(data.pending.choices);
+  if(data?.S&&(data.pending?.kind==='augment'||data.S.augmentAfterSlot)){
+    data.S.legacyRelicCredit=true;
+    delete data.S.augmentAfterSlot;
+    if(data.pending?.kind==='augment')data.pending=null;
   }
   const ok=restoreExpedition(data);
   if(!ok)return false;
   const step=expeditionRound(S);
   if(step&&!step.room.completed){
-    if(data.pending?.kind==='expeditionEvent')openExpeditionEvent(step.room);
+    if(data.pending?.kind==='bossRescue'&&step.room.boss&&canRescueBoss())showBossRescue();
+    else if(data.pending?.kind==='expeditionEvent')openExpeditionEvent(step.room);
     else if(data.pending?.kind==='expeditionShop')openExpeditionShop(step.room);
     else if(data.pending?.kind==='expeditionDiscovery'&&Object.hasOwn(discoveryRooms,step.room.chosen)){
       openDiscoveryRoom(step.room.chosen,step.room);
     }
   }
-  if((S.slotOutcome?.penalties>0||S.augmentAfterSlot)&&!combat&&!modalType)openSlotScreen();
+  if(S.slotOutcome?.penalties>0&&!combat&&!modalType)openSlotScreen();
+  else if(data.pending?.kind==='relicShop'&&!combat&&!modalType)openRelicShop();
   return true;
 };
 
@@ -419,12 +439,6 @@ openRosterPanel.type='button';
 openRosterPanel.textContent='원정대';
 openRosterPanel.onclick=()=>openLoadout();
 expeditionActions.append(openRosterPanel);
-const openingAugment=document.createElement('button');
-openingAugment.id='openingAugment';
-openingAugment.type='button';
-openingAugment.textContent='증강 선택';
-openingAugment.onclick=()=>{if(!busy())augment()};
-expeditionActions.append(openingAugment);
 
 function openSlotScreen() {
   slotScreen.hidden=false;
@@ -448,10 +462,6 @@ $('dismissSlot').onclick=()=>{
   if(spinning||S.slotOutcome?.penalties)return;
   closeSlotScreen();
   if(S.clearedExpedition&&!S.over)endExpedition(true);
-  else if(S.augmentAfterSlot){
-    S.augmentAfterSlot=false;
-    augment();
-  }
 };
 slotScreen.addEventListener('keydown',event=>{
   if(event.key==='Escape'){$('dismissSlot').click();return}
@@ -474,10 +484,8 @@ function applyGoldLine() {
     inventoryAdd({id:uid++,type:'장비',slot,name:title,desc,mods,rare:true});
     return '금괴 · '+title;
   }
-  const unused=secretAugs.filter(aug=>!S.aug.some(current=>current[0]===aug[0]));
-  const aug=rnd(unused.length?unused:secretAugs);
-  S.aug.push(aug);
-  return '금괴 · '+aug[0];
+  gainShards(3);
+  return '금괴 · 유물 파편 +3';
 }
 
 function paySlotLines(result,mode) {
@@ -497,6 +505,11 @@ function paySlotLines(result,mode) {
   if(mode==='job')for(const card of careerPayouts(matches)){
     addCareerCard(card);
     reports.push(careerRewardLabel(card)+' ×1');
+  }
+  if(mode==='job'&&!matches.length&&hasRelic('lens')&&!S.lensSpent){
+    S.lensSpent=true;
+    S.summonCredits=(S.summonCredits||0)+1;
+    reports.push('깨진 관측경 · 직업 슬롯 이용권 +1');
   }
   S.win=[...new Set(matches.flatMap(hit=>hit.line))];
   S.slotOutcome={lines:matches.map(hit=>hit.line),reports,penalties};
@@ -649,8 +662,7 @@ render=function(){
   slotEntryHint.hidden=!slotEntryHint.textContent;
   openRosterPanel.textContent='원정대 '+Math.min(S.heroes.length,3)+'/3';
   openRosterPanel.disabled=busy();
-  openingAugment.hidden=!S.openStart||S.over||S.clearedExpedition||S.aug.some(entry=>AUGS.some(aug=>aug[0]===entry[0]));
-  openingAugment.disabled=busy();
+  updateRelicShopButton();
   updateDiscoveryControls(step);
   updateTacticsHud();
   if(firstBattleTutorial()&&!combat&&!S.over)$('guideText').textContent='인간 동료 한 명과 첫 전투를 시작하세요.';
@@ -665,7 +677,8 @@ $('help').onclick=()=>{
   modal('원정 안내','<p>1층 5구역, 2층 6구역, 3층 7구역을 내려갑니다. 각 층 마지막 구역은 보스방입니다.</p>'+
     '<p>일반 구역에서는 일반방과 엘리트방 중 하나를 고릅니다. 상점방과 ?방은 보스 바로 전 구역에만 등장합니다.</p>'+
     '<p>첫 승리 후 직업 슬롯이 열리고, 두 번째·세 번째 승리에서 인간 동료가 한 명씩 합류합니다. 전투마다 직업 슬롯 이용권 한 장을 얻습니다.</p>'+
-    '<p>원정을 한 번 마치고 다시 시작하거나 승천 1 이상을 적용하면, 원정대 세 명과 직업 슬롯 이용권 한 장으로 출발합니다. 장비·스킬 관리, 진형 편집, 증강 선택을 바로 사용할 수 있습니다.</p>'+
+    '<p>원정을 한 번 마치고 다시 시작하거나 승천 1 이상을 적용하면, 원정대 세 명과 직업 슬롯 이용권 한 장으로 출발합니다. 장비·스킬 관리와 진형 편집을 바로 사용할 수 있습니다.</p>'+
+    '<p>전투에서 얻은 파편으로 유물 상점에서 유물을 살 수 있습니다. 진열품은 3라운드마다 바뀝니다.</p>'+
     '<p>세 보스를 모두 처치하면 승천 모드가 열립니다.</p>'+
     '<p>주황색 위험 칸은 표시된 아군 행동 수 뒤에 공격받습니다. 케르베로스와 마용의 장막은 위험 칸을 피하거나 이동·방어로 대응하면 공격이 끝날 때 깨집니다. 지하의 엘리트는 전투가 길어지면 증원을 부릅니다.</p>'+
     '<p>쓰러지거나 체력이 낮은 채 전투를 마치면 부상이 남습니다. 야영지와 의무낭으로 치료하세요. 원정이 끝날 때 새로 열린 콘텐츠는 개척 기록에서 볼 수 있습니다.</p>'+

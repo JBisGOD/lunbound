@@ -40,19 +40,43 @@ function gearIcon(slot) {
   return slot === '무기' ? 'swords' : slot === '방어구' ? 'shield' : 'rune';
 }
 const illustratedJobs = {
-  '전사':'knight', '마법사':'mage', '궁수':'archer', '도적':'rogue', '화염술사':'pyro'
+  전사:'knight', 궁수:'archer', 도적:'rogue', 마법사:'mage', 사제:'priest', 격투가:'monk',
+  소환사:'summoner', 기술자:'engineer', 화염술사:'pyro'
+};
+const illustratedHidden = {
+  힘법사:'might-mage', '마탄의 사수':'spellshot', '드래곤 라이더':'dragon-rider',
+  '시간 암살자':'time-assassin', '사이보그 무투가':'cyborg', 핵마법사:'atom-mage',
+  타락천사:'fallen-angel', 근육천사:'muscle-angel', '죽음의 기사':'death-knight',
+  도박왕:'gambler', 역병의사:'plague-doctor', 혈귀:'blood-knight'
+};
+const illustratedRaces = {
+  인간:'human', 엘프:'elf', 드워프:'dwarf', 오크:'orc', 언데드:'undead', 악마:'demon', 수인:'beast', 정령:'spirit'
 };
 function actorArt(hero) {
-  if (!hero) return null;
-  if (hero.race !== '인간') return null;
-  if (hero.job === '미전직' && hero.founder) return 'knight';
-  return illustratedJobs[hero.job];
+  return illustratedHidden[hero.hidden] || illustratedJobs[hero.job] || 'scout-'+(illustratedRaces[hero.race]||'human');
 }
+function heroPortrait(hero, className) {
+  const key=actorArt(hero);
+  return '<span class="art-portrait '+className+'" aria-hidden="true" data-art-key="'+key+'" style="--portrait:var(--art-unit-'+key+')"></span>';
+}
+spriteHTML = hero => heroPortrait(hero,'sprite');
 function imageReady(asset) {
   return asset?.complete && asset.naturalWidth > 0;
 }
+const drawHeroBeforePortrait = drawHero;
+drawHero = function (context,x,y,hero,scale,phase,flip) {
+  const asset=hero&&artwork.get('unit-'+actorArt(hero));
+  if(!imageReady(asset))return drawHeroBeforePortrait(context,x,y,hero,scale,phase,flip);
+  const fit=Math.min(context.canvas.width*.92/asset.naturalWidth,context.canvas.height*.96/asset.naturalHeight);
+  const width=asset.naturalWidth*fit, height=asset.naturalHeight*fit;
+  context.save();
+  context.translate(x,y);
+  if(flip)context.scale(-1,1);
+  context.drawImage(asset,-width/2,-height,width,height);
+  context.restore();
+};
 function drawIllustratedUnit(c, x, y, unit, motion, phase, flip) {
-  const key = unit.h ? actorArt(unit.h) : unit.bossKind || (unit.slime ? 'slime' : null);
+  const key = unit.h ? actorArt(unit.h) : unit.bossKind || (unit.slime ? 'slime' : unit.range>84 ? 'cultist' : 'guard');
   const asset = artwork.get('unit-'+key);
   if (!imageReady(asset)) return false;
   const isBoss = Boolean(unit.bossKind);
@@ -65,9 +89,9 @@ function drawIllustratedUnit(c, x, y, unit, motion, phase, flip) {
     motion === 'idle' ? Math.sin(phase * 4) * 1.1 : 0;
   const base = isBoss ? (key === 'slimeKing' ? 15 : 31) : 10;
   c.save();
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = true;
   c.translate(x, y + base - bounce);
-  if (isBoss || !unit.h ? !flip : flip) c.scale(-1,1);
+  if (isBoss ? !flip : flip) c.scale(-1,1);
   if (motion === 'hurt') c.filter = 'brightness(1.35)';
   if (motion === 'death') c.globalAlpha = 1 - clamp(phase,0,1);
   c.drawImage(asset,-w/2,-h,w,h);
@@ -199,9 +223,7 @@ function buildPartyHud() {
   if (!combat) return;
   for (const unit of combat.heroes) {
     const card = document.createElement('article');
-    const portrait = actorArt(unit.h);
-    card.innerHTML = (portrait?'<span class="combat-portrait" aria-hidden="true" style="--portrait:var(--art-unit-'+portrait+')"></span>':
-      illustratedIcon('shield'))+'<div><b>'+labelHero(unit.h)+'</b><progress max="'+unit.max+'" value="'+unit.hp+
+    card.innerHTML = heroPortrait(unit.h,'combat-portrait')+'<div><b>'+labelHero(unit.h)+'</b><progress max="'+unit.max+'" value="'+unit.hp+
       '" aria-label="체력"></progress><small></small></div>';
     partyHud.append(card);
     partyHealth.set(unit,{card, health:card.querySelector('progress'), label:card.querySelector('small')});

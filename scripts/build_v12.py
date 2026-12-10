@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.13.10"
+VERSION = "0.13.11"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -173,6 +173,7 @@ def build(config):
     bosses = (ROOT / "web/bosses.js").read_text(encoding="utf-8")
     careers = (ROOT / "web/careers.js").read_text(encoding="utf-8")
     discoveries = (ROOT / "web/discoveries.js").read_text(encoding="utf-8")
+    relics = (ROOT / "web/relics.js").read_text(encoding="utf-8")
     tactics = (ROOT / "web/tactics.js").read_text(encoding="utf-8")
     art = embed_art()
     presentation = (ROOT / "web/presentation.js").read_text(encoding="utf-8")
@@ -180,7 +181,7 @@ def build(config):
     game = helpers + map_helpers + game
     game = game.replace(
         "})();\n// ===== end v0.8 patch =====",
-        "\n".join([overrides, careers, map_overrides, loadout, bosses, discoveries, tactics, presentation,
+        "\n".join([overrides, careers, map_overrides, loadout, bosses, discoveries, relics, tactics, presentation,
                    "})();\n// ===== end v0.8 patch ====="]),
     )
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
