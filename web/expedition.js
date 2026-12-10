@@ -12,21 +12,18 @@ const paylines = [
   [0,4,8], [2,4,6]
 ];
 
-function weighted(values, weights, random = Math.random) {
-  let ticket = random();
-  for (let i=0; i<values.length-1; i++) {
-    ticket-=weights[i];
-    if(ticket<0)return values[i];
-  }
-  return values[values.length-1];
-}
-function generateExpedition(offset = 0, random = Math.random) {
-  return {offset, floors:floorSizes.map((size,index)=>
-    Array.from({length:size},(_,area)=>area===size-1?{boss:index+1}:({
-      special:area===size-2?weighted(['event','shop'],[.5,.5],random):'elite',
-      specialFirst:random()<.5, eventIndex:Math.floor(random()*3)
-    }))
-  )};
+function generateExpedition(offset = 0, random = Math.random, unlockedRooms = []) {
+  const choose=options=>options[Math.floor(random()*options.length)];
+  const rests=unlockedRooms.includes('camp')?['event','shop','camp']:['event','shop'];
+  const discoveries=unlockedRooms.filter(kind=>kind!=='camp');
+  return {offset,floors:floorSizes.map((size,index)=>
+    Array.from({length:size},(_,area)=>{
+      if(area===size-1)return {boss:index+1};
+      let special='elite';
+      if(area===size-2)special=choose(rests);
+      else if(discoveries.length&&(area===size-3||index>0&&area===1))special=choose(discoveries);
+      return {special,specialFirst:random()<.5,eventIndex:Math.floor(random()*3)};
+    }))};
 }
 function expeditionRound(state, stage = state.stage) {
   const map=state.expedition;
@@ -76,13 +73,16 @@ fresh = function () {
 };
 
 function ensureExpedition() {
-  if(!S||S.over)return;
+  if(!S)return;
+  initializeDiscoveries();
+  if(S.over)return;
   if(!S.expedition){
     if(S.completed>(meta.unlockedRooms||0)){
       meta.unlockedRooms=Math.min(7,S.completed);
       store(METAKEY,meta);
     }
-    S.expedition=generateExpedition(S.stage-1);
+    const rooms=S.discoveries.filter(id=>Object.hasOwn(discoveryRooms,id));
+    S.expedition=generateExpedition(S.stage-1,Math.random,rooms);
     S.ascension=selectedAscension();
     // Keep an in-progress battle on its original route across the migration.
     if(combat)expeditionRound(S).room.chosen=combat.route===1?'elite':'normal';
@@ -151,6 +151,7 @@ function enterRoom(kind) {
   room.chosen=kind;
   if(kind==='event')return openExpeditionEvent(room);
   if(kind==='shop')return openExpeditionShop(room);
+  if(Object.hasOwn(discoveryRooms,kind))return openDiscoveryRoom(kind,room);
   S.route=kind==='elite'?1:0;
   S.chapterAugChosen=true;
   const extraPenalty=S.poopHpStacks||0;
@@ -202,11 +203,11 @@ function openExpeditionShop(room) {
 function endExpedition(cleared) {
   S.over=true;
   S.clearedExpedition=cleared;
-  let points=0;
   if(!S.metaPaid){
+    const known=new Set(discoveryIds());
     const rounds=Math.max(0,S.completed-(S.expedition?.offset||0));
     const level=S.ascension||0;
-    points=1+Math.floor(rounds/3)+(cleared?4+(level>0?2+level:0):0);
+    const points=1+Math.floor(rounds/3)+(cleared?4+(level>0?2+level:0):0);
     if(cleared&&S.expedition.floors){
       meta.ascensionCleared=Math.max(meta.ascensionCleared||0,level);
       if(level===unlockedAscension()&&level<20){
@@ -215,19 +216,23 @@ function endExpedition(cleared) {
       }
     }
     meta.points+=points;
-    meta.runs++;
+    meta.runs=(Number(meta.runs)||0)+1;
     meta.bestDepth=Math.max(meta.bestDepth||0,rounds);
+    S.newDiscoveries=discoveryIds().filter(id=>!known.has(id));
+    S.earnedPoints=points;
     S.metaPaid=true;
     store(METAKEY,meta);
   }
   const floors=S.expedition.floors||S.expedition.chapters;
   const unlock=S.newAscension?'<p class="unlock">승천 '+S.newAscension+' 해금 · '+ascentRules[S.newAscension-1][0]+'</p>':'';
   modal(cleared?'원정 완료':'원정 종료','<p>'+floors.length+'층 · 완료한 구역 '+Math.max(0,S.completed-S.expedition.offset)+'개</p>'+
-    '<div class="rewardgold">특성 포인트 +'+points+' P</div>'+
-    unlock+'<div class="row">'+(S.newAscension?'<button class="primary" id="retryAscent">승천 '+S.newAscension+' 시작</button>':'')+
-    '<button class="good" id="retry">새 원정</button><button id="viewTalents">특성 트리</button><button id="review">닫기</button></div>','end');
+    '<div class="rewardgold">특성 포인트 +'+(S.earnedPoints||0)+' P</div>'+
+    unlock+discoverySummary(S.newDiscoveries)+'<div class="row">'+(S.newAscension?'<button class="primary" id="retryAscent">승천 '+S.newAscension+' 시작</button>':'')+
+    '<button class="good" id="retry">새 원정</button><button id="endDiscoveries">개척 기록</button>'+
+    '<button id="viewTalents">특성 트리</button><button id="review">닫기</button></div>','end');
   if($('retryAscent'))$('retryAscent').onclick=()=>{selectAscension(S.newAscension);fresh()};
   $('retry').onclick=fresh;
+  $('endDiscoveries').onclick=openDiscoveries;
   $('viewTalents').onclick=openTalentTree;
   $('review').onclick=closeModal;
   saveRun();
@@ -333,10 +338,15 @@ finish = function(win) {
   const elite=battle.route===1;
   const step=expeditionRound(S);
   const boss=step.room.boss;
+  recordBattleWounds(battle,elite);
   for(const unit of battle.heroes)unit.h.battles++;
   const loot=boss&&Math.random()<.60?[unlockStage()>=5&&Math.random()<.4?skillItem():item(S.stage)]:
     boss?[]:battleLoot(elite,unlockStage());
   if(unlockStage()>=5&&augFlag('card')&&!loot.length&&Math.random()<.14)loot.push(skillItem());
+  if(battle.tactics?.pact){
+    S.summonCredits=(S.summonCredits||0)+1;
+    loot.push(battle.tactics.pact==='ward'?item(S.stage):skillItem());
+  }
   const depthBonus=Math.min(2,step.floor-1);
   const gold=(boss?12+step.floor:elite?10:6)+depthBonus+(augFlag('gold')?2:0)-(ascensionActive(6)?1:0);
   completeRoom(gold,loot,true);
@@ -357,6 +367,9 @@ restoreData = function(data) {
   if(step&&!step.room.completed){
     if(data.pending?.kind==='expeditionEvent')openExpeditionEvent(step.room);
     else if(data.pending?.kind==='expeditionShop')openExpeditionShop(step.room);
+    else if(data.pending?.kind==='expeditionDiscovery'&&Object.hasOwn(discoveryRooms,step.room.chosen)){
+      openDiscoveryRoom(step.room.chosen,step.room);
+    }
   }
   if((S.slotOutcome?.penalties>0||S.augmentAfterSlot)&&!combat&&!modalType)openSlotScreen();
   return true;
@@ -638,6 +651,8 @@ render=function(){
   openRosterPanel.disabled=busy();
   openingAugment.hidden=!S.openStart||S.over||S.clearedExpedition||S.aug.some(entry=>AUGS.some(aug=>aug[0]===entry[0]));
   openingAugment.disabled=busy();
+  updateDiscoveryControls(step);
+  updateTacticsHud();
   if(firstBattleTutorial()&&!combat&&!S.over)$('guideText').textContent='인간 동료 한 명과 첫 전투를 시작하세요.';
   else if(step&&!combat&&!S.over&&!modalType)$('guideText').textContent=step.room.boss?'이 층의 보스에 도전하세요.':'이번 구역에 갈 방 하나를 고르세요.';
   showSlotAwards();
@@ -652,6 +667,8 @@ $('help').onclick=()=>{
     '<p>첫 승리 후 직업 슬롯이 열리고, 두 번째·세 번째 승리에서 인간 동료가 한 명씩 합류합니다. 전투마다 직업 슬롯 이용권 한 장을 얻습니다.</p>'+
     '<p>원정을 한 번 마치고 다시 시작하거나 승천 1 이상을 적용하면, 원정대 세 명과 직업 슬롯 이용권 한 장으로 출발합니다. 장비·스킬 관리, 진형 편집, 증강 선택을 바로 사용할 수 있습니다.</p>'+
     '<p>세 보스를 모두 처치하면 승천 모드가 열립니다.</p>'+
+    '<p>주황색 위험 칸은 표시된 아군 행동 수 뒤에 공격받습니다. 케르베로스와 마용의 장막은 위험 칸을 피하거나 이동·방어로 대응하면 공격이 끝날 때 깨집니다. 지하의 엘리트는 전투가 길어지면 증원을 부릅니다.</p>'+
+    '<p>쓰러지거나 체력이 낮은 채 전투를 마치면 부상이 남습니다. 야영지와 의무낭으로 치료하세요. 원정이 끝날 때 새로 열린 콘텐츠는 개척 기록에서 볼 수 있습니다.</p>'+
     careerPlaybook()+
     '<button id="closeRouteHelp">닫기</button>','info');
   $('closeRouteHelp').onclick=closeModal;

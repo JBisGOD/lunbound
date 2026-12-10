@@ -284,7 +284,8 @@ render = function () {
   if (current && stage) roomMap.setAttribute('aria-label',roundLabel()+' 경로 선택');
   for (const node of roomMap.querySelectorAll('.room-option')) {
     const kind = node.dataset.room;
-    node.insertAdjacentHTML('afterbegin',illustratedIcon(({normal:'swords',elite:'skull',event:'question',shop:'chest',boss:'crown'})[kind]));
+    node.insertAdjacentHTML('afterbegin',illustratedIcon(roomKinds[kind][2]||
+      ({normal:'swords',elite:'skull',event:'question',shop:'chest',boss:'crown'})[kind]));
   }
   for (const [id,icon] of [['openSlotMachine','rune'],['openRosterPanel','shield'],['ascensionMenu','skull']]) {
     const button = $(id);

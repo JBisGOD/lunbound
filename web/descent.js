@@ -110,7 +110,8 @@ equip = function () {
 const statsBeforeDescent = stat;
 stat = function (hero, synergyMods) {
   const attributes = statsBeforeDescent(hero, synergyMods);
-  const damageScale = S.battleWins===0 ? 2.55 : S.battleWins===1 ? 2.30 : 2.10;
+  const floor=expeditionRound(S)?.floor||1;
+  const damageScale=floor===3?1.76:floor===2?1.94:S.battleWins===0?2.55:S.battleWins===1?2.30:2.10;
   attributes.dmg = Math.round(attributes.dmg * damageScale);
   return attributes;
 };

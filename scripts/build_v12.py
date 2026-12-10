@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.13.9"
+VERSION = "0.13.10"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -145,7 +145,10 @@ def build(config):
     )
     game = game.replace("live9().filter(x=>x!==a).map(x=>x.pos)", "live9().filter(x=>x!==a).flatMap(unitCells)")
     game = game.replace("live9().some(x=>x.pos===i)", "live9().some(x=>unitCells(x).includes(i))")
-    game = game.replace("background(ch);let a=b?.waiting?.a", "background(ch);drawBossFootprints(ctx,b);let a=b?.waiting?.a")
+    game = game.replace(
+        "background(ch);let a=b?.waiting?.a",
+        "background(ch);drawBossFootprints(ctx,b);drawTacticalMarks(ctx,b);let a=b?.waiting?.a",
+    )
     game = game.replace(
         "i%6<3?'#60805a08':'#b36a5708'",
         "i%6<3?'#344f4880':'#52393478'",
@@ -169,13 +172,16 @@ def build(config):
     loadout = (ROOT / "web/loadout.js").read_text(encoding="utf-8")
     bosses = (ROOT / "web/bosses.js").read_text(encoding="utf-8")
     careers = (ROOT / "web/careers.js").read_text(encoding="utf-8")
+    discoveries = (ROOT / "web/discoveries.js").read_text(encoding="utf-8")
+    tactics = (ROOT / "web/tactics.js").read_text(encoding="utf-8")
     art = embed_art()
     presentation = (ROOT / "web/presentation.js").read_text(encoding="utf-8")
     presentation = presentation.replace("/* PRESENTATION_ART */ {}", json.dumps(art), 1)
     game = helpers + map_helpers + game
     game = game.replace(
         "})();\n// ===== end v0.8 patch =====",
-        "\n".join([overrides, careers, map_overrides, loadout, bosses, presentation, "})();\n// ===== end v0.8 patch ====="]),
+        "\n".join([overrides, careers, map_overrides, loadout, bosses, discoveries, tactics, presentation,
+                   "})();\n// ===== end v0.8 patch ====="]),
     )
     game = game.replace("if(!resumeRun())fresh();", "await installAccountMenu();\nif(!resumeRun())fresh();")
     account = (ROOT / "web/account.js").read_text(encoding="utf-8")

@@ -549,3 +549,23 @@ body .left #benchTitle { color:#f1d6ae; }
   .evolution-rays,.evolution-content { animation:none; }
   .evolution-flare { display:none; }
 }
+#tacticsHud {
+  padding:7px 10px; border:1px solid #de985e; border-radius:5px;
+  color:#ffe8bf; background:#51291e; font-size:12px; font-weight:800; white-space:pre-line; word-break:keep-all;
+}
+#expeditionCondition {
+  margin:0; padding:6px 9px; border-left:3px solid #bfe1bc;
+  color:#ecd7b1; background:#242b29; font-size:12px;
+}
+.discovery-catalog {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+  margin:12px 0;
+}
+.discovery-catalog h3 { grid-column:1/-1; margin:3px 0; }
+.discovery-catalog article {
+  padding:7px; border:1px solid #936b49; border-radius:4px;
+  background:#302720; color:#f2d5a5;
+}
+.discovery-catalog small { display:block; margin-top:3px; }
+body .modal .discovery-status { color:#ffcb81!important; }
+.wound-note { color:#ffb192!important; }

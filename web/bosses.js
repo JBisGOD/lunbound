@@ -1,7 +1,7 @@
 const bossProfiles = {
-  1:{kind:'slimeKing',name:'왕슬라임',cells:[3,4,9,10],hp:460,dmg:36,range:108,attackCd:1.32},
-  2:{kind:'cerberus',name:'케르베로스',cells:[3,9,15],hp:760,dmg:62,range:108,attackCd:1.21},
-  3:{kind:'maYong',name:'마용',cells:[3,4,9,10,15,16],hp:1150,dmg:93,range:162,attackCd:1.10}
+  1:{kind:'slimeKing',name:'왕슬라임',cells:[3,4,9,10],hp:510,dmg:40,range:108,attackCd:1.32},
+  2:{kind:'cerberus',name:'케르베로스',cells:[3,9,15],hp:865,dmg:69,range:108,attackCd:1.21},
+  3:{kind:'maYong',name:'마용',cells:[3,4,9,10,15,16],hp:1300,dmg:101,range:162,attackCd:1.10}
 };
 const ascentRules = [
   ['단단한 적','일반 적의 최대 체력 +8%'],
@@ -155,6 +155,7 @@ gridDist=function(from,to){
 
 const protectionBeforeBoss=protect9;
 protect9=function(attacker,target){
+  if(attacker.hazard)return target;
   const opponentsInFight=opponents(attacker);
   if(!attacker.tiles&&!target.tiles&&!opponentsInFight.some(enemy=>enemy.tiles)){
     return protectionBeforeBoss(attacker,target);

@@ -119,6 +119,7 @@ function rosterMarkup(hero){
   const stats=stat(hero);
   return '<section class="loadout-section"><h2>'+labelHero(hero)+'</h2><p>체력 '+stats.hp+' · 피해 '+stats.dmg+
     ' · '+hero.star+'성</p>'+
+    (woundCount(hero)?'<p class="wound-note">부상 '+woundCount(hero)+'단계 · 다음 전투 시작 체력이 낮아집니다.</p>':'')+
     (hero.star===3&&!hero.hidden&&!hero.branch&&JOBS[hero.job].branches.length?
       '<button id="advanceCareer" type="button">상위 전직 선택</button>':'')+'</section>';
 }
