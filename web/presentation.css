@@ -290,6 +290,7 @@ body #manualActions,body #formation {
   color:#ffe8bf; background:#211b1a; font-size:13px; line-height:1.4;
 }
 body #manualActions small,body #formation small,body #formation .gridhead { color:#dbc6a5; }
+body #formation.show10:not([hidden]) { position:static; z-index:auto; }
 body #manualActions .actionrow { gap:6px; margin-top:6px; }
 body #manualActions button,body #manualActions select,body #formation button { font-size:12px; min-height:44px; padding:6px 9px; }
 body #manualActions button .art-icon { margin-right:5px; }
