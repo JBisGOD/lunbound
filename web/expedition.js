@@ -50,16 +50,16 @@ function checkLines(result) {
   return paylines.filter(line=>result[line[0]] && line.every(cell=>result[cell]===result[line[0]]))
     .map(line=>({line,symbol:result[line[0]]}));
 }
-function rollExpeditionGrid(pool, random = Math.random, preferred, secondary) {
+function rollExpeditionGrid(pool, random = Math.random, {preferred, secondary, featuredWeight=.38}={}) {
   const featured=preferred||pool[Math.floor(random()*pool.length)];
   const other=pool.filter(symbol=>symbol!==featured&&symbol!==secondary);
-  const featuredLimit=secondary ? .389 : .429;
+  const featuredLimit=.049+featuredWeight;
   return Array.from({length:9},()=>{
     const roll=random();
     if(roll<.021)return POOP;
     if(roll<.049)return GOLD;
     if(roll<featuredLimit)return featured;
-    if(secondary&&roll<.729)return secondary;
+    if(secondary&&roll<featuredLimit+featuredWeight)return secondary;
     return other[Math.floor(random()*other.length)] || featured;
   });
 }
@@ -544,15 +544,10 @@ function beginSlot(mode) {
   if(mode==='skill'&&unlockStage()<5)return;
   const cost=mode==='skill'?ascentSlotCost(12):careerSlotCost();
   if(S.gold<cost)return;
-  const result=mode==='job'?rollCareerGrid():rollExpeditionGrid(Object.keys(EV10),Math.random,rollCard10());
-  if(mode==='job'&&S.jobDraws===0){
-    const job=rnd(jobPool);
-    result.splice(3,3,job,job,job);
-  }
+  const result=mode==='job'?rollCareerGrid():rollExpeditionGrid(Object.keys(EV10),Math.random,{preferred:rollCard10()});
   audioReady();
   S.gold-=cost;
   if(mode==='job'){
-    S.jobDraws++;
     if(cost===0){
       if(S.summonCredits>0)S.summonCredits--;
       else S.scoutUsed=true;

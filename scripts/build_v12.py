@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.13.7"
+VERSION = "0.13.8"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -89,6 +89,12 @@ def build(config):
     game = game.replace("[0,1,1.55,2.4,3.5][h.hidden?4:h.star]",
                         "(h.hidden?[0,1,1.55,2.8]:[0,1,1.55,2.4])[h.star]")
     game = game.replace("return h.hidden?3:h.star>=3?2:1", "return h.star>=3?(h.hidden?3:2):1")
+    game = game.replace(
+        "refundSkills10(h);h.branch=bs[+b.dataset.b];h.skills=[BRANCH[h.branch][3]];saveBook(h.branch);note('전직 완료: '+labelHero(h));closeModal()",
+        "const before=careerEvolutionState(h);refundSkills10(h);h.branch=bs[+b.dataset.b];"
+        "h.skills=[BRANCH[h.branch][3]];saveBook(h.branch);note('전직 완료: '+labelHero(h));"
+        "closeModal();showCareerEvolution(h,before,'상위 직업 전직')",
+    )
     game = game.replace("['쌍둥이 영혼','소환 시 15% 확률 추가 영웅',{},'twin']",
                         "['쌍둥이 영혼','최대 체력 +10%, 치유 +10%',{hp:1.10,heal:1.10}]")
     game = game.replace("['물량이 답이다','최대 파티 인원 +1',{},'party']",

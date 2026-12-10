@@ -21,9 +21,11 @@ function hiddenCareerCard(recipe,race) {
   return {job,hidden,race,star:1,jobs:[job,other]};
 }
 function rollCareerGrid(random=Math.random) {
-  if(random()>=.35)return rollExpeditionGrid(jobPool,random);
+  if(random()>=.20){
+    return rollExpeditionGrid(jobPool,random,{featuredWeight:.27});
+  }
   const [first,second]=careerRecipes[Math.floor(random()*careerRecipes.length)];
-  return rollExpeditionGrid(jobPool,random,first,second);
+  return rollExpeditionGrid(jobPool,random,{preferred:first,secondary:second,featuredWeight:.28});
 }
 function careerMatches(reels) {
   return checkLines(reels).map(match=>{
@@ -78,7 +80,7 @@ function careerPlaybook() {
     '<p>같은 직업 3개가 맞으면 카드 1장을 얻습니다. 가운데 가로줄은 현재 종족을 유지합니다.</p>'+
     '<p>한 번의 회전에서 전사 3개 줄과 마법사 3개 줄이 함께 맞으면 1성 힘법사 카드를 얻습니다. 다른 히든 직업도 조합에 맞는 두 줄이 필요합니다.</p>'+
     '<p>3×3에서 두 직업 줄은 같은 칸을 공유할 수 없으므로, 히든 조합은 가로 두 줄 또는 세로 두 줄에서 나옵니다. 대각선도 기본 카드 당첨에 포함됩니다.</p>'+
-    '<p>히든 직업은 같은 히든 카드나 조합에 쓰인 기본 직업 카드로 강화합니다.</p>'+
+    '<p>원정대의 직업 카드 탭에서 동료를 선택하면 사용할 수 있는 합성 재료를 확인할 수 있습니다. 히든 직업은 조합에 쓰인 기본 직업 카드도 재료가 됩니다.</p>'+
     '<dl>'+careerLineRules.map(([line,race])=>'<div><dt>'+line+'</dt><dd>'+(race||'종족 유지')+'</dd></div>').join('')+'</dl></details>';
 }
 const careerClassesBase=classes;
@@ -109,7 +111,6 @@ function ensureCareerRun() {
     }
   }
   S.careerCards??=[];
-  S.jobDraws??=0;
 }
 function syncExpeditionParty() {
   ensureCareerRun();
@@ -178,6 +179,7 @@ function assignCareer(cardId,heroId) {
     target.skills=[hiddenDef(target)?.[5]||BRANCH[target.branch]?.[3]||JOBS[target.job].skill];
     target.skillRanks={};
   }
+  const upgraded=changed.sameCareer&&changed.star>target.star;
   target.star=changed.star;
   target.race=changed.race;
   target.nick=target.race+' '+name(target);
@@ -190,7 +192,8 @@ function assignCareer(cardId,heroId) {
   }
   S.careerCards=S.careerCards.filter(item=>item!==card);
   if(target.branch)saveBook(target.branch);
-  const message=labelHero(target)+' '+target.star+'성 · 직업 부여 완료'+(returned.length?' · 장비 반환 '+returned.join(', '):'');
+  const message=labelHero(target)+' '+target.star+'성 · '+(upgraded?'직업 합성 완료':'직업 부여 완료')+
+    (returned.length?' · 장비 반환 '+returned.join(', '):'');
   note(message);
   saveRun();
   return message;

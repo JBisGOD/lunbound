@@ -124,21 +124,90 @@ function rosterMarkup(hero){
 }
 function careerMarkup(hero){
   const cards=S.careerCards.filter(validCareerCard);
-  const rows=cards.map(card=>{
+  const copies=new Map();
+  for(const card of cards){
+    const key=JSON.stringify([card.job,card.hidden,card.branch,card.race||null,card.star||1]);
+    const stack=copies.get(key);
+    if(stack)stack.count++;
+    else copies.set(key,{card,count:1});
+  }
+  const materials=[];
+  const others=[];
+  for(const {card,count} of copies.values()){
     const progress=nextCareer(hero,card);
     const enabled=canAssignCareer(hero,card);
     const upgrade=progress.sameCareer&&progress.star>hero.star;
-    return '<div class="loadout-row career-card'+(card.hidden?' hidden-career':'')+'">'+
-      illustratedIcon(card.hidden?'crown':'rune')+'<div><b>'+careerRewardLabel(card)+'</b>'+
-      '<small>'+(card.race?'종족 '+hero.race+' → '+progress.race:'현재 종족 유지')+' · 적용 후 '+progress.star+'성</small>'+
+    const row='<div class="loadout-row career-card'+(card.hidden?' hidden-career':'')+'">'+
+      illustratedIcon(card.hidden?'crown':'rune')+'<div><b>'+careerRewardLabel(card)+(count>1?' ×'+count:'')+'</b>'+
+      '<small>'+(upgrade?hero.star+'성 → '+progress.star+'성 · 카드 1장 소모':'적용 후 '+progress.star+'성')+
+      (hero.race!==progress.race?' · '+hero.race+' → '+progress.race:'')+'</small>'+
       (card.hidden?'<small>3성 효과 · '+HIDDEN.find(entry=>entry[2]===card.hidden)[3]+'</small>':'')+
-      '</div><button type="button" data-use-career="'+card.id+'" '+(!enabled?'disabled':'')+'>'+
-      (!enabled?'변화 없음':upgrade?'강화':progress.sameCareer?'적용':hero.job==='미전직'?'부여':'교체')+'</button></div>';
-  }).join('');
-  return '<section class="loadout-section"><h2>보유 직업 카드 '+cards.length+'장</h2>'+
-    '<p>부여 대상 · <b>'+labelHero(hero)+'</b></p>'+
-    (rows||'<p>'+(hasCareerSlot()?'직업 슬롯에서 카드를 얻을 수 있어요.':'첫 전투에서 이기면 직업 슬롯이 열려요.')+'</p>')+
-    '</section>';
+      '</div><button type="button" data-use-career="'+card.id+'" '+(upgrade?'class="primary" ':'')+(!enabled?'disabled':'')+'>'+
+      (!enabled?'변화 없음':upgrade?'합성':progress.sameCareer?'적용':hero.job==='미전직'?'부여':'교체')+'</button></div>';
+    (upgrade?materials:others).push(row);
+  }
+  const required=hero.hidden?[hero.hidden,...classes(hero)].join(' · '):hero.job;
+  const advance=hero.star===3&&!hero.hidden&&!hero.branch&&JOBS[hero.job].branches.length;
+  const hint=hero.job==='미전직'?'직업 카드를 먼저 부여하세요.':
+    hero.star<3?'필요한 카드 · '+required:advance?'상위 직업으로 전직할 수 있어요.':'최대 등급입니다.';
+  return '<section class="loadout-section career-synthesis"><h2>직업 카드 합성</h2>'+
+    '<div class="career-target"><b>'+labelHero(hero)+'</b><span>'+hero.star+'성'+
+    (hero.job!=='미전직'&&hero.star<3?' → '+(hero.star+1)+'성':'')+'</span></div>'+
+    (materials.join('')||'<p>'+hint+'</p>')+
+    (advance?'<button id="advanceCareer" type="button" class="primary">상위 전직 선택</button>':'')+
+    '</section>'+
+    (others.length||!materials.length?'<section class="loadout-section"><h2>'+
+      (materials.length?'다른 직업 카드':'보유 직업 카드 '+cards.length+'장')+'</h2>'+
+      (others.join('')||'<p>'+(hasCareerSlot()?'직업 슬롯에서 카드를 얻을 수 있어요.':'첫 전투에서 이기면 직업 슬롯이 열려요.')+'</p>')+
+      '</section>':'');
+}
+
+const careerEvolution = document.createElement('dialog');
+careerEvolution.id='careerEvolution';
+careerEvolution.setAttribute('aria-labelledby','evolutionTitle');
+careerEvolution.setAttribute('aria-describedby','evolutionSummary');
+careerEvolution.innerHTML=
+  '<div class="evolution-scene">'+
+    '<div class="evolution-rays" aria-hidden="true"></div>'+
+    '<div class="evolution-flare" aria-hidden="true"></div>'+
+    '<div class="evolution-content">'+
+      '<h2 id="evolutionTitle"></h2>'+
+      '<div class="evolution-portrait" id="evolutionPortrait" aria-hidden="true"></div>'+
+      '<h3 id="evolutionHero"></h3>'+
+      '<p class="evolution-stars" id="evolutionStars" aria-hidden="true"></p>'+
+      '<p id="evolutionSummary"></p>'+
+    '</div>'+
+    '<button type="button" id="evolutionDismiss" class="primary">확인</button>'+
+  '</div>';
+document.body.append(careerEvolution);
+$('evolutionDismiss').onclick=()=>careerEvolution.close();
+
+function careerEvolutionState(hero) {
+  return {name:labelHero(hero),star:hero.star};
+}
+function showCareerEvolution(hero,before,title) {
+  if(careerEvolution.open)return;
+  const after=careerEvolutionState(hero);
+  $('evolutionTitle').textContent=title;
+  $('evolutionHero').textContent=after.name;
+  $('evolutionStars').textContent='★'.repeat(after.star);
+  $('evolutionSummary').textContent=before.name===after.name?
+    before.star+'성 → '+after.star+'성':before.name+' → '+after.name;
+  const portrait=$('evolutionPortrait');
+  const source=presentationArt['unit-'+actorArt(hero)];
+  if(source){
+    const image=new Image();
+    image.alt='';
+    image.src=source;
+    portrait.replaceChildren(image);
+  }else{
+    const canvas=document.createElement('canvas');
+    canvas.width=48;
+    canvas.height=50;
+    portrait.replaceChildren(canvas);
+    drawHero(canvas.getContext('2d'),24,49,hero,1.5);
+  }
+  careerEvolution.showModal();
 }
 function updateLoadout(){
   for(const button of document.querySelectorAll('#party .hero,#bench .hero')){
@@ -187,11 +256,17 @@ function updateLoadout(){
   }
   for(const button of content.querySelectorAll('[data-use-career]')){
     button.onclick=()=>{
-      const message=assignCareer(Number(button.dataset.useCareer),hero.id);
+      const id=Number(button.dataset.useCareer);
+      const card=S.careerCards.find(item=>item.id===id);
+      if(!card)return;
+      const before=careerEvolutionState(hero);
+      const progress=nextCareer(hero,card);
+      const message=assignCareer(id,hero.id);
       if(!message)return;
       $('careerStatus').textContent=message;
       render();
       loadoutScreen.querySelector('[data-loadout-tab=careers]').focus({preventScroll:true});
+      if(progress.sameCareer&&hero.star>before.star)showCareerEvolution(hero,before,'합성 성공');
     };
   }
   if($('advanceCareer'))$('advanceCareer').onclick=()=>branchDialog(hero);
