@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.13.8"
+VERSION = "0.13.9"
 SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
 SDK_SHA384 = "52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
 
@@ -84,7 +84,11 @@ def build(config):
     game = game.replace("gold:30+(meta.gold||0)*3", "gold:0")
     game = game.replace("()=>rnd(raceNames)),win:[],over:false,gacha:'가운데 가로줄만 유효 · 같은 심벌 3개 = 즉시 2성'",
                         "()=>rnd(jobPool)),win:[],over:false,battleWins:0,gacha:'직업 카드를 뽑아 보세요'")
-    game = game.replace("원정의 첫 동료를 선택하세요.", "인간 동료 한 명과 원정을 시작합니다.")
+    game = game.replace("원정의 첫 동료를 선택하세요.", "원정을 시작합니다.")
+    game = game.replace(
+        "HIDDEN.map(a=>`<div>${discovered.includes(a[2])?'<strong>'+a[2]+'</strong>':'???'} · ${a[0]} + ${a[1]}</div>`).join('')",
+        "'<div id=\"hiddenCareerBook\"></div>'",
+    )
     game = game.replace("branch?.[2],hid?.[4],", "branch?.[2],hiddenCareerModifiers(h,hid?.[4]),")
     game = game.replace("[0,1,1.55,2.4,3.5][h.hidden?4:h.star]",
                         "(h.hidden?[0,1,1.55,2.8]:[0,1,1.55,2.4])[h.star]")

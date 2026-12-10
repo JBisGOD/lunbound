@@ -150,7 +150,7 @@ $('fight').onclick = () => S.over && !modalType ? fresh() : startBattle();
 
 const actionsBeforeDescent = showActions;
 showActions = function (actor) {
-  if (S.battleWins !== 0 || !S.descentVersion) return actionsBeforeDescent(actor);
+  if (!firstBattleTutorial() || !S.descentVersion) return actionsBeforeDescent(actor);
   const target = targetList(actor)[0];
   const step = target ? null : moveChoice(actor);
   $('manualActions').hidden = false;
@@ -397,7 +397,7 @@ render = function () {
   if (!S) return;
   const stage=S.stage;
   const tier=unlockStage();
-  const intro=S.battleWins===0 && S.descentVersion && !S.over;
+  const intro=firstBattleTutorial() && S.descentVersion && !S.over;
   const region=regionFor(stage);
   document.body.dataset.descent=intro?'intro':'descent';
   $('stage').textContent=floorLabel(stage);

@@ -57,6 +57,8 @@ function updateAscensionButton(){
 function openAscensionMenu(){
   if(combat||spinning||modalType)return;
   const unlocked=unlockedAscension();
+  const step=expeditionRound(S);
+  const beforeFirstRoom=step?.floor===1&&step.area===1&&!step.room.chosen&&!S.draws&&!S.aug.length;
   const options=Array.from({length:unlocked+1},(_,level)=>
     '<option value="'+level+'" '+(level===selectedAscension()?'selected':'')+'>'+
     (level?'승천 '+level:'일반 원정')+'</option>').join('');
@@ -64,10 +66,11 @@ function openAscensionMenu(){
     '<p>해금한 최고 단계 '+unlocked+' / 20 · 클리어한 최고 단계 '+(meta.ascensionCleared||0)+'</p>'+
     '<label>다음 원정 <select id="ascentLevel">'+options+'</select></label>'+
     '<div id="ascentDetails"></div><div class="row">'+
-    (S.over?'<button id="startChosenAscent" class="primary">이 단계로 새 원정</button>':'')+
+    (S.over||beforeFirstRoom?'<button id="startChosenAscent" class="primary">이 단계로 새 원정</button>':'')+
     '<button id="closeAscent">닫기</button></div>','info');
   function describe(){
     const level=Number($('ascentLevel').value);
+    if($('startChosenAscent'))$('startChosenAscent').disabled=!S.over&&level===(S.ascension||0);
     $('ascentDetails').innerHTML=level?
       '<p>완주 특성 포인트 추가 +'+(2+level)+' P</p><ol class="ascent-rules">'+
       ascentRules.slice(0,level).map(([name,detail])=>'<li><b>'+name+'</b> · '+detail+'</li>').join('')+'</ol>':

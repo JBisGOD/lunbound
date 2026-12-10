@@ -40,7 +40,10 @@ function expeditionRound(state, stage = state.stage) {
   return null;
 }
 function unlockStage() {
-  return 1 + Math.min(7,Math.max(meta.unlockedRooms||0,S?.completed||0));
+  return S?.openStart ? 8 : 1 + Math.min(7,Math.max(meta.unlockedRooms||0,S?.completed||0));
+}
+function firstBattleTutorial() {
+  return S.battleWins===0&&!S.openStart;
 }
 function roundLabel(stage = S.stage) {
   const step=expeditionRound(S,stage);
@@ -73,16 +76,24 @@ fresh = function () {
 };
 
 function ensureExpedition() {
-  if(!S||S.expedition)return;
-  if(S.completed>(meta.unlockedRooms||0)){
-    meta.unlockedRooms=Math.min(7,S.completed);
-    store(METAKEY,meta);
+  if(!S||S.over)return;
+  if(!S.expedition){
+    if(S.completed>(meta.unlockedRooms||0)){
+      meta.unlockedRooms=Math.min(7,S.completed);
+      store(METAKEY,meta);
+    }
+    S.expedition=generateExpedition(S.stage-1);
+    S.ascension=selectedAscension();
+    // Keep an in-progress battle on its original route across the migration.
+    if(combat)expeditionRound(S).room.chosen=combat.route===1?'elite':'normal';
   }
-  if(S.over)return;
-  S.expedition=generateExpedition(S.stage-1);
-  S.ascension=selectedAscension();
-  // Keep an in-progress battle on its original route across the migration.
-  if(combat)expeditionRound(S).room.chosen=combat.route===1?'elite':'normal';
+  if(S.openStart!==undefined)return;
+  S.openStart=Number(meta.runs)>0||ascensionActive(1);
+  if(!S.openStart)return;
+  S.lastUnlock=0;
+  if(!S.completed&&!S.draws&&!combat&&!expeditionRound(S)?.room.chosen){
+    S.summonCredits=(S.summonCredits||0)+1;
+  }
 }
 const roomMap=document.createElement('section');
 roomMap.id='roomMap';
@@ -119,7 +130,7 @@ function showRoomMap() {
     button.onclick=()=>enterRoom('boss');
     return;
   }
-  const kinds=S.battleWins===0?['normal']:room.specialFirst?[room.special,'normal']:['normal',room.special];
+  const kinds=firstBattleTutorial()?['normal']:room.specialFirst?[room.special,'normal']:['normal',room.special];
   roomMap.innerHTML='<h2>어느 방으로 갈까요?</h2><div class="room-options">'+kinds.map(kind=>
     '<button class="room-option" data-room="'+kind+'">'+describeRoom(kind)+'</button>').join('')+'</div>';
   for(const button of roomMap.querySelectorAll('[data-room]')){
@@ -132,7 +143,7 @@ function enterRoom(kind) {
   if(!step||busy())return;
   const room=step.room;
   if(room.chosen ? room.chosen!==kind : room.boss ? kind!=='boss' : kind!=='normal'&&kind!==room.special)return;
-  if(S.battleWins===0&&!room.chosen&&!room.boss&&kind!=='normal')return;
+  if(firstBattleTutorial()&&!room.chosen&&!room.boss&&kind!=='normal')return;
   if(kind!=='event'&&kind!=='shop'&&!party().length){
     showNotice('출전할 동료가 필요해요','<p>원정대에서 출전할 동료를 고르세요.</p><button id="noticeOK">확인</button>');
     return;
@@ -226,7 +237,7 @@ function completeRoom(gold,loot, battleWon = false) {
   if(!step||S.over||step.room.completed)return;
   step.room.completed=true;
   S.completed=S.stage;
-  const learned=Math.min(7,meta.unlockedRooms||0);
+  const learned=S.openStart?7:Math.min(7,meta.unlockedRooms||0);
   const nextUnlock=Math.min(7,learned+1);
   S.lastUnlock=nextUnlock>learned?nextUnlock:0;
   if(S.lastUnlock){
@@ -395,6 +406,12 @@ openRosterPanel.type='button';
 openRosterPanel.textContent='원정대';
 openRosterPanel.onclick=()=>openLoadout();
 expeditionActions.append(openRosterPanel);
+const openingAugment=document.createElement('button');
+openingAugment.id='openingAugment';
+openingAugment.type='button';
+openingAugment.textContent='증강 선택';
+openingAugment.onclick=()=>{if(!busy())augment()};
+expeditionActions.append(openingAugment);
 
 function openSlotScreen() {
   slotScreen.hidden=false;
@@ -619,7 +636,9 @@ render=function(){
   slotEntryHint.hidden=!slotEntryHint.textContent;
   openRosterPanel.textContent='원정대 '+Math.min(S.heroes.length,3)+'/3';
   openRosterPanel.disabled=busy();
-  if(S.battleWins===0&&!combat&&!S.over)$('guideText').textContent='인간 동료 한 명과 첫 전투를 시작하세요.';
+  openingAugment.hidden=!S.openStart||S.over||S.clearedExpedition||S.aug.some(entry=>AUGS.some(aug=>aug[0]===entry[0]));
+  openingAugment.disabled=busy();
+  if(firstBattleTutorial()&&!combat&&!S.over)$('guideText').textContent='인간 동료 한 명과 첫 전투를 시작하세요.';
   else if(step&&!combat&&!S.over&&!modalType)$('guideText').textContent=step.room.boss?'이 층의 보스에 도전하세요.':'이번 구역에 갈 방 하나를 고르세요.';
   showSlotAwards();
   updateLoadout();
@@ -631,6 +650,7 @@ $('help').onclick=()=>{
   modal('원정 안내','<p>1층 5구역, 2층 6구역, 3층 7구역을 내려갑니다. 각 층 마지막 구역은 보스방입니다.</p>'+
     '<p>일반 구역에서는 일반방과 엘리트방 중 하나를 고릅니다. 상점방과 ?방은 보스 바로 전 구역에만 등장합니다.</p>'+
     '<p>첫 승리 후 직업 슬롯이 열리고, 두 번째·세 번째 승리에서 인간 동료가 한 명씩 합류합니다. 전투마다 직업 슬롯 이용권 한 장을 얻습니다.</p>'+
+    '<p>원정을 한 번 마치고 다시 시작하거나 승천 1 이상을 적용하면, 원정대 세 명과 직업 슬롯 이용권 한 장으로 출발합니다. 장비·스킬 관리, 진형 편집, 증강 선택을 바로 사용할 수 있습니다.</p>'+
     '<p>세 보스를 모두 처치하면 승천 모드가 열립니다.</p>'+
     careerPlaybook()+
     '<button id="closeRouteHelp">닫기</button>','info');

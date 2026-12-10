@@ -11,7 +11,11 @@ const careerRecipes = [
   ['격투가','기술자','사이보그 무투가'],
   ['마법사','기술자','핵마법사'],
   ['사제','소환사','타락천사'],
-  ['격투가','사제','근육천사']
+  ['격투가','사제','근육천사'],
+  ['전사','사제','죽음의 기사'],
+  ['도적','기술자','도박왕'],
+  ['기술자','소환사','역병의사'],
+  ['전사','도적','혈귀']
 ];
 function careerRecipe(a,b) {
   return careerRecipes.find(([left,right])=>(a===left&&b===right)||(a===right&&b===left));
@@ -69,11 +73,15 @@ function careerSlotCost() {
 spinCost=careerSlotCost;
 
 function partyLimit(wins=S.battleWins) {
-  return wins>=3?3:wins>=2?2:1;
+  return S.openStart||wins>=3?3:wins>=2?2:1;
 }
 maxParty=()=>partyLimit();
 function hasCareerSlot() {
-  return S.battleWins>0;
+  return S.openStart||S.battleWins>0;
+}
+function careerRecipeList() {
+  return '<dl>'+careerRecipes.map(([left,right,result])=>
+    '<div><dt>'+left+' + '+right+'</dt><dd>'+result+'</dd></div>').join('')+'</dl>';
 }
 function careerPlaybook() {
   return '<details class="career-playbook"><summary>배열 규칙 보기</summary>'+
@@ -81,8 +89,15 @@ function careerPlaybook() {
     '<p>한 번의 회전에서 전사 3개 줄과 마법사 3개 줄이 함께 맞으면 1성 힘법사 카드를 얻습니다. 다른 히든 직업도 조합에 맞는 두 줄이 필요합니다.</p>'+
     '<p>3×3에서 두 직업 줄은 같은 칸을 공유할 수 없으므로, 히든 조합은 가로 두 줄 또는 세로 두 줄에서 나옵니다. 대각선도 기본 카드 당첨에 포함됩니다.</p>'+
     '<p>원정대의 직업 카드 탭에서 동료를 선택하면 사용할 수 있는 합성 재료를 확인할 수 있습니다. 히든 직업은 조합에 쓰인 기본 직업 카드도 재료가 됩니다.</p>'+
+    '<details><summary>히든 직업 조합 '+careerRecipes.length+'종</summary>'+careerRecipeList()+'</details>'+
     '<dl>'+careerLineRules.map(([line,race])=>'<div><dt>'+line+'</dt><dd>'+(race||'종족 유지')+'</dd></div>').join('')+'</dl></details>';
 }
+const openOriginalBook=$('book').onclick;
+$('book').onclick=()=>{
+  openOriginalBook();
+  const recipes=$('hiddenCareerBook');
+  if(recipes)recipes.innerHTML=careerRecipeList();
+};
 const careerClassesBase=classes;
 classes=function(hero){
   return hero.cardJobs?.length?new Set(hero.cardJobs):careerClassesBase(hero);

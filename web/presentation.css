@@ -361,9 +361,9 @@ body .ascent-rules { padding:11px 11px 11px 25px;border:1px solid #905c57;backgr
 body aside.left #bench,body aside.left #benchTitle { display:none!important; }
 .career-playbook { color:#f6dfbd; padding:5px; font-size:12px; }
 .career-playbook summary { cursor:pointer; min-height:32px; padding:5px 0; }
-.career-playbook dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; }
-.career-playbook dl div { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:5px; border-top:1px solid #d1b2864d; }
-.career-playbook dd { margin:0; color:#f5ca7c; }
+.career-playbook dl,#hiddenCareerBook dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; }
+.career-playbook dl div,#hiddenCareerBook dl div { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:5px; border-top:1px solid #d1b2864d; }
+.career-playbook dd,#hiddenCareerBook dd { margin:0; color:#f5ca7c; }
 #loadoutScreen .loadout-heroes canvas { width:44px; height:46px; image-rendering:pixelated; }
 #loadoutScreen button[aria-pressed=true] { border-color:#f7cd7e; background:linear-gradient(#745236,#402d22); }
 #loadoutScreen .loadout-row { background:#231e1b; border-color:#94724d; }
